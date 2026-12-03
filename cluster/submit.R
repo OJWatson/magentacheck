@@ -9,7 +9,6 @@ label <- args[1]
 SHARE <- "/mnt/dide/Malaria/nas5_malaria/OJ/magentacheck"
 root <- file.path(SHARE, label)
 grid <- read.csv(file.path(root, "grid.csv"), stringsAsFactors = FALSE)
-grid <- grid[grid$itn_cov == 0 & grid$irs_cov == 0 & grid$season == "perennial", ]  # not yet matched
 if (length(args) > 1) grid <- grid[grid$scenario %in% args[-1], ]
 SEED_OFFSET <- c(magenta = 0, parity = 10000, default = 5000)
 reps <- function(g, model, config) {

@@ -5,6 +5,9 @@
 #' `reps` (window mean of every metric per replicate), `timeseries` (whole-population
 #' metrics per 73-day period) and `runs` (seed, runtime, host per run).
 #'
+#' malariasimulation has no prophylaxis state: a treated person returns to S and is
+#' protected there. magenta holds them in P, so its S is reported as S + P.
+#'
 #' @param files Paths to run rds files.
 #' @param window Years averaged over, after burn-in.
 #' @export
@@ -43,7 +46,7 @@ summarise_run <- function(r, window = WINDOW) {
       z = pr$inf_bites / pr$bites,
       clin_all = 365 * pr$inc_all, clin_u5 = 365 * pr$inc_05,
       sev_all = 365 * pr$sev_all, sev_u5 = 365 * pr$sev_05,
-      S = pr$S, D = pr$D, A = pr$A, U = pr$U, T = pr$T)
+      S = pr$S + pr$P, D = pr$D, A = pr$A, U = pr$U, T = pr$T)
   } else {
     pb <- r$period_bands; pb <- pb[pb$period >= 1, ]
     u5 <- pb$band %in% BANDS[1:3]
@@ -76,6 +79,7 @@ summarise_run <- function(r, window = WINDOW) {
   bb <- do.call(rbind, lapply(sn[inb], function(x) {
     b <- x$by_band
     b$age_share <- b$n / sum(b$n)
+    b$S <- b$S + b$P                         # P is 0 in malariasimulation, see below
     b$clin_little <- 365 * b$clin_little
     b[c("band", BAND_METRICS)]
   }))
@@ -96,8 +100,8 @@ summarise_run <- function(r, window = WINDOW) {
   runs <- cbind(id, N = N, years = K * CHUNK_DAYS / 365, elapsed_min = r$elapsed / 60,
                 host = r$host %||% NA_character_,
                 finished = format(r$finished %||% NA, "%Y-%m-%d %H:%M"),
-                magenta_sha = r$versions[["magenta_sha"]] %||% NA_character_,
-                malariasimulation = r$versions[["malariasimulation"]] %||% NA_character_)
+                magenta_sha = unname(r$versions["magenta_sha"]),
+                malariasimulation = unname(r$versions["malariasimulation"]))
   list(reps = reps, timeseries = ts, runs = runs)
 }
 

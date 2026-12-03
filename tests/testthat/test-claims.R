@@ -3,8 +3,8 @@ test_that("the register reads and every test type is known", {
   expect_gt(length(cl), 0)
   types <- vapply(cl, function(c) c$test$type, "")
   expect_true(all(types %in% magentacheck:::TEST_TYPES))
-  ratio <- cl[types == "ratio"]
-  expect_true(all(vapply(ratio, function(c) is.numeric(c$test$tol), TRUE)))
+  band <- cl[types == "band"]
+  expect_true(all(vapply(band, function(c) is.numeric(c$test$tol), TRUE)))
 })
 
 test_that("read_claims rejects duplicates and open claims without notes", {

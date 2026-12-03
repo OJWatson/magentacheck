@@ -6,92 +6,104 @@
 # malariasimulation bank, parity configuration); they are not typed here.
 #
 # test types
-#   ratio    relative difference magenta / malariasimulation - 1 of replicate means, per
-#            cell (scenario x metric x band). A cell agrees when |d| <= tol + 1.96 SE,
-#            SE from both models' between-replicate spread. Pass = every cell agrees.
+#   band     fleetcheck's replicate band and held-out replicate rule. A cell is one
+#            scenario x metric x age band. Its band is the malariasimulation
+#            replicates' median +/- 1.28 SD. Each malariasimulation replicate in turn
+#            is held out and scored against the band of the others. magenta's
+#            replicate mean is scored against the same bands widened by `tol` either
+#            side. Pass = magenta is outside in no greater a share of cells than the
+#            best held-out replicate.
 #   spread   ratio of between-replicate SDs inside its 95% F interval; pass = share of
 #            cells outside <= max_outside.
 #   drift    per-replicate slope over the window (% of mean per year); a cell is flat
 #            when |slope| <= tol + 1.96 SE. Pass = every cell flat.
 #   runtime  mean minutes per run, magenta / malariasimulation; pass = <= max_ratio.
+#   report   relative reduction from the years in `pre` to the years in `post` in
+#            each model. Shown, not tested: the note says why there is no criterion.
+#   `series` on any test lists whole-population metrics drawn through time for both
+#   models on the evidence page.
 #   pending  not measurable yet; reason says why.
 # Cells are scenarios from grid.csv, chosen by `group` or listed in `scenarios`;
 # metrics without `band` are whole-population values, with `band` age bands.
-# status: computed pass | fail | untested; set `status: open` by hand (with a note)
-# when the criterion is met but something material is unresolved.
+# status: computed pass | fail | reported | untested; set `status: open` by hand (with
+# a note) when the criterion is met but something material is unresolved.
+#
+# In the criteria below "inside the replicate band (x%)" is short for the band rule
+# with tol = x%: outside the band, allowed x%, no more often than a run of
+# malariasimulation is.
 
 # ---------------------------------------------------------------- transmission
 
 - id: realised-eir
   section: Transmission
   claim: Realised EIR (adult equivalent) matches malariasimulation across transmission intensity.
-  criterion: within 2% at every EIR
-  test: {type: ratio, metric: realised_eir, group: transmission, tol: 0.02}
+  criterion: inside the replicate band (2%) at every EIR
+  test: {type: band, metric: realised_eir, group: transmission, tol: 0.02}
 
 - id: kappa
   section: Transmission
   claim: Human-to-mosquito infectivity (kappa) matches malariasimulation.
-  criterion: within 2% at every EIR
-  test: {type: ratio, metric: kappa, group: transmission, tol: 0.02}
+  criterion: inside the replicate band (2%) at every EIR
+  test: {type: band, metric: kappa, group: transmission, tol: 0.02}
 
 - id: mosquito-density
   section: Transmission
   claim: Mosquito density per adult-equivalent human (m) at equilibrium matches malariasimulation.
-  criterion: within 1% at every EIR
-  test: {type: ratio, metric: m, group: transmission, tol: 0.01}
+  criterion: inside the replicate band (1%) at every EIR
+  test: {type: band, metric: m, group: transmission, tol: 0.01}
 
 - id: sporozoite-rate
   section: Transmission
   claim: The sporozoite rate in biting mosquitoes matches malariasimulation.
-  criterion: within 3% at every EIR
-  test: {type: ratio, metric: z, group: transmission, tol: 0.03}
+  criterion: inside the replicate band (3%) at every EIR
+  test: {type: band, metric: z, group: transmission, tol: 0.03}
 
 # --------------------------------------------------------------------- burden
 
 - id: pfpr-eir
   section: Burden
   claim: Microscopy PfPR in 2-10 year olds matches malariasimulation across transmission intensity.
-  criterion: within 2% at every EIR
-  test: {type: ratio, metric: pfpr_2_10, group: transmission, tol: 0.02}
+  criterion: inside the replicate band (2%) at every EIR
+  test: {type: band, metric: pfpr_2_10, group: transmission, tol: 0.02}
 
 - id: clinical-all
   section: Burden
   claim: Clinical incidence, all ages, matches malariasimulation.
-  criterion: within 3% at every EIR
-  test: {type: ratio, metric: clin_all, group: transmission, tol: 0.03}
+  criterion: inside the replicate band (3%) at every EIR
+  test: {type: band, metric: clin_all, group: transmission, tol: 0.03}
 
 - id: clinical-u5
   section: Burden
   claim: Clinical incidence in under-fives matches malariasimulation.
-  criterion: within 3% at every EIR
-  test: {type: ratio, metric: clin_u5, group: transmission, tol: 0.03}
+  criterion: inside the replicate band (3%) at every EIR
+  test: {type: band, metric: clin_u5, group: transmission, tol: 0.03}
 
 - id: severe-all
   section: Burden
   claim: Severe incidence, all ages, matches malariasimulation.
-  criterion: within 5% at every EIR
-  test: {type: ratio, metric: sev_all, group: transmission, tol: 0.05}
+  criterion: inside the replicate band (5%) at every EIR
+  test: {type: band, metric: sev_all, group: transmission, tol: 0.05}
 
 - id: severe-u5
   section: Burden
   claim: Severe incidence in under-fives matches malariasimulation.
-  criterion: within 5% at every EIR
-  test: {type: ratio, metric: sev_u5, group: transmission, tol: 0.05}
+  criterion: inside the replicate band (5%) at every EIR
+  test: {type: band, metric: sev_u5, group: transmission, tol: 0.05}
 
 # --------------------------------------------------------------- age profiles
 
 - id: prevalence-age
   section: Age profiles
   claim: Microscopy prevalence by age band matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: prev_micro, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: prev_micro, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
 
 - id: clinical-age
   section: Age profiles
   claim: Clinical incidence by age band matches malariasimulation.
-  criterion: within 10% in every age band at every EIR
-  test: {type: ratio, metric: clin_little, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (10%) in every age band at every EIR
+  test: {type: band, metric: clin_little, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.10}
   note: >
     magenta does not log incidence by age, so its value is estimated from the D and T
@@ -102,87 +114,110 @@
 - id: states-age
   section: Age profiles
   claim: The share of each age band in S, D, A, U and T matches malariasimulation.
-  criterion: within 5% in every band and state holding at least 1% of the band, at every EIR
-  test: {type: ratio, metric: [S, D, A, U, T], band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every band and state holding at least 1% of the band, at every EIR
+  test: {type: band, metric: [S, D, A, U, T], band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05, min_ref: 0.01}
+  note: >
+    malariasimulation has no prophylaxis state: a treated person returns to S and is
+    protected there. magenta holds them in P, so magenta's S here is S + P.
 
 - id: age-structure
   section: Age profiles
   claim: The population age structure matches malariasimulation.
-  criterion: share of the population in each age band within 1% at every EIR
-  test: {type: ratio, metric: age_share, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: share of the population in each age band inside the replicate band (1%) at every EIR
+  test: {type: band, metric: age_share, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.01}
+  note: >
+    Both models have exponential lifetimes with a mean of 21 years. magenta removes
+    people at 100 years, so its ages are an exponential cut off at 100.
+    malariasimulation starts from ages cut off at 100 but has no limit afterwards,
+    so its 40+ share rises through a run (1.1% above magenta's at year 4, 2.4% at
+    year 10). The parity configuration caps malariasimulation at 100 years too.
 
 # ------------------------------------------------------------------- immunity
 
 - id: immunity-ib
   section: Immunity
   claim: Pre-erythrocytic immunity (IB) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: IB, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: IB, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
 
 - id: immunity-ica
   section: Immunity
   claim: Acquired clinical immunity (ICA) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: ICA, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: ICA, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
 
 - id: immunity-icm
   section: Immunity
   claim: Maternal clinical immunity (ICM) in infants matches malariasimulation.
-  criterion: within 5% in the 0-1 and 1-2 bands at every EIR
-  test: {type: ratio, metric: ICM, band: ["0-1", "1-2"], group: transmission, tol: 0.05}
+  criterion: inside the replicate band (5%) in the 0-1 and 1-2 bands at every EIR
+  test: {type: band, metric: ICM, band: ["0-1", "1-2"], group: transmission, tol: 0.05}
 
 - id: immunity-id
   section: Immunity
   claim: Detection immunity (ID) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: ID, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: ID, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
 
 - id: immunity-iva
   section: Immunity
   claim: Acquired severe-disease immunity (IVA) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: IVA, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: IVA, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
 
 - id: immunity-ivm
   section: Immunity
   claim: Maternal severe-disease immunity (IVM) in infants matches malariasimulation.
-  criterion: within 5% in the 0-1 and 1-2 bands at every EIR
-  test: {type: ratio, metric: IVM, band: ["0-1", "1-2"], group: transmission, tol: 0.05}
+  criterion: inside the replicate band (5%) in the 0-1 and 1-2 bands at every EIR
+  test: {type: band, metric: IVM, band: ["0-1", "1-2"], group: transmission, tol: 0.05}
 
 # ----------------------------------------------------- per-infection probabilities
 
 - id: prob-infection
   section: Per-infection probabilities
   claim: The probability an infectious bite infects (b) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: b_inf, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: b_inf, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
 
 - id: prob-clinical
   section: Per-infection probabilities
   claim: The probability an infection is clinical (phi) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: phi_clin, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: phi_clin, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
+  status: open
+  note: >
+    Open because phi is 6 to 7% lower in magenta in 15 to 40 year olds at EIR 32 and
+    64, outside the band. malariasimulation puts people in five biting groups and
+    magenta draws each person's relative biting rate from the lognormal itself. A
+    magenta run with the five groups removes the gap. It is the same gap as in
+    prob-severe.
 
 - id: prob-severe
   section: Per-infection probabilities
   claim: The probability an infection is severe (theta) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: theta_sev, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: theta_sev, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
+  status: open
+  note: >
+    Open because theta is 12 to 17% lower in magenta in 15 to 40 year olds at EIR 32
+    and 64, outside the band. This is the biting heterogeneity: five groups in
+    malariasimulation, a continuous lognormal in magenta, and a magenta run with the
+    five groups removes the gap. Severe incidence in adults is small, so
+    whole-population severe incidence still agrees (severe-all).
 
 - id: prob-detect
   section: Per-infection probabilities
   claim: The probability an asymptomatic infection is detected by microscopy (q) by age matches malariasimulation.
-  criterion: within 5% in every age band at every EIR
-  test: {type: ratio, metric: q_det, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
+  criterion: inside the replicate band (5%) in every age band at every EIR
+  test: {type: band, metric: q_det, band: ["0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+"],
          group: transmission, tol: 0.05}
 
 # ------------------------------------------------------- treatment and seasonality
@@ -190,22 +225,39 @@
 - id: treatment-coverage
   section: Treatment and seasonality
   claim: PfPR and clinical incidence match malariasimulation with no treatment and with 80% treatment.
-  criterion: PfPR2-10 and clinical incidence within 3% at EIR 1, 8 and 64 with ft = 0 and 0.8
-  test: {type: ratio, metric: [pfpr_2_10, clin_all], group: treatment, tol: 0.03}
+  criterion: PfPR2-10 and clinical incidence inside the replicate band (3%) at EIR 1, 8 and 64 with ft = 0 and 0.8
+  test: {type: band, metric: [pfpr_2_10, clin_all], group: treatment, tol: 0.03}
 
 - id: seasonal
   section: Treatment and seasonality
   claim: PfPR and clinical incidence match malariasimulation under seasonal transmission.
-  criterion: PfPR2-10 and clinical incidence within 3% at EIR 1, 8 and 64 with a seasonal profile
-  test: {type: ratio, metric: [pfpr_2_10, clin_all], group: seasonal, tol: 0.03}
+  criterion: PfPR2-10 and clinical incidence inside the replicate band (3%) at EIR 1, 8 and 64 with fleetcheck's seasonal profile
+  test: {type: band, metric: [pfpr_2_10, clin_all], group: seasonal, tol: 0.03, series: [realised_eir, pfpr_2_10]}
+  note: >
+    The claim is on means over whole years. Within the year the two differ:
+    malariasimulation's rainfall sets the larval carrying capacity, so adult mosquitoes
+    and the EIR follow the rain by a month or two. magenta scales the adult mosquito
+    population by the rainfall curve directly, so its EIR rises and falls earlier.
 
 # -------------------------------------------------------------- interventions
 
 - id: intervention-impact
   section: Interventions
-  claim: The impact of ITNs, IRS and both on PfPR and clinical incidence matches malariasimulation.
-  criterion: relative reduction from the counterfactual within 3 percentage points at EIR 8 and 64
-  test: {type: pending, reason: ITN and IRS parameters not yet matched between the models (see DESIGN.md)}
+  claim: ITNs and IRS lower PfPR, clinical and severe incidence by a similar amount in both models.
+  criterion: none, the reductions are reported, not tested
+  test: {type: report, metric: [pfpr_2_10, clin_all, clin_u5, sev_all], group: interventions, pre: [2, 5], post: [7, 10],
+         series: [realised_eir, pfpr_2_10]}
+  note: >
+    The two models do not implement nets and spraying the same way, so no equivalence
+    is claimed. malariasimulation gives each person a net that ages and is lost, and
+    sprays houses in rounds. magenta runs its deterministic model with the coverage
+    to get the mosquito death and feeding rates over time and drives the individual
+    model with those. Both are set up as magenta's `site_to_pipeline()` and a
+    malariasimulation site run would be: 60% net use held steady by yearly
+    distributions and 60% spraying each year from year 5, with the same net and
+    vector parameters, and net efficacy in magenta held at its mean over a net's
+    life. The insecticide sprayed is not matched: each model has its own killing,
+    repellency and decay parameters. The reduction is 1 - (mean of years 7 to 10) / (mean of years 2 to 5).
 
 # ------------------------------------------------------------- stochastic behaviour
 

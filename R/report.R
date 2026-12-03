@@ -6,10 +6,10 @@
 #' @export
 scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/evidence.html") {
   lb <- attr(ev, "labels")
-  n <- table(factor(ev$status, c("pass", "open", "fail", "untested")))
-  head <- c(sprintf("magenta **%s** against malariasimulation **%s** (%s configuration): %d claims, %d pass, %d open, %d fail, %d untested.",
+  n <- table(factor(ev$status, c("pass", "open", "fail", "reported", "untested")))
+  head <- c(sprintf("magenta **%s** against malariasimulation **%s** (%s configuration): %d claims, %d pass, %d open, %d fail, %d reported, %d untested.",
                     sub("^magenta-", "", lb[["candidate"]]), sub("^ms-", "", lb[["reference"]]), lb[["config"]],
-                    nrow(ev), n[["pass"]], n[["open"]], n[["fail"]], n[["untested"]]),
+                    nrow(ev), n[["pass"]], n[["open"]], n[["fail"]], n[["reported"]], n[["untested"]]),
             "", "| | Claim | Criterion | Measured |", "|---|---|---|---|")
   rows <- vapply(seq_len(nrow(ev)), function(i) {
     cl <- claims[[ev$id[i]]]
@@ -20,7 +20,7 @@ scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/ev
 }
 
 verdict_md <- function(status) {
-  c(pass = "pass", open = "open", fail = "**FAIL**", untested = "untested")[[status]]
+  c(pass = "pass", open = "open", fail = "**FAIL**", reported = "reported", untested = "untested")[[status]]
 }
 
 md_cell <- function(x) gsub("\\|", "\\\\|", gsub("\n", " ", trimws(x)))
@@ -56,29 +56,54 @@ claim_md <- function(ev, claims, id) {
   c(out, "")
 }
 
-#' Plot the cells behind a ratio claim
+#' Plot the cells behind a band claim
 #'
-#' Relative difference with its 95% interval against EIR, the tolerance shaded,
-#' faceted by metric and band.
+#' magenta's relative difference from malariasimulation against EIR, on the bank's
+#' replicate band (grey bar), faceted by metric and age band. A point outside its
+#' band is pink.
 #'
 #' @param cells Cells of one claim, from `attr(ev, "cells")[[id]]`.
-#' @param tol Tolerance of the claim.
 #' @export
-plot_cells <- function(cells, tol, grid = utils::read.csv(file.path(mc_root(), "grid.csv"))) {
+plot_cells <- function(cells, grid = utils::read.csv(file.path(mc_root(), "grid.csv"))) {
   cells$EIR <- grid$EIR[match(cells$scenario, grid$scenario)]
-  cells$facet <- if (length(unique(cells$band)) > 1) {
-    factor(paste(cells$metric, cells$band), unique(paste(cells$metric, cells$band)[order(match(cells$band, c("all", BANDS)))]))
-  } else cells$metric
+  cells$setting <- sub("^eir[0-9.]+_?", "", cells$scenario)
+  lab <- paste(cells$metric, if (length(unique(cells$band)) > 1) cells$band,
+               if (any(cells$setting != "")) cells$setting)
+  cells$facet <- factor(lab, unique(lab[order(match(cells$band, c("all", BANDS)))]))
   ggplot2::ggplot(cells, ggplot2::aes(.data$EIR, 100 * .data$d)) +
-    ggplot2::annotate("rect", xmin = min(cells$EIR) / 1.3, xmax = max(cells$EIR) * 1.3, ymin = -100 * tol, ymax = 100 * tol,
-                      fill = "#2166ac", alpha = 0.12) +
     ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
-    ggplot2::geom_pointrange(ggplot2::aes(ymin = 100 * (.data$d - SE_K * .data$se),
-                                          ymax = 100 * (.data$d + SE_K * .data$se),
-                                          colour = agrees(.data$d, .data$se, tol)), size = 0.25) +
+    ggplot2::geom_linerange(ggplot2::aes(ymin = 100 * .data$lower, ymax = 100 * .data$upper),
+                            colour = "#2166ac", alpha = 0.25, linewidth = 3) +
+    ggplot2::geom_point(ggplot2::aes(colour = .data$ok), size = 1.2) +
     ggplot2::scale_colour_manual(values = c(`TRUE` = "grey20", `FALSE` = "#c51b7d"), guide = "none") +
     ggplot2::scale_x_log10(breaks = sort(unique(cells$EIR)), labels = as.character) +
     ggplot2::facet_wrap(~facet, ncol = min(4, length(unique(cells$facet)))) +
     ggplot2::labs(x = "EIR", y = "magenta vs malariasimulation (%)") +
     ggplot2::theme_bw(base_size = 10)
+}
+
+#' Plot whole-population metrics through time in both models
+#'
+#' The mean over replicates for each 73-day period, for the claims that list
+#' `series` in their test.
+#'
+#' @param labels `attr(ev, "labels")`.
+#' @param scenarios,metrics Scenarios and whole-population metrics to draw.
+#' @export
+plot_series <- function(labels, scenarios, metrics) {
+  one <- function(label, model) {
+    x <- read_label(label, "timeseries")
+    x <- x[x$scenario %in% scenarios & x$metric %in% metrics & (x$model == "magenta" | x$config %in% labels[["config"]]), ]
+    x <- stats::aggregate(x["value"], x[c("scenario", "metric", "year")], mean)
+    x$model <- model
+    x
+  }
+  x <- rbind(one(labels[["candidate"]], "magenta"), one(labels[["reference"]], "malariasimulation"))
+  x$scenario <- factor(x$scenario, intersect(scenarios, x$scenario))
+  ggplot2::ggplot(x, ggplot2::aes(.data$year, .data$value, colour = .data$model)) +
+    ggplot2::geom_line() +
+    ggplot2::scale_colour_manual(values = c(magenta = "#c51b7d", malariasimulation = "#2166ac"), name = NULL) +
+    ggplot2::facet_wrap(~ metric + scenario, scales = "free_y", nrow = length(unique(x$metric))) +
+    ggplot2::labs(x = "Year", y = NULL) +
+    ggplot2::theme_bw(base_size = 10) + ggplot2::theme(legend.position = "bottom")
 }

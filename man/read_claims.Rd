@@ -12,5 +12,7 @@ read_claims(path = file.path(mc_root(), "claims.yml"))
 \description{
 Each claim has \code{id}, \code{section}, \code{claim}, \code{criterion} and a \code{test} that says how
 it is measured. \code{status} may be set by hand to \code{open} (criterion met, something
-material unresolved), in which case \code{note} is required.
+material unresolved), in which case \code{note} is required. A \code{report} test has no
+criterion: the claim is measured and shown, not tested, and needs a \code{note}
+saying why.
 }

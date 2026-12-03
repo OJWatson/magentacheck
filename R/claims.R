@@ -2,7 +2,9 @@
 #'
 #' Each claim has `id`, `section`, `claim`, `criterion` and a `test` that says how
 #' it is measured. `status` may be set by hand to `open` (criterion met, something
-#' material unresolved), in which case `note` is required.
+#' material unresolved), in which case `note` is required. A `report` test has no
+#' criterion: the claim is measured and shown, not tested, and needs a `note`
+#' saying why.
 #'
 #' @param path Path to `claims.yml`.
 #' @export
@@ -14,6 +16,7 @@ read_claims <- function(path = file.path(mc_root(), "claims.yml")) {
     if (length(miss)) stop("claim ", c$id %||% "?", " lacks ", paste(miss, collapse = ", "))
     if (!c$test$type %in% TEST_TYPES) stop("claim ", c$id, ": unknown test type ", c$test$type)
     if (identical(c$status, "open") && is.null(c$note)) stop("claim ", c$id, " is open without a note")
+    if (c$test$type == "report" && is.null(c$note)) stop("claim ", c$id, " is reported without a note")
   }
   ids <- vapply(cl, `[[`, "", "id")
   if (anyDuplicated(ids)) stop("duplicate ids: ", paste(ids[duplicated(ids)], collapse = ", "))
@@ -21,7 +24,7 @@ read_claims <- function(path = file.path(mc_root(), "claims.yml")) {
   cl
 }
 
-TEST_TYPES <- c("ratio", "spread", "drift", "runtime", "pending")
+TEST_TYPES <- c("band", "spread", "drift", "runtime", "report", "pending")
 
 #' Evaluate every claim for one magenta label against the bank
 #'
@@ -36,8 +39,9 @@ evaluate_claims <- function(candidate = latest_label("magenta"), reference = lat
   grid <- utils::read.csv(file.path(mc_root(), "grid.csv"), stringsAsFactors = FALSE)
   ref <- read_label(reference); ref <- ref[ref$config %in% config, ]
   runs_ref <- read_label(reference, "runs"); runs_ref <- runs_ref[runs_ref$config %in% config, ]
+  ts_ref <- read_label(reference, "timeseries"); ts_ref <- ts_ref[ts_ref$config %in% config, ]
   dat <- list(grid = grid, cand = read_label(candidate), ref = ref,
-              ts = read_label(candidate, "timeseries"),
+              ts = read_label(candidate, "timeseries"), ts_ref = ts_ref,
               runs_cand = read_label(candidate, "runs"), runs_ref = runs_ref)
   res <- lapply(claims, evaluate_claim, dat = dat)
   out <- data.frame(id = names(claims),
@@ -84,16 +88,25 @@ evaluate_claim <- function(cl, dat) {
   sel <- function(x) x[x$scenario %in% have & x$metric %in% t$metric &
                        (if (is.null(t$band)) x$band == "all" else x$band %in% t$band), ]
   r <- switch(t$type,
-    ratio = {
+    band = {
       x <- compare_cells(sel(dat$cand), sel(dat$ref))
       if (!is.null(t$min_ref)) x <- x[x$mean_ref >= t$min_ref, ]
-      x$ok <- agrees(x$d, x$se, t$tol)
+      m <- rep_matrix(sel(dat$ref), x)
+      full <- colSums(!is.finite(m)) == 0 & is.finite(x$mean_cand)
+      x <- x[full, ]; m <- m[, full, drop = FALSE]
+      b <- replicate_band(m, t$tol)
+      x$lower <- b$lower / x$mean_ref - 1
+      x$upper <- b$upper / x$mean_ref - 1
+      x$ok <- x$mean_cand >= b$lower & x$mean_cand <= b$upper
+      r <- outside_rates(m, x$mean_cand, t$tol)
       w <- which.max(abs(x$d))
       where <- paste(c(if (length(t$metric) > 1) x$metric[w], if (!is.null(t$band)) x$band[w], x$scenario[w]),
                      collapse = ", ")
-      list(ok = all(x$ok), cells = x,
-           measured = sprintf("%d of %d cells agree; largest %s (SE %.1f%%) at %s",
-                              sum(x$ok), nrow(x), pct(x$d[w]), 100 * x$se[w], where))
+      list(ok = r$candidate <= min(r$held_out), cells = x,
+           measured = sprintf(paste("outside in %.1f%% of %d cells, against %.1f%% for the closest of the %d",
+                                    "malariasimulation replicates and %.1f%% for the median one; largest departure %s at %s"),
+                              100 * r$candidate, nrow(x), 100 * min(r$held_out), nrow(m),
+                              100 * stats::median(r$held_out), pct(x$d[w]), where))
     },
     spread = {
       x <- spread_ratio(compare_cells(sel(dat$cand), sel(dat$ref)))
@@ -110,6 +123,18 @@ evaluate_claim <- function(cl, dat) {
            measured = sprintf("%d of %d cells flat; largest %+.2f%%/yr (%s, %s)",
                               sum(x$ok), nrow(x), x$slope[w], x$metric[w], x$scenario[w]))
     },
+    report = {
+      x <- merge(reduction(dat$ts[dat$ts$scenario %in% have & dat$ts$metric %in% t$metric, ], t$pre, t$post),
+                 reduction(dat$ts_ref[dat$ts_ref$scenario %in% have & dat$ts_ref$metric %in% t$metric, ], t$pre, t$post),
+                 by = c("scenario", "metric"), suffixes = c("_cand", "_ref"))
+      x$diff <- x$reduction_cand - x$reduction_ref
+      w <- which.max(abs(x$diff))
+      list(ok = NA, cells = x,
+           measured = sprintf(paste("reductions in magenta are %+.0f to %+.0f percentage points from malariasimulation's",
+                                    "over %d cells; furthest for %s at %s, %.0f%% against %.0f%%"),
+                              100 * min(x$diff), 100 * max(x$diff), nrow(x), x$metric[w], x$scenario[w],
+                              100 * x$reduction_cand[w], 100 * x$reduction_ref[w]))
+    },
     runtime = {
       f <- function(r) stats::aggregate(r["elapsed_min"], r["scenario"], mean)
       x <- merge(f(dat$runs_cand[dat$runs_cand$scenario %in% have, ]),
@@ -121,7 +146,19 @@ evaluate_claim <- function(cl, dat) {
            measured = sprintf("magenta takes %.2fx to %.2fx malariasimulation's time per run; %.0f to %.0f min",
                               min(x$ratio), max(x$ratio), min(x$elapsed_min_cand), max(x$elapsed_min_cand)))
     })
-  status <- if (r$ok) "pass" else "fail"
+  status <- if (is.na(r$ok)) "reported" else if (r$ok) "pass" else "fail"
   if (identical(cl$status, "open") && status == "pass") status <- "open"
   list(status = status, measured = paste0(r$measured, cov), cells = r$cells)
+}
+
+# mean over replicates of the relative reduction from the years in `pre` to the
+# years in `post`, per scenario and metric
+reduction <- function(ts, pre, post) {
+  m <- function(w) {
+    x <- ts[ts$year > w[1] & ts$year < w[2], ]
+    stats::aggregate(x["value"], x[c("scenario", "metric", "rep")], mean)
+  }
+  x <- merge(m(pre), m(post), by = c("scenario", "metric", "rep"), suffixes = c("_pre", "_post"))
+  x$reduction <- 1 - x$value_post / x$value_pre
+  stats::aggregate(x["reduction"], x[c("scenario", "metric")], mean)
 }

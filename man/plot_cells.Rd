@@ -2,20 +2,15 @@
 % Please edit documentation in R/report.R
 \name{plot_cells}
 \alias{plot_cells}
-\title{Plot the cells behind a ratio claim}
+\title{Plot the cells behind a band claim}
 \usage{
-plot_cells(
-  cells,
-  tol,
-  grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
-)
+plot_cells(cells, grid = utils::read.csv(file.path(mc_root(), "grid.csv")))
 }
 \arguments{
 \item{cells}{Cells of one claim, from \code{attr(ev, "cells")[[id]]}.}
-
-\item{tol}{Tolerance of the claim.}
 }
 \description{
-Relative difference with its 95\% interval against EIR, the tolerance shaded,
-faceted by metric and band.
+magenta's relative difference from malariasimulation against EIR, on the bank's
+replicate band (grey bar), faceted by metric and age band. A point outside its
+band is pink.
 }

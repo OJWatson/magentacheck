@@ -17,9 +17,12 @@ cells <- attr(ev, "cells")
 
 Every claim is measured from the stored runs in `data/`: magenta at one commit against
 the malariasimulation bank in its parity configuration. Points are magenta's relative
-difference from malariasimulation with 95% intervals from both models' between-replicate
-spread; the shaded band is the claim's tolerance, and a point in pink is outside it
-once noise is allowed for.
+difference from malariasimulation (replicate means). The blue bar is malariasimulation's
+replicate band, its replicates' median plus or minus 1.28 SD, widened by the claim's
+tolerance. A point in pink is outside it. A run of malariasimulation itself falls outside
+its own band in some cells, so a claim passes when magenta is outside in no greater a
+share of cells than the best single malariasimulation replicate, held out and scored
+against the others.
 
 ```{r scoreboard, results = "asis"}
 cat(scoreboard_md(ev, claims, link_prefix = ""), sep = "\n")
@@ -30,10 +33,22 @@ for (s in unique(ev$section)) {
   cat("\n\n##", s, "\n")
   for (id in ev$id[ev$section == s]) {
     cat(claim_md(ev, claims, id), sep = "\n")
-    if (claims[[id]]$test$type == "ratio" && !is.null(cells[[id]])) {
-      nf <- length(unique(paste(cells[[id]]$metric, cells[[id]]$band)))
+    if (claims[[id]]$test$type == "report" && !is.null(cells[[id]])) {
+      x <- cells[[id]]
+      x <- data.frame(Scenario = x$scenario, Metric = x$metric,
+                      magenta = sprintf("%.0f%%", 100 * x$reduction_cand),
+                      malariasimulation = sprintf("%.0f%%", 100 * x$reduction_ref))
+      cat(knitr::kable(x, align = "llrr"), sep = "\n")
+    }
+    if (!is.null(claims[[id]]$test$series) && !is.null(cells[[id]])) {
+      chunk <- c(sprintf("```{r series-%s, fig.height = 4}", id),
+                 sprintf("print(plot_series(attr(ev, 'labels'), unique(cells[['%s']]$scenario), claims[['%s']]$test$series))", id, id), "```")
+      cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
+    }
+    if (claims[[id]]$test$type == "band" && !is.null(cells[[id]])) {
+      nf <- length(unique(paste(cells[[id]]$metric, cells[[id]]$band, sub("^eir[0-9.]+", "", cells[[id]]$scenario))))
       chunk <- c(sprintf("```{r fig-%s, fig.height = %.1f}", id, 1 + 1.8 * ceiling(nf / 4)),
-                 sprintf("print(plot_cells(cells[['%s']], claims[['%s']]$test$tol))", id, id), "```")
+                 sprintf("print(plot_cells(cells[['%s']]))", id), "```")
       cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
     }
   }

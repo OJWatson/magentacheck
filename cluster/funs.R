@@ -30,7 +30,10 @@ disc_mean <- function(d) 1 / (1 - exp(-1 / d))
 utils::assignInNamespace("simulation_R", .wrapped_sim_R, "magenta")
 
 mpl_default <- model_param_list_create()
-magenta_sha <- function() as.character(utils::packageDescription("magenta")$RemoteSha)
+magenta_sha <- function() {
+  s <- utils::packageDescription("magenta")$RemoteSha
+  if (is.null(s)) NA_character_ else s
+}
 
 band_means <- function(band, df) {
   out <- as.data.frame(lapply(df, function(x) as.numeric(tapply(x, band, mean))))
@@ -39,10 +42,33 @@ band_means <- function(band, df) {
   out
 }
 
-# seasonality: NULL (perennial) or a named list a0, a1, a2, a3, b1, b2, b3 in
-# magenta's Fourier form; malariasimulation gets the same as g0, g, h
-season_ms <- function(s) {
-  list(model_seasonality = TRUE, g0 = s$a0, g = c(s$a1, s$a2, s$a3), h = c(s$b1, s$b2, s$b3))
+# Seasonal profile: fleetcheck's Fourier fit, in malariasimulation's g0, g, h. magenta
+# takes the same coefficients (a0 = g0, a = g, b = h) and theta_c, the yearly mean of
+# the curve floored at 0.001, which is malariasimulation's normalising constant, so
+# EIR is the annual mean in both (as magenta::site_seasonality()).
+SEASON <- list(g0 = 0.285, g = c(-0.33, -0.13, 0.052), h = c(-0.35, 0.020, 0.10))
+season_magenta <- function(s = SEASON) {
+  w <- 2 * pi * (1:365) / 365
+  r <- s$g0 + rowSums(sapply(1:3, function(i) s$g[i] * cos(i * w) + s$h[i] * sin(i * w)))
+  c(a0 = s$g0, a1 = s$g[1], a2 = s$g[2], a3 = s$g[3], b1 = s$h[1], b2 = s$h[2], b3 = s$h[3],
+    theta_c = mean(pmax(r, 0.001)))
+}
+
+# Nets and spraying: fleetcheck's net and spray parameters, set up in each model as
+# magenta::site_to_pipeline() and a malariasimulation site run do. The two models
+# implement them differently, so these scenarios are reported, not tested.
+NET <- list(dn0 = 0.387, rn = 0.563, rnm = 0.24, gamman = 2.64 * 365, retention = 5 * 365)
+SPRAY <- list(ls_theta = 2.025, ls_gamma = -0.009, ks_theta = -2.222, ks_gamma = 0.008,
+              ms_theta = -1.232, ms_gamma = -0.009)
+PHI <- c(bednets = 0.85, indoors = 0.90)    # malariasimulation's An. gambiae s.s.
+
+# Share of people given a net each year so that mean use over the year is `use`, when
+# nets go to people at random and are lost at rate 1 / retention (what netz does for
+# a site file). `first` is the first round, which starts from no nets.
+net_distribution <- function(use, retention) {
+  q <- exp(-365 / retention)
+  u0 <- use * (365 / retention) / (1 - q)
+  list(first = u0, yearly = u0 * (1 - q) / (1 - u0 * q))
 }
 
 # ---------------------------------------------------------------- magenta ---
@@ -131,7 +157,16 @@ run_magenta <- function(sc, seed, N, years, chunk = CHUNK) {
   mpl <- model_param_list_create()
   hk <- magenta:::housekeeping_list_create(quiet = TRUE, quiet_test = TRUE, cluster = TRUE)
   args <- list(EIR = sc$EIR, N = N, years = years, ft = sc$ft, num_loci = 2, seed = seed,
-               seasonality = sc$season, housekeeping_list = hk)
+               housekeeping_list = hk)
+  if (sc$season == "seasonal") args$seasonality <- season_magenta()
+  if (sc$itn_cov > 0 || sc$irs_cov > 0) {
+    on <- as.numeric(seq_len(years) > sc$int_year)
+    args <- c(args, list(itn_cov = sc$itn_cov * on, irs_cov = sc$irs_cov * on,
+                         d_ITN0 = NET$dn0, r_ITN0 = NET$rn, r_ITN1 = NET$rnm,
+                         itn_half_life = NET$gamman * log(2), ITN_interval = NET$retention,
+                         itn_decay_clock = "constant",
+                         bites_Bed = PHI[["bednets"]], bites_Indoors = PHI[["indoors"]]))
+  }
   .seed_env$n <- 0L
   st0 <- do.call(pipeline, c(args, list(set_up_only = TRUE, full_save = TRUE)))
   snaps <- list(magenta_snapshot(NULL, st0, mpl, 0L))
@@ -159,8 +194,9 @@ run_magenta <- function(sc, seed, N, years, chunk = CHUNK) {
 # ------------------------------------------------------- malariasimulation ---
 
 # config "parity": AL prophylaxis matched to magenta's 25 days (exponential, mean
-# 30.5 d from treatment); "default": malariasimulation's AL prophylaxis. Both set the
-# parameters malariasimulation rounds to magenta's values.
+# 30.5 d from treatment) and nobody older than 100 years, as in magenta; "default":
+# malariasimulation's AL prophylaxis and no age limit. Both set the parameters
+# malariasimulation rounds to magenta's values.
 malsim_params <- function(sc, N, config = "parity") {
   mn <- BANDS_LO; mx <- c(BANDS_LO[-1] - 1, age_max)
   mp <- mpl_default
@@ -168,7 +204,7 @@ malsim_params <- function(sc, N, config = "parity") {
             average_age = 1 / mp$eta, du = 1 / mp$rU, cd = mp$cD, cu = mp$cU, ct = mp$cT,
             ad = mp$aD, b0 = mp$b0, ib0 = mp$IB0, kb = mp$kB, ub = mp$uB,
             phi0 = mp$phi0, phi1 = mp$phi1, uc = mp$uCA)
-  if (!is.null(sc$season)) r <- c(r, season_ms(sc$season))
+  if (sc$season == "seasonal") r <- c(r, list(model_seasonality = TRUE), SEASON)
   for (v in c("prevalence", "clinical_incidence", "severe_incidence", "age_group",
               "ib", "id", "ica", "iva", "icm", "ivm")) {
     r[[paste0(v, "_rendering_min_ages")]] <- mn
@@ -179,6 +215,23 @@ malsim_params <- function(sc, N, config = "parity") {
   if (config == "parity") { al[3] <- 1; al[4] <- 30.5 }
   p <- set_drugs(p, list(al))
   p <- set_clinical_treatment(p, 1, 1, sc$ft)
+  if (config == "parity") {
+    p <- set_demography(p, agegroups = age_max, timesteps = 0, deathrates = matrix(mp$eta, 1, 1))
+  }
+  if (sc$itn_cov > 0 || sc$irs_cov > 0) {     # yearly rounds from the end of int_year
+    rounds <- sc$int_year * 365 + 1 + 365 * (seq_len(sc$years - sc$int_year) - 1)
+    n <- length(rounds)
+  }
+  if (sc$itn_cov > 0) {
+    d <- net_distribution(sc$itn_cov, NET$retention)
+    p <- set_bednets(p, timesteps = rounds, coverages = c(d$first, rep(d$yearly, n - 1)),
+                     retention = NET$retention, dn0 = matrix(NET$dn0, n, 1), rn = matrix(NET$rn, n, 1),
+                     rnm = matrix(NET$rnm, n, 1), gamman = rep(NET$gamman, n))
+  }
+  if (sc$irs_cov > 0) {
+    p <- do.call(set_spraying, c(list(p, timesteps = rounds, coverages = rep(sc$irs_cov, n)),
+                                 lapply(SPRAY, matrix, nrow = n, ncol = 1)))
+  }
   set_equilibrium(p, sc$EIR)
 }
 
@@ -260,8 +313,6 @@ run_task <- function(scenario, model, config, rep, seed, out_dir = "results") {
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
   grid <- utils::read.csv("grid.csv", stringsAsFactors = FALSE)
   sc <- as.list(grid[grid$scenario == scenario, ])
-  sc$season <- if (sc$season == "perennial") NULL else SEASONS[[sc$season]]
-  if (sc$itn_cov > 0 || sc$irs_cov > 0) stop("ITN/IRS parity not set up yet (see DESIGN.md)")
   tag <- if (model == "magenta") "magenta" else paste0("ms_", config)
   f <- file.path(out_dir, sprintf("%s_%s_rep%02d.rds", tag, scenario, rep))
   st <- system.time(res <- if (model == "magenta") run_magenta(sc, seed, sc$N, sc$years)
@@ -273,10 +324,3 @@ run_task <- function(scenario, model, config, rep, seed, out_dir = "results") {
   saveRDS(res, f)
   list(file = f, elapsed = st[["elapsed"]])
 }
-
-# Seasonal profiles in magenta's Fourier form. PLACEHOLDER: "seasonal" is a single-peak
-# profile still to be agreed (see DESIGN.md); seasonal scenarios are not run until it is.
-SEASONS <- list(
-  seasonal = list(a0 = 0.285505, a1 = -0.325352, a2 = -0.0109352, a3 = 0.0779865,
-                  b1 = -0.132815, b2 = 0.104675, b3 = -0.013919)
-)

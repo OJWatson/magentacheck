@@ -10,10 +10,25 @@ test_that("compare_cells gives the relative difference and its SE", {
   expect_equal(x$se, se)
 })
 
-test_that("agrees allows tolerance plus noise", {
-  expect_true(agrees(0.03, 0.006, 0.02))     # 0.03 <= 0.02 + 1.96 * 0.006
-  expect_false(agrees(0.03, 0.004, 0.02))
-  expect_true(agrees(-0.01, 0, 0.02))
+test_that("the band is the median +/- 1.28 SD, widened by the tolerance", {
+  ref <- cbind(c(0.9, 1, 1.1), c(1, 1, 1))
+  expect_equal(replicate_band(ref)$lower, c(1 - 1.28 * 0.1, 1))
+  expect_equal(replicate_band(ref, tol = 0.02)$upper, c(1 + 1.28 * 0.1 + 0.02, 1.02))
+  expect_equal(outside_band(c(1.1, 1.03), ref, tol = 0.02), c(FALSE, TRUE))
+})
+
+test_that("an unbiased candidate beats the held-out replicates and a biased one does not", {
+  set.seed(1)
+  ref <- matrix(rnorm(10 * 60, 1, 0.02), 10)
+  r <- outside_rates(ref, rep(1, 60))
+  expect_equal(r$candidate, 0)
+  expect_length(r$held_out, 10)
+  expect_gt(min(r$held_out), 0)
+  expect_gt(outside_rates(ref, rep(1.04, 60))$candidate, max(r$held_out))
+  # the tolerance widens the band for the candidate only
+  r5 <- outside_rates(ref, rep(1.04, 60), tol = 0.05)
+  expect_equal(r5$candidate, 0)
+  expect_equal(r5$held_out, r$held_out)
 })
 
 test_that("spread_ratio flags unequal spread", {

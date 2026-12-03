@@ -26,23 +26,76 @@ compare_cells <- function(cand, ref) {
   x
 }
 
-#' Cell verdicts
+#' Replicate band and held-out replicate rule
 #'
-#' A cell agrees when the relative difference is within the tolerance once the
-#' replicate noise is allowed for: `|d| <= tol + k * se`. With `k = 1.96` a cell
-#' fails only when its 95% interval lies wholly outside `[-tol, tol]`.
+#' The rule fleetcheck uses, with magenta's replicate mean as the candidate. Each
+#' cell has a band from the bank's replicates: median +/- `k` SD (1.28 SD is the
+#' 10-90% interval of a normal).
 #'
-#' @param d,se Relative difference and its standard error, from [compare_cells()].
-#' @param tol Tolerance on the relative difference (0.02 = 2%).
-#' @param k Multiple of the standard error allowed for noise.
+#' No single replicate is inside every band (about a fifth of cells fall outside
+#' by construction), so a claim is judged against what the bank's own replicates
+#' do. Each replicate in turn is held out and scored against the band of the
+#' others, which gives the share of cells a run of malariasimulation itself falls
+#' outside. magenta is scored against the same bands, widened by the claim's
+#' tolerance either side (the difference that would not matter in use), and passes
+#' when it is outside in no greater a share of cells than the best held-out
+#' replicate.
+#'
+#' @param ref Matrix of bank replicates, one row per replicate, one column per cell.
+#' @param cand magenta's value in each cell (its mean over replicates).
+#' @param tol Relative tolerance allowed to magenta (0.02 = 2% of the median), one
+#'   value or one per cell.
+#' @param k Half-width of the band in SD.
+#' @return `outside_rates()`: `candidate` (magenta's share of cells outside, the
+#'   median over the held-out bands) and `held_out` (each replicate's share).
 #' @export
-agrees <- function(d, se, tol, k = SE_K) {
-  abs(d) <= tol + k * se
+outside_rates <- function(ref, cand, tol = 0, k = BAND_K) {
+  ref <- as.matrix(ref)
+  stopifnot(length(cand) == ncol(ref), nrow(ref) >= 3)
+  n <- seq_len(nrow(ref))
+  list(candidate = stats::median(vapply(n, function(i) mean(outside_band(cand, ref[-i, , drop = FALSE], tol, k)), 0)),
+       held_out = vapply(n, function(i) mean(outside_band(ref[i, ], ref[-i, , drop = FALSE], 0, k)), 0))
 }
 
-#' @rdname agrees
+#' @rdname outside_rates
+#' @param x Values to test, one per cell.
+#' @export
+outside_band <- function(x, ref, tol = 0, k = BAND_K) {
+  b <- replicate_band(ref, tol, k)
+  x < b$lower | x > b$upper
+}
+
+#' @rdname outside_rates
+#' @export
+replicate_band <- function(ref, tol = 0, k = BAND_K) {
+  ref <- as.matrix(ref)
+  md <- apply(ref, 2, stats::median)
+  hw <- k * apply(ref, 2, stats::sd) + tol * abs(md)
+  data.frame(centre = md, lower = md - hw, upper = md + hw)
+}
+
+#' @rdname outside_rates
+#' @export
+BAND_K <- 1.28
+
+#' @rdname outside_rates
 #' @export
 SE_K <- 1.96
+
+#' Replicates as a matrix
+#'
+#' @param x Rows of a `reps` table for one model.
+#' @param cells Data frame of the cells wanted (`scenario, metric, band`).
+#' @return Matrix with one row per replicate and one column per row of `cells`.
+#' @export
+rep_matrix <- function(x, cells) {
+  key <- function(d) paste(d$scenario, d$metric, d$band, sep = "\r")
+  reps <- sort(unique(x$rep))
+  m <- matrix(NA_real_, length(reps), nrow(cells))
+  x <- x[key(x) %in% key(cells), ]
+  m[cbind(match(x$rep, reps), match(key(x), key(cells)))] <- x$value
+  m
+}
 
 #' Between-replicate spread check
 #'

@@ -22,3 +22,7 @@ model and replicate) and returns the three tables stored under \verb{data/<label
 \code{reps} (window mean of every metric per replicate), \code{timeseries} (whole-population
 metrics per 73-day period) and \code{runs} (seed, runtime, host per run).
 }
+\details{
+malariasimulation has no prophylaxis state: a treated person returns to S and is
+protected there. magenta holds them in P, so its S is reported as S + P.
+}
