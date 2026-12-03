@@ -1,0 +1,41 @@
+---
+title: "Evidence"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Evidence}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 8)
+devtools::load_all(rprojroot::find_root("claims.yml"), quiet = TRUE)
+claims <- read_claims()
+ev <- evaluate_claims(claims = claims)
+cells <- attr(ev, "cells")
+```
+
+Every claim is measured from the stored runs in `data/`: magenta at one commit against
+the malariasimulation bank in its parity configuration. Points are magenta's relative
+difference from malariasimulation with 95% intervals from both models' between-replicate
+spread; the shaded band is the claim's tolerance, and a point in pink is outside it
+once noise is allowed for.
+
+```{r scoreboard, results = "asis"}
+cat(scoreboard_md(ev, claims, link_prefix = ""), sep = "\n")
+```
+
+```{r claims, results = "asis"}
+for (s in unique(ev$section)) {
+  cat("\n\n##", s, "\n")
+  for (id in ev$id[ev$section == s]) {
+    cat(claim_md(ev, claims, id), sep = "\n")
+    if (claims[[id]]$test$type == "ratio" && !is.null(cells[[id]])) {
+      nf <- length(unique(paste(cells[[id]]$metric, cells[[id]]$band)))
+      chunk <- c(sprintf("```{r fig-%s, fig.height = %.1f}", id, 1 + 1.8 * ceiling(nf / 4)),
+                 sprintf("print(plot_cells(cells[['%s']], claims[['%s']]$test$tol))", id, id), "```")
+      cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
+    }
+  }
+}
+```

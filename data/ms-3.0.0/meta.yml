@@ -1,0 +1,24 @@
+model: malariasimulation
+version: 3.0.0
+sha: ~
+installed: mrc-ide/malariasimulation@v3.0.0
+configs:
+- default
+- parity
+scenarios:
+- eir0.5
+- eir1
+- eir16
+- eir2
+- eir32
+- eir4
+- eir64
+- eir8
+runs: 160
+'N': 100000.0
+years: 10.0
+window:
+- 4.0
+- 10.0
+source: /mnt/dide/Malaria/nas5_malaria/OJ/magentacheck/ms-3.0.0
+date: '2026-11-24'

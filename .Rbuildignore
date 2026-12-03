@@ -1,0 +1,10 @@
+^claims\.yml$
+^grid\.csv$
+^cluster$
+^data$
+^report$
+^DESIGN\.md$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$

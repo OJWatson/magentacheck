@@ -1,0 +1,17 @@
+url: ~
+template:
+  bootstrap: 5
+navbar:
+  structure:
+    left: [intro, evidence, reference]
+  components:
+    evidence:
+      text: Evidence
+      href: articles/evidence.html
+reference:
+- title: Claims
+  contents: [read_claims, evaluate_claims, latest_label, scoreboard_md, claim_md, replace_block, plot_cells]
+- title: Comparison statistics
+  contents: [compare_cells, agrees, spread_ratio, window_drift]
+- title: Stored runs
+  contents: [collect_runs, write_label, mc_root, constants]

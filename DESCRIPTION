@@ -1,0 +1,17 @@
+Package: magentacheck
+Title: How Closely magenta Reproduces malariasimulation
+Version: 0.1.0
+Authors@R: person("OJ", "Watson", email = "o.watson15@imperial.ac.uk", role = c("aut", "cre"))
+Description: A register of claims about how closely the magenta individual-based
+    malaria model reproduces malariasimulation for Plasmodium falciparum, each with a
+    criterion, a measured value and a verdict, computed from a stored bank of
+    malariasimulation runs and magenta runs at a given commit.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports: stats, utils, yaml
+Suggests: ggplot2, knitr, rmarkdown, rprojroot, testthat (>= 3.0.0), devtools, hipercow
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+URL: https://github.com/OJWatson/magentacheck
+Config/roxygen2/version: 8.1.0

@@ -1,0 +1,145 @@
+#' Summarise raw run files into the stored tables
+#'
+#' Reads the per-run rds files written by `cluster/funs.R` (one per scenario,
+#' model and replicate) and returns the three tables stored under `data/<label>/`:
+#' `reps` (window mean of every metric per replicate), `timeseries` (whole-population
+#' metrics per 73-day period) and `runs` (seed, runtime, host per run).
+#'
+#' @param files Paths to run rds files.
+#' @param window Years averaged over, after burn-in.
+#' @export
+collect_runs <- function(files, window = WINDOW) {
+  out <- lapply(files, function(f) summarise_run(readRDS(f), window))
+  list(reps = do.call(rbind, lapply(out, `[[`, "reps")),
+       timeseries = do.call(rbind, lapply(out, `[[`, "timeseries")),
+       runs = do.call(rbind, lapply(out, `[[`, "runs")))
+}
+
+model_config <- function(m) {
+  switch(m, magenta = c("magenta", NA), malariasimulation_p25 = c("ms", "parity"),
+         malariasimulation = c("ms", "default"), stop("unknown model ", m))
+}
+
+#' @rdname collect_runs
+#' @param r One run as read from its rds.
+#' @export
+summarise_run <- function(r, window = WINDOW) {
+  mc <- model_config(r$model)
+  N <- r$N
+  K <- length(r$snaps) - 1L
+  sn <- r$snaps[-1]
+  pr <- r$periods
+  if (mc[1] == "ms") pr <- pr[-1, ]          # first ms row is the day-1 set-up step
+  stopifnot(nrow(pr) == K)
+  pf <- vapply(sn, function(x) {
+    b <- x$by_band; i <- b$band %in% c("2-5", "5-10")
+    sum(b$prev_micro[i] * b$n[i]) / sum(b$n[i])
+  }, numeric(1))
+  omega <- vapply(sn, `[[`, numeric(1), "omega")
+  if (mc[1] == "magenta") {
+    g <- data.frame(realised_eir = 365 * pr$inf_bites / (pr$days * N) / omega,
+      m = r$snaps[[1]]$mos_n / N,
+      kappa = vapply(sn, function(x) if (is.null(x$kappa_lag)) NA_real_ else x$kappa_lag, numeric(1)),
+      z = pr$inf_bites / pr$bites,
+      clin_all = 365 * pr$inc_all, clin_u5 = 365 * pr$inc_05,
+      sev_all = 365 * pr$sev_all, sev_u5 = 365 * pr$sev_05,
+      S = pr$S, D = pr$D, A = pr$A, U = pr$U, T = pr$T)
+  } else {
+    pb <- r$period_bands; pb <- pb[pb$period >= 1, ]
+    u5 <- pb$band %in% BANDS[1:3]
+    agg <- function(v, i) as.numeric(tapply(pb[[v]][i], pb$period[i], sum))
+    al <- rep(TRUE, nrow(pb))
+    g <- data.frame(realised_eir = pr$EIR_adult, m = pr$total_M / N * r$snaps[[1]]$omega,
+      kappa = pr$kappa_lag, z = pr$Im / pr$total_M,
+      clin_all = 365 * agg("inc_clin", al) / agg("person_days", al),
+      clin_u5 = 365 * agg("inc_clin", u5) / agg("person_days", u5),
+      sev_all = 365 * agg("inc_sev", al) / agg("person_days", al),
+      sev_u5 = 365 * agg("inc_sev", u5) / agg("person_days", u5),
+      S = pr$S / N, D = pr$D / N, A = pr$A / N, U = pr$U / N, T = pr$T / N)
+  }
+  g$pfpr_2_10 <- pf
+  chunk <- seq_len(K)
+  year_mid <- (chunk - 0.5) * CHUNK_DAYS / 365
+  id <- data.frame(scenario = r$scenario, model = mc[1], config = mc[2], rep = r$rep, seed = r$seed)
+
+  ts <- data.frame(id[rep(1, K * ncol(g)), ], chunk = rep(chunk, ncol(g)),
+                   year = rep(year_mid, ncol(g)), metric = rep(names(g), each = K),
+                   value = unlist(g, use.names = FALSE), row.names = NULL)
+
+  inw <- year_mid > window[1] & year_mid < window[2]
+  glob <- data.frame(metric = names(g), band = "all",
+                     value = vapply(g, function(v) mean(v[inw], na.rm = TRUE), numeric(1)))
+
+  # snapshots at the end of each period, by age band
+  year_end <- chunk * CHUNK_DAYS / 365
+  inb <- which(year_end > window[1] & year_end < window[2])
+  bb <- do.call(rbind, lapply(sn[inb], function(x) {
+    b <- x$by_band
+    b$age_share <- b$n / sum(b$n)
+    b$clin_little <- 365 * b$clin_little
+    b[c("band", BAND_METRICS)]
+  }))
+  bm <- stats::aggregate(bb[BAND_METRICS], bb["band"], mean)
+  band <- data.frame(metric = rep(BAND_METRICS, each = nrow(bm)), band = rep(bm$band, length(BAND_METRICS)),
+                     value = unlist(bm[BAND_METRICS], use.names = FALSE))
+  # malariasimulation's rendered clinical incidence by band (magenta's comes from
+  # the snapshot, by Little's law, as clin_little)
+  if (mc[1] == "ms") {
+    pb <- r$period_bands
+    pb <- pb[pb$period %in% chunk[inw], ]
+    ci <- stats::aggregate(pb[c("inc_clin", "person_days")], pb["band"], sum)
+    band <- band[band$metric != "clin_little", ]
+    band <- rbind(band, data.frame(metric = "clin_little", band = ci$band,
+                                   value = 365 * ci$inc_clin / ci$person_days))
+  }
+  reps <- cbind(id[rep(1, nrow(glob) + nrow(band)), ], rbind(glob, band), row.names = NULL)
+  runs <- cbind(id, N = N, years = K * CHUNK_DAYS / 365, elapsed_min = r$elapsed / 60,
+                host = r$host %||% NA_character_,
+                finished = format(r$finished %||% NA, "%Y-%m-%d %H:%M"),
+                magenta_sha = r$versions[["magenta_sha"]] %||% NA_character_,
+                malariasimulation = r$versions[["malariasimulation"]] %||% NA_character_)
+  list(reps = reps, timeseries = ts, runs = runs)
+}
+
+`%||%` <- function(a, b) if (is.null(a)) b else a
+
+#' Write and read the stored tables for one label
+#'
+#' @param tabs Output of [collect_runs()].
+#' @param label Directory name under `data/`, e.g. `ms-3.0.0` or `magenta-8a3e5ed`.
+#' @param meta Named list written to `meta.yml` (versions, sha, N, years, source).
+#' @export
+write_label <- function(tabs, label, meta, root = mc_root()) {
+  d <- file.path(root, "data", label)
+  dir.create(d, showWarnings = FALSE, recursive = TRUE)
+  num <- function(x) { x$value <- signif(x$value, 6); x }
+  utils::write.csv(num(tabs$reps), gzfile(file.path(d, "reps.csv.gz")), row.names = FALSE)
+  utils::write.csv(num(tabs$timeseries), gzfile(file.path(d, "timeseries.csv.gz")), row.names = FALSE)
+  utils::write.csv(tabs$runs, file.path(d, "runs.csv"), row.names = FALSE)
+  yaml::write_yaml(meta, file.path(d, "meta.yml"))
+  invisible(d)
+}
+
+#' @rdname write_label
+#' @param what One of `reps`, `timeseries`, `runs`.
+#' @export
+read_label <- function(label, what = "reps", root = mc_root()) {
+  d <- file.path(root, "data", label)
+  f <- switch(what, reps = "reps.csv.gz", timeseries = "timeseries.csv.gz", runs = "runs.csv")
+  x <- utils::read.csv(file.path(d, f), stringsAsFactors = FALSE)
+  x$label <- label
+  attr(x, "meta") <- yaml::read_yaml(file.path(d, "meta.yml"))
+  x
+}
+
+#' Repository root
+#' @export
+mc_root <- function(path = getwd()) {
+  p <- normalizePath(path)
+  while (!file.exists(file.path(p, "claims.yml"))) {
+    up <- dirname(p)
+    if (up == p) stop("not inside magentacheck (no claims.yml found)")
+    p <- up
+  }
+  p
+}
