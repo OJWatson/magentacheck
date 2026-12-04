@@ -1,0 +1,25 @@
+# Compare magenta replicates with the bank, cell by cell
+
+A cell is one scenario, metric and age band. Each side is summarised by
+the mean and standard error over its replicates (each replicate is
+already a window mean). The difference is relative, `d = magenta /
+reference - 1`, with a delta-method standard error from both sides'
+between-replicate spread.
+
+## Usage
+
+``` r
+compare_cells(cand, ref)
+```
+
+## Arguments
+
+  - cand, ref:
+    
+    Rows of a `reps` table (see `read_label()`) for magenta and the
+    reference (malariasimulation, parity config).
+
+## Value
+
+One row per cell: `scenario, metric, band, n_cand, n_ref, mean_cand,
+mean_ref, sd_cand, sd_ref, d, se`.
