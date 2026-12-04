@@ -167,5 +167,5 @@ Rscript cluster/setup.R magenta <sha>          # hipercow root + provision
 Rscript cluster/submit.R magenta-<sha7>        # grid on the cluster
 Rscript cluster/collect.R magenta-<sha7>       # summaries into data/
 Rscript report/make_scoreboard.R magenta-<sha7>
-Rscript -e 'pkgdown::deploy_to_branch()'       # evidence site, to the gh-pages branch
+Rscript -e 'pkgdown::deploy_to_branch(install = TRUE)'  # evidence site, to the gh-pages branch
 ```
