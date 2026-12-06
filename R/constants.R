@@ -23,8 +23,8 @@ BAND_METRICS <- c("age_share", "S", "D", "A", "U", "T", "prev_micro",
 
 #' @rdname constants
 #' @export
-REFERENCE <- c(model = "ms", config = "parity_imos")
+REFERENCE <- c(model = "ms", config = "parity")
 
 #' @rdname constants
 #' @export
-CONFIGS <- c(parity_imos = "individual mosquitoes", parity = "mosquito ODE")
+CONFIGS <- c(parity = "mosquito ODE", parity_imos = "individual mosquitoes")

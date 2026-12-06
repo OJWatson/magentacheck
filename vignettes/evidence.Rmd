@@ -17,11 +17,14 @@ cells <- attr(ev, "cells")
 ```
 
 Every claim is measured from the stored runs in `data/`: magenta at one commit against
-the malariasimulation bank in its parity configuration with individual mosquitoes. Each
+the malariasimulation bank in its parity configuration with the mosquito ODE. Each
 section shows the values in both models against EIR, magenta in pink and
-malariasimulation in blue (dark with individual mosquitoes, light with the mosquito
-ODE), one point per replicate and a line through the means. Below that is magenta's
-relative difference from malariasimulation (individual mosquitoes) with its 90%
+malariasimulation in blue (dark with the mosquito ODE, light with individual
+mosquitoes), one point per replicate and a line through the means. malariasimulation's
+individual mosquitoes run about 40% above its own equilibrium sporozoite rate (see
+Design), so that configuration is shown and scored in the second column but is not the
+reference. Below the values is magenta's relative difference from malariasimulation
+(mosquito ODE) with its 90%
 confidence interval. A cell is equivalent (grey) when the interval is inside the
 claim's tolerance, the dashed lines, different (pink) when it is wholly outside, and
 undecided (orange) otherwise. A claim passes when at least 90% of its cells are

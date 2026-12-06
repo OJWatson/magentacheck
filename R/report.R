@@ -121,7 +121,7 @@ plot_values <- function(labels, test, grid = utils::read.csv(file.path(mc_root()
   cols <- c("#c51b7d", "#08306b", "#6baed6")
   names(cols) <- c("magenta", paste("malariasimulation,", CONFIGS))
   ggplot2::ggplot(x, ggplot2::aes(.data$EIR, .data$value, colour = .data$who)) +
-    ggplot2::geom_point(size = 0.6, alpha = 0.4, position = ggplot2::position_dodge(width = 0.15)) +
+    ggplot2::geom_point(size = 0.6, alpha = 0.4) +
     ggplot2::geom_line(data = m) +
     ggplot2::scale_colour_manual(values = cols, name = NULL) +
     ggplot2::scale_x_log10(breaks = sort(unique(x$EIR)), labels = as.character) +

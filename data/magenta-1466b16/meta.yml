@@ -1,0 +1,45 @@
+model: magenta
+sha: 1466b16f9bb023c5e49da537a7d9535271f24114
+installed: OJWatson/magenta@1466b16f9bb023c5e49da537a7d9535271f24114
+scenarios:
+- eir0.5
+- eir1
+- eir1_fleetcheck
+- eir1_ft0
+- eir1_ft80
+- eir1_sahel
+- eir128
+- eir16
+- eir2
+- eir32
+- eir4
+- eir64
+- eir64_fleetcheck
+- eir64_ft0
+- eir64_ft80
+- eir64_ftstep
+- eir64_irs
+- eir64_itn
+- eir64_itn_irs
+- eir64_n1e4
+- eir64_sahel
+- eir8
+- eir8_fleetcheck
+- eir8_ft0
+- eir8_ft80
+- eir8_ftstep
+- eir8_irs
+- eir8_itn
+- eir8_itn_irs
+- eir8_n1e4
+- eir8_sahel
+runs: 310
+'N':
+- 10000
+- 100000
+years: 10.0
+window:
+- 4.0
+- 10.0
+source: /mnt/dide/Malaria/nas5_malaria/OJ/magentacheck/magenta-1466b16
+date: '2026-12-06'

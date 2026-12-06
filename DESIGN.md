@@ -68,18 +68,24 @@ The bank is run in three configurations (`params.yml`). All set the parameters
 malariasimulation rounds to magenta's values (average age, durations of U,
 infectiousness cD/cU/cT, aD, b0, IB0, kB, uB, phi0, phi1, uCA).
 
-- **parity_imos**, the reference: as much like magenta as the models allow.
+- **parity**, the reference: as much like magenta as the models allow.
   - AL prophylaxis is magenta's 25 days: exponential, mean 30.5 days from treatment
     (`drug_prophylaxis_shape = 1`, `scale = 30.5`).
   - Nobody lives past 100 years, as in magenta (`set_demography()` with one age group
     to 100 and the same death rate). Without this malariasimulation starts from ages
     cut off at 100 and then lets people live on, so its 40+ band grows by about 2%
     over ten years.
-  - Adult mosquitoes are individuals (`individual_mosquitoes = TRUE`), as in magenta.
-- **parity**: the same with malariasimulation's default mosquito ODE. The scoreboard
-  gives a second verdict against it. The mosquito ODE removes the noise of the
-  mosquito population, so the gap between the two configurations' spreads shows how
-  much of magenta's spread is its mosquitoes.
+  - Adult mosquitoes follow malariasimulation's default ODE.
+- **parity_imos**: the same with adult mosquitoes as individuals
+  (`individual_mosquitoes = TRUE`), as in magenta. The scoreboard gives a second
+  verdict against it. It is not the reference because malariasimulation's individual
+  mosquitoes do not hold its own equilibrium: an infected mosquito becomes infectious
+  after an exponential delay with mean `dem` (`log_uniform(n, dem)`), where the
+  equilibrium and the ODE use a fixed delay of `dem` days. More mosquitoes survive an
+  exponential delay (1 / (1 + mu dem), about 0.43, against exp(-mu dem), about 0.27),
+  so the sporozoite rate sits 37 to 80% above the ODE's from the first year, with the
+  same mosquito density, and the realised EIR is 11.6 at a target of 8. magenta's
+  individual mosquitoes match the ODE.
 - **default**: malariasimulation's AL prophylaxis, no age limit, mosquito ODE. Banked
   for the transmission group only, to show how much of any gap is these choices.
 
