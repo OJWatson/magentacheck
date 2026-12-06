@@ -42,7 +42,8 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">scoreboard_md</span><span class="op">(</span></span>
 <span>  <span class="va">ev</span>,</span>
 <span>  claims <span class="op">=</span> <span class="fu"><a href="read_claims.html">read_claims</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  link_prefix <span class="op">=</span> <span class="st">"articles/evidence.html"</span></span>
+<span>  link_prefix <span class="op">=</span> <span class="st">"articles/evidence.html"</span>,</span>
+<span>  ev_alt <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -51,7 +52,7 @@
 
 
 <dl><dt id="arg-ev">ev<a class="anchor" aria-label="anchor" href="#arg-ev"></a></dt>
-<dd><p>Output of <code><a href="evaluate_claims.html">evaluate_claims()</a></code>.</p></dd>
+<dd><p>Output of <code><a href="evaluate_claims.html">evaluate_claims()</a></code> against the primary configuration.</p></dd>
 
 
 <dt id="arg-claims">claims<a class="anchor" aria-label="anchor" href="#arg-claims"></a></dt>
@@ -60,6 +61,11 @@
 
 <dt id="arg-link-prefix">link_prefix<a class="anchor" aria-label="anchor" href="#arg-link-prefix"></a></dt>
 <dd><p>Prefix for links to each claim's evidence section.</p></dd>
+
+
+<dt id="arg-ev-alt">ev_alt<a class="anchor" aria-label="anchor" href="#arg-ev-alt"></a></dt>
+<dd><p>Optional <code><a href="evaluate_claims.html">evaluate_claims()</a></code> against the other configuration, shown
+as a second verdict column.</p></dd>
 
 </dl></div>
 

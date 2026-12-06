@@ -33,14 +33,14 @@
     </div>
 
 <div id="design" class="section level1">
-<p>magentacheck measures how closely magenta reproduces malariasimulation for <em>P. falciparum</em>. It follows <a href="https://pwinskill.github.io/fleetcheck/" class="external-link">fleetcheck</a>: a register of claims, each with a criterion, a measured value and a verdict, a scoreboard and evidence pages. Two things differ. Both models are stochastic, so every criterion is judged against the replicates’ spread, with fleetcheck’s replicate band. And the register is re-measured for each magenta commit, so <code>report/make_scoreboard.R</code> computes the measured values and verdicts from stored runs instead of having them typed by hand.</p>
+<p>magentacheck measures how closely magenta reproduces malariasimulation for <em>P. falciparum</em>. It follows <a href="https://pwinskill.github.io/fleetcheck/" class="external-link">fleetcheck</a>: a register of claims, each with a criterion, a measured value and a verdict, a scoreboard and evidence pages. Two things differ. Both models are stochastic, so every criterion allows for the replicates’ spread. And the register is re-measured for each magenta commit, so <code><a href="reference/write_scoreboard.html">write_scoreboard()</a></code> computes the measured values and verdicts from stored runs instead of having them typed by hand.</p>
 <div class="section level2">
 <h2 id="two-run-sets">Two run sets<a class="anchor" aria-label="anchor" href="#two-run-sets"></a></h2>
 <ul><li>
-<strong>The bank.</strong> malariasimulation over the whole grid, run once per malariasimulation release (<code>data/ms-&lt;version&gt;/</code>). It is rerun only when malariasimulation changes or the grid grows.</li>
+<strong>The bank.</strong> malariasimulation over the whole grid, run once per malariasimulation release (<code>analysis/01_malariasimulation_bank.R</code>, <code>data/ms-&lt;version&gt;/</code>). It is rerun only when malariasimulation, the grid or the outputs change.</li>
 <li>
-<strong>magenta at a commit.</strong> The same grid with the same seeds, run for any sha (<code>data/magenta-&lt;sha7&gt;/</code>). This is the routine step: run, collect, make the scoreboard.</li>
-</ul><p>Both run on the DIDE cluster (hipercow, <code>dide-windows</code>, R 4.5.3), one hipercow root per label under <code>nas5_malaria/OJ/magentacheck/&lt;label&gt;/</code>. Only summaries come back into the repo. Each run is 100,000 people for 10 years in 73-day periods, with 10 replicates per scenario.</p>
+<strong>magenta at a commit.</strong> The same grid with its own seeds, run for any sha (<code>analysis/02_magenta.R</code>, <code>data/magenta-&lt;sha7&gt;/</code>). This is the routine step: run, collect, then <code>analysis/03_compare.R</code> for the scoreboard and site.</li>
+</ul><p>Both scripts read <code>params.yml</code> (versions, outputs, seeds, malariasimulation configurations, seasonality, nets and spraying) and <code>grid.csv</code> (the scenarios), and copy them with the run code (<code>analysis/functions.R</code>) into a hipercow root per label under <code>nas5_malaria/OJ/magentacheck/&lt;label&gt;/</code> on the DIDE cluster (<code>dide-windows</code>, R 4.5.3). Task ids are saved there, the raw rds stay there, and only summaries come back into the repo. Each run is 100,000 people for 10 years in 73-day periods, with 10 replicates per scenario.</p>
 </div>
 <div class="section level2">
 <h2 id="grid-gridcsv">Grid (<code>grid.csv</code>)<a class="anchor" aria-label="anchor" href="#grid-gridcsv"></a></h2>
@@ -51,25 +51,34 @@
 </tr><tr class="even"><td>treatment</td>
 <td>EIR 1, 8, 64 × ft 0 and 0.8</td>
 </tr><tr class="odd"><td>seasonal</td>
-<td>EIR 1, 8, 64 × fleetcheck’s seasonal profile; ft 0.4</td>
+<td>EIR 1, 8, 64 × fleetcheck’s profile and a Sahelian one; ft 0.4</td>
 </tr><tr class="even"><td>interventions</td>
 <td>EIR 8, 64 × ITN 60%, IRS 60%, both, from year 5</td>
-</tr></tbody></table><p>Seeds are <code>seed_base + rep</code>, plus 10,000 for the parity bank and 5,000 for the default bank, so the two models’ replicates are independent. A magenta pass is 240 tasks, with EIR 64 at about 45 minutes a run. A bank pass is 330 tasks (parity for all 24 scenarios, default for the transmission group) of about 17 minutes each.</p>
-<p><strong>Seasonal.</strong> The rainfall curve is fleetcheck’s (<code>g0 = 0.285</code>, <code>g = -0.33, -0.13, 0.052</code>, <code>h = -0.35, 0.020, 0.10</code>), given to malariasimulation with <code>model_seasonality</code> and to magenta through <code>pipeline(seasonality = )</code>. The EIR is the annual mean in both. The two models use the curve differently. In malariasimulation it sets the larval carrying capacity, so adult mosquitoes follow the rain by a month or two. magenta scales the adult mosquito population by the curve directly, so its EIR rises and falls earlier. The seasonal claim is therefore on whole-year means, and the evidence page shows both models through time.</p>
+</tr><tr class="odd"><td>dynamics</td>
+<td>EIR 8, 64 with ft rising from 0.4 to 0.8 at year 5</td>
+</tr><tr class="even"><td>size</td>
+<td>EIR 8, 64 with 10,000 people</td>
+</tr></tbody></table><p>Seeds are <code>seed_base + rep</code> plus an offset per model and configuration (<code>params.yml</code>), so no two runs share a seed. A magenta pass is 310 tasks. The bank is 310 tasks in each parity configuration and 90 in the default one.</p>
+<p><strong>Seasonal.</strong> Two rainfall curves: fleetcheck’s (60% of the rain in the wettest three months) and Biltine, Chad, from magenta’s <code>admin_units_seasonal</code> (85%). They are given to malariasimulation with <code>model_seasonality</code> and to magenta through <code>pipeline(seasonality = )</code>, and the EIR is the annual mean in both. The two models use the curve differently. In malariasimulation it sets the larval carrying capacity, so adult mosquitoes follow the rain by a month or two. magenta scales the adult mosquito population by the curve directly, so its EIR rises and falls earlier. The seasonal claim is therefore on whole-year means, and the evidence page shows both models through time.</p>
 <p><strong>Interventions.</strong> Nets and spraying are set up as magenta’s <code>site_to_pipeline()</code> and a malariasimulation site run would be: 60% net use held steady by yearly distributions, 60% spraying each year, the same net parameters (fleetcheck’s), and net efficacy in magenta held at its mean over a net’s life. The models do not implement them the same way. malariasimulation gives each person a net and sprays houses. magenta runs its deterministic model with the coverage to get mosquito death and feeding rates over time, and drives the individual model with those, so there is no personal protection. The insecticide sprayed is not matched either. The reductions are shown for both models and no equivalence is claimed.</p>
 <p>SMC is left out. magenta has no SMC.</p>
 </div>
 <div class="section level2">
-<h2 id="parity-configuration">Parity configuration<a class="anchor" aria-label="anchor" href="#parity-configuration"></a></h2>
-<p>The bank’s primary configuration (“parity”) makes malariasimulation run as much like magenta as the models allow:</p>
-<ul><li>malariasimulation parameters that it rounds are set to magenta’s values (average age, durations of U, infectiousness cD/cU/cT, aD, b0, IB0, kB, uB, phi0, phi1, uCA).</li>
-<li>AL prophylaxis is set to magenta’s 25 days: exponential, mean 30.5 days from treatment (<code>drug_prophylaxis_shape = 1</code>, <code>scale = 30.5</code>).</li>
+<h2 id="malariasimulation-configurations">malariasimulation configurations<a class="anchor" aria-label="anchor" href="#malariasimulation-configurations"></a></h2>
+<p>The bank is run in three configurations (<code>params.yml</code>). All set the parameters malariasimulation rounds to magenta’s values (average age, durations of U, infectiousness cD/cU/cT, aD, b0, IB0, kB, uB, phi0, phi1, uCA).</p>
+<ul><li>
+<strong>parity</strong>, the reference: as much like magenta as the models allow.<ul><li>AL prophylaxis is magenta’s 25 days: exponential, mean 30.5 days from treatment (<code>drug_prophylaxis_shape = 1</code>, <code>scale = 30.5</code>).</li>
 <li>Nobody lives past 100 years, as in magenta (<code>set_demography()</code> with one age group to 100 and the same death rate). Without this malariasimulation starts from ages cut off at 100 and then lets people live on, so its 40+ band grows by about 2% over ten years.</li>
-<li>NMF is off in magenta (the default, <code>nmf_list_create(nmf_flag = FALSE)</code>).</li>
-</ul><p>The “default” configuration leaves malariasimulation as it comes. It is banked for the transmission group only, to show how much of any gap is these choices.</p>
+<li>Adult mosquitoes follow malariasimulation’s default ODE.</li>
+</ul></li>
+<li>
+<strong>parity_imos</strong>: the same with adult mosquitoes as individuals (<code>individual_mosquitoes = TRUE</code>), as in magenta. The scoreboard gives a second verdict against it. It is not the reference because malariasimulation’s individual mosquitoes do not hold its own equilibrium: an infected mosquito becomes infectious after an exponential delay with mean <code>dem</code> (<code>log_uniform(n, dem)</code>), where the equilibrium and the ODE use a fixed delay of <code>dem</code> days. More mosquitoes survive an exponential delay (1 / (1 + mu dem), about 0.43, against exp(-mu dem), about 0.27), so the sporozoite rate sits 37 to 80% above the ODE’s from the first year, with the same mosquito density, and the realised EIR is 11.6 at a target of 8. magenta’s individual mosquitoes match the ODE.</li>
+<li>
+<strong>default</strong>: malariasimulation’s AL prophylaxis, no age limit, mosquito ODE. Banked for the transmission group only, to show how much of any gap is these choices.</li>
+</ul><p>NMF is off in magenta (the default, <code>nmf_list_create(nmf_flag = FALSE)</code>).</p>
 <p>Two differences stay in:</p>
 <ul><li>
-<strong>Biting heterogeneity.</strong> malariasimulation puts people in five biting groups. magenta draws each person’s relative biting rate from the lognormal. This is the 7 to 17% gap in phi and theta in adults at EIR 32 and 64 (a magenta run with five groups removes it). Those two claims are open.</li>
+<strong>Biting heterogeneity.</strong> malariasimulation puts people in five biting groups. magenta draws each person’s relative biting rate from the lognormal. This is the 7 to 17% gap in phi and theta in adults at EIR 32 and 64 (a magenta run with five groups removes it).</li>
 <li>
 <strong>Prophylaxis state.</strong> malariasimulation has no P state: a treated person returns to S and is protected there. magenta’s S is compared as S + P.</li>
 </ul><p>Both models have exponential lifetimes with a mean of 21 years. Age-specific death rates would need work in magenta: a death draw by age group in place of the single exponential draw at birth, starting ages drawn from the matching age distribution, and the equilibrium (<code>equilibrium_init_create()</code>) worked through with a death rate per age bracket in place of one <code>eta</code>.</p>
@@ -87,26 +96,26 @@
 </tr><tr class="even"><td><code>meta.yml</code></td>
 <td>model, version or sha, what was installed, configurations, scenarios, window, source root on the share, date</td>
 </tr></tbody></table><p>Metrics:</p>
-<ul><li>Whole population: <code>realised_eir</code> (adult equivalent), <code>m</code>, <code>kappa</code> (with the gametocyte lag), <code>z</code> (sporozoite rate), <code>pfpr_2_10</code> (microscopy), <code>clin_all</code>, <code>clin_u5</code>, <code>sev_all</code>, <code>sev_u5</code>, and the S/D/A/U/T shares.</li>
-<li>By age band (0-1, 1-2, 2-5, 5-10, 10-15, 15-20, 20-40, 40+), from snapshots at the end of each period: <code>age_share</code>, S/D/A/U/T, <code>prev_micro</code>, <code>clin_little</code>, IB, ICA, ICM, ID, IVA, IVM, and <code>b_inf</code>, <code>phi_clin</code>, <code>theta_sev</code>, <code>q_det</code> (from each person’s immunity).</li>
-</ul><p>One label is about 0.5 to 1 MB, so the summaries are committed. The raw rds (about 125 kB per run) stay on the share.</p>
+<ul><li>Whole population, per period: <code>realised_eir</code> (adult equivalent), <code>m</code>, <code>kappa</code> (with the gametocyte lag), <code>z</code> (sporozoite rate), <code>pfpr_2_10</code> (microscopy), <code>clin_all</code>, <code>clin_u5</code>, <code>sev_all</code>, <code>sev_u5</code>, <code>inf_all</code> (new infections), <code>treated_all</code> (all per person-year), and the S/D/A/U/T shares.</li>
+<li>By age band (0-1, 1-2, 2-5, 5-10, 10-15, 15-20, 20-40, 40+): <code>inf_age</code>, <code>clin_age</code>, <code>sev_age</code>, counted over each period (malariasimulation’s incidence renderers, magenta’s by-age loggers); and from snapshots at the end of each period, <code>age_share</code>, S/D/A/U/T, <code>prev_micro</code>, IB, ICA, ICM, ID, IVA, IVM, and <code>b_inf</code>, <code>phi_clin</code>, <code>theta_sev</code>, <code>q_det</code> (from each person’s immunity).</li>
+</ul><p>One label is about 1 to 2 MB, so the summaries are committed. The raw rds (about 125 kB per run) stay on the share.</p>
 </div>
 <div class="section level2">
 <h2 id="claims-and-criteria-claimsyml">Claims and criteria (<code>claims.yml</code>)<a class="anchor" aria-label="anchor" href="#claims-and-criteria-claimsyml"></a></h2>
 <p>Each claim names a test. The verdict is computed.</p>
 <ul><li>
-<strong>band</strong>: fleetcheck’s rule. A cell is one scenario × metric × age band. Its band is the malariasimulation replicates’ median ± 1.28 SD. Each malariasimulation replicate in turn is held out and scored against the band of the other nine: the share of cells where it falls outside is what a run of the reference itself does. magenta’s replicate mean is scored against the same bands, widened by the claim’s tolerance either side. A claim passes when magenta is outside in no greater a share of cells than the best held-out replicate.</li>
+<strong>equivalence</strong>: a cell is one scenario × metric × age band. In each cell magenta’s relative difference from malariasimulation, <code>d = mean_magenta / mean_ms - 1</code>, has a 90% confidence interval from the two sets of 10 replicates. The cell is equivalent when the interval is inside the claim’s tolerance (the two one-sided tests at 5%), different when it is wholly outside, and undecided otherwise. A claim passes when at least 90% of its cells are equivalent and none is different.</li>
 <li>
 <strong>spread</strong>: ratio of the between-replicate SDs, against its 95% F interval. A claim passes when no more than 10% of cells fall outside.</li>
 <li>
-<strong>drift</strong>: per-replicate slope over years 4 to 10. A claim passes when every cell is within 0.5% per year plus noise.</li>
+<strong>drift</strong>: per-replicate slope over years 4 to 10, in both models. A cell is flat within 0.5% per year plus noise. A claim passes when magenta is flat in every cell where malariasimulation is.</li>
 <li>
 <strong>runtime</strong>: mean minutes per run, magenta over malariasimulation.</li>
 <li>
 <strong>report</strong>: the relative reduction after an intervention in each model. Shown, not tested.</li>
 <li>
 <strong>pending</strong>: not measurable yet.</li>
-</ul><p>The tolerance is what fleetcheck does not have. fleetcheck’s replicates are 10,000 people, so their band is wide. These are 100,000, the replicate SD is about 0.5% of the mean, and with no tolerance a 1% difference between the models fails a claim: magenta is outside in 40 to 75% of cells, a held-out replicate in about 20%. The tolerance says how large a difference counts. With it, magenta’s mean sits inside almost every band and every comparison claim passes, including two with a known gap in a few cells, which are marked open by hand.</p>
+</ul><p>Why not fleetcheck’s rule as it stands. fleetcheck scores a run against the band of the reference replicates (median ± 1.28 SD) and asks whether it falls outside no more often than a reference run does. Its replicates are 10,000 people, so the band is wide. These are 100,000: the replicate SD is about 0.5% of the mean, so a 1% difference puts a magenta run outside the band in half the cells, against about a quarter for a malariasimulation run, although a 1% difference does not matter in use. Scoring magenta’s mean over replicates against that band widened by a tolerance (the first version here) is the other way wrong: the mean of 10 runs is far less noisy than the band allows for, so almost anything passes. The equivalence test asks the question directly, is the difference smaller than the tolerance, and says when the runs cannot tell. fleetcheck’s rate is still given in each claim’s measured value, as a description of how detectable the difference is.</p>
 <p>Statuses are pass, fail, reported and untested, plus open, set by hand with a note when a claim passes but something material is unresolved. A claim whose group is only partly run is judged on the cells that exist, and the measured text says “k of n scenarios run”.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr class="header"><th>Claims</th>
 <th>Tolerance</th>
@@ -114,29 +123,20 @@
 <td>2%</td>
 </tr><tr class="even"><td>m, age structure</td>
 <td>1%</td>
-</tr><tr class="odd"><td>sporozoite rate, clinical (all, under 5), treatment and seasonal groups</td>
+</tr><tr class="odd"><td>sporozoite rate, clinical, infections, treated (all, under 5), treatment, seasonal, dynamics and size groups</td>
 <td>3%</td>
 </tr><tr class="even"><td>severe (all, under 5)</td>
 <td>5%</td>
-</tr><tr class="odd"><td>prevalence, states, immunity, b/phi/theta/q by age band</td>
+</tr><tr class="odd"><td>prevalence, infections, clinical, states, immunity, b/phi/theta/q by age band</td>
 <td>5%</td>
-</tr><tr class="even"><td>clinical by age band</td>
-<td>10% (magenta value estimated by Little’s law)</td>
+</tr><tr class="even"><td>severe by age band</td>
+<td>10%</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="still-to-decide">Still to decide<a class="anchor" aria-label="anchor" href="#still-to-decide"></a></h2>
 <ol style="list-style-type: decimal"><li>The tolerances above.</li>
-<li>Whether to log incidence by age band in magenta (a logger change), which would replace the Little’s-law estimate.</li>
 <li>Speed: compare runs without the per-period full-state pull (kappa), or time a separate plain run.</li>
 </ol></div>
-<div class="section level2">
-<h2 id="routine-use">Routine use<a class="anchor" aria-label="anchor" href="#routine-use"></a></h2>
-<pre><code>Rscript cluster/setup.R magenta &lt;sha&gt;          # hipercow root + provision
-Rscript cluster/submit.R magenta-&lt;sha7&gt;        # grid on the cluster
-Rscript cluster/collect.R magenta-&lt;sha7&gt;       # summaries into data/
-Rscript report/make_scoreboard.R magenta-&lt;sha7&gt;
-Rscript -e 'pkgdown::deploy_to_branch()'       # evidence site, to the gh-pages branch</code></pre>
-</div>
 </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -1,8 +1,14 @@
-# Replicate band and held-out replicate rule
+# Replicate band and held-out replicate rate
 
-The rule fleetcheck uses, with magenta's replicate mean as the
-candidate. Each cell has a band from the bank's replicates: median +/-
-`k` SD (1.28 SD is the 10-90% interval of a normal).
+fleetcheck's description of how often a single run falls outside the
+other model's spread. Each cell has a band from the bank's replicates:
+median +/- `k` SD (1.28 SD is the 10-90% interval of a normal). About a
+fifth of cells fall outside by construction, so each bank replicate in
+turn is held out and scored against the band of the others, which gives
+the share of cells a run of malariasimulation itself falls outside. Each
+magenta replicate is scored against the same held-out bands. At 100,000
+people the band is narrow, so this rate shows how detectable a
+difference is, not how large it is (see `equivalence()`).
 
 ## Usage
 
@@ -27,12 +33,11 @@ SE_K
 
   - cand:
     
-    magenta's value in each cell (its mean over replicates).
+    Matrix of magenta replicates in the same cells (or one vector).
 
   - tol:
     
-    Relative tolerance allowed to magenta (0.02 = 2% of the median), one
-    value or one per cell.
+    Relative widening of the band (0.02 = 2% of the median).
 
   - k:
     
@@ -44,16 +49,6 @@ SE_K
 
 ## Value
 
-`outside_rates()`: `candidate` (magenta's share of cells outside, the
-median over the held-out bands) and `held_out` (each replicate's share).
-
-## Details
-
-No single replicate is inside every band (about a fifth of cells fall
-outside by construction), so a claim is judged against what the bank's
-own replicates do. Each replicate in turn is held out and scored against
-the band of the others, which gives the share of cells a run of
-malariasimulation itself falls outside. magenta is scored against the
-same bands, widened by the claim's tolerance either side (the difference
-that would not matter in use), and passes when it is outside in no
-greater a share of cells than the best held-out replicate.
+`outside_rates()`: `candidate` (each magenta replicate's share of cells
+outside, averaged over the held-out bands) and `held_out` (each bank
+replicate's share).

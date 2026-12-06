@@ -1,6 +1,6 @@
 # Summarise raw run files into the stored tables
 
-Reads the per-run rds files written by `cluster/funs.R` (one per
+Reads the per-run rds files written by `analysis/functions.R` (one per
 scenario, model and replicate) and returns the three tables stored under
 `data/<label>/`: `reps` (window mean of every metric per replicate),
 `timeseries` (whole-population metrics per 73-day period) and `runs`

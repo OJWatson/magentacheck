@@ -7,11 +7,13 @@
   - `read_claims()` : Read the claims register
   - `evaluate_claims()` `evaluate_claim()` : Evaluate every claim for
     one magenta label against the bank
+  - `write_scoreboard()` : Write the scoreboard
   - `latest_label()` : Most recent label of a model under data/
   - `scoreboard_md()` : Render the scoreboard
   - `claim_md()` : Evidence section for one claim
   - `replace_block()` : Replace a generated block in a file
-  - `plot_cells()` : Plot the cells behind a band claim
+  - `plot_values()` : Plot the values behind a claim in both models
+  - `plot_cells()` : Plot the cells behind an equivalence claim
   - `plot_series()` : Plot whole-population metrics through time in both
     models
 
@@ -21,8 +23,10 @@
 
   - `compare_cells()` : Compare magenta replicates with the bank, cell
     by cell
+  - `equivalence()` `EQ_K` `EQ_SHARE` : Equivalence of magenta and
+    malariasimulation in each cell
   - `outside_rates()` `outside_band()` `replicate_band()` `BAND_K`
-    `SE_K` : Replicate band and held-out replicate rule
+    `SE_K` : Replicate band and held-out replicate rate
   - `rep_matrix()` : Replicates as a matrix
   - `spread_ratio()` : Between-replicate spread check
   - `window_drift()` : Drift over the comparison window
@@ -36,5 +40,5 @@
   - `write_label()` `read_label()` : Write and read the stored tables
     for one label
   - `mc_root()` : Repository root
-  - `CHUNK_DAYS` `WINDOW` `BANDS` `BAND_METRICS` `REFERENCE` : Constants
-    shared by the run, collect and compare code
+  - `CHUNK_DAYS` `WINDOW` `BANDS` `BAND_METRICS` `REFERENCE` `CONFIGS` :
+    Constants shared by the run, collect and compare code

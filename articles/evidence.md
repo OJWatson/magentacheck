@@ -1,217 +1,293 @@
 # Evidence
 
 Every claim is measured from the stored runs in `data/`: magenta at one
-commit against the malariasimulation bank in its parity configuration.
-Points are magenta’s relative difference from malariasimulation
-(replicate means). The blue bar is malariasimulation’s replicate band,
-its replicates’ median plus or minus 1.28 SD, widened by the claim’s
-tolerance. A point in pink is outside it. A run of malariasimulation
-itself falls outside its own band in some cells, so a claim passes when
-magenta is outside in no greater a share of cells than the best single
-malariasimulation replicate, held out and scored against the others.
+commit against the malariasimulation bank in its parity configuration
+with the mosquito ODE. Each section shows the values in both models
+against EIR, magenta in pink and malariasimulation in blue (dark with
+the mosquito ODE, light with individual mosquitoes), one point per
+replicate and a line through the means. malariasimulation’s individual
+mosquitoes run about 40% above its own equilibrium sporozoite rate (see
+Design), so that configuration is shown and scored in the second column
+but is not the reference. Below the values is magenta’s relative
+difference from malariasimulation (mosquito ODE) with its 90% confidence
+interval. A cell is equivalent (grey) when the interval is inside the
+claim’s tolerance, the dashed lines, different (pink) when it is wholly
+outside, and undecided (orange) otherwise. A claim passes when at least
+90% of its cells are equivalent and none is different. The blue bar is
+malariasimulation’s replicate band (median plus or minus 1.28 SD), the
+spread of a single run.
 
-magenta **8a3e5ed** against malariasimulation **3.0.0** (parity
-configuration): 30 claims, 21 pass, 2 open, 3 fail, 0 reported, 4
+magenta **1466b16** against malariasimulation **3.0.0**, configuration
+parity (mosquito ODE): 36 claims, 7 pass, 0 open, 27 fail, 1 reported, 1
 untested.
 
-|          | Claim                                       | Criterion                                                                                                                                              | Measured                                                                                                                                                                                          |
-| -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| pass     | [realised-eir](#realised-eir)               | inside the replicate band (2%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 12.5% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -2.2% at eir0.5 (8 of 9 scenarios run)           |
-| pass     | [kappa](#kappa)                             | inside the replicate band (2%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 12.5% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -1.9% at eir0.5 (8 of 9 scenarios run)           |
-| pass     | [mosquito-density](#mosquito-density)       | inside the replicate band (1%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 12.5% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -0.4% at eir64 (8 of 9 scenarios run)            |
-| pass     | [sporozoite-rate](#sporozoite-rate)         | inside the replicate band (3%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 12.5% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -2.0% at eir0.5 (8 of 9 scenarios run)           |
-| pass     | [pfpr-eir](#pfpr-eir)                       | inside the replicate band (2%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 0.0% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -2.7% at eir0.5 (8 of 9 scenarios run)            |
-| pass     | [clinical-all](#clinical-all)               | inside the replicate band (3%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 0.0% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure +3.2% at eir64 (8 of 9 scenarios run)             |
-| pass     | [clinical-u5](#clinical-u5)                 | inside the replicate band (3%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 0.0% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -3.2% at eir0.5 (8 of 9 scenarios run)            |
-| pass     | [severe-all](#severe-all)                   | inside the replicate band (5%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 0.0% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure +3.7% at eir32 (8 of 9 scenarios run)             |
-| pass     | [severe-u5](#severe-u5)                     | inside the replicate band (5%) at every EIR                                                                                                            | outside in 0.0% of 8 cells, against 0.0% for the closest of the 10 malariasimulation replicates and 31.2% for the median one; largest departure +3.3% at eir32 (8 of 9 scenarios run)             |
-| pass     | [prevalence-age](#prevalence-age)           | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 0.0% of 64 cells, against 14.1% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -7.7% at 0-1, eir0.5 (8 of 9 scenarios run)     |
-| pass     | [clinical-age](#clinical-age)               | inside the replicate band (10%) in every age band at every EIR                                                                                         | outside in 0.0% of 64 cells, against 17.2% for the closest of the 10 malariasimulation replicates and 25.8% for the median one; largest departure +10.8% at 40+, eir64 (8 of 9 scenarios run)     |
-| pass     | [states-age](#states-age)                   | inside the replicate band (5%) in every band and state holding at least 1% of the band, at every EIR                                                   | outside in 1.0% of 203 cells, against 20.2% for the closest of the 10 malariasimulation replicates and 25.1% for the median one; largest departure -8.5% at A, 0-1, eir0.5 (8 of 9 scenarios run) |
-| pass     | [age-structure](#age-structure)             | share of the population in each age band inside the replicate band (1%) at every EIR                                                                   | outside in 1.6% of 64 cells, against 20.3% for the closest of the 10 malariasimulation replicates and 26.6% for the median one; largest departure -2.0% at 40+, eir4 (8 of 9 scenarios run)       |
-| pass     | [immunity-ib](#immunity-ib)                 | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 0.0% of 64 cells, against 20.3% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -4.9% at 15-20, eir0.5 (8 of 9 scenarios run)   |
-| pass     | [immunity-ica](#immunity-ica)               | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 0.0% of 64 cells, against 15.6% for the closest of the 10 malariasimulation replicates and 27.3% for the median one; largest departure -7.4% at 0-1, eir0.5 (8 of 9 scenarios run)     |
-| pass     | [immunity-icm](#immunity-icm)               | inside the replicate band (5%) in the 0-1 and 1-2 bands at every EIR                                                                                   | outside in 0.0% of 16 cells, against 6.2% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -2.2% at 1-2, eir0.5 (8 of 9 scenarios run)      |
-| pass     | [immunity-id](#immunity-id)                 | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 0.0% of 64 cells, against 20.3% for the closest of the 10 malariasimulation replicates and 24.2% for the median one; largest departure -7.3% at 0-1, eir0.5 (8 of 9 scenarios run)     |
-| pass     | [immunity-iva](#immunity-iva)               | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 0.0% of 64 cells, against 17.2% for the closest of the 10 malariasimulation replicates and 26.6% for the median one; largest departure -7.3% at 0-1, eir0.5 (8 of 9 scenarios run)     |
-| pass     | [immunity-ivm](#immunity-ivm)               | inside the replicate band (5%) in the 0-1 and 1-2 bands at every EIR                                                                                   | outside in 0.0% of 16 cells, against 6.2% for the closest of the 10 malariasimulation replicates and 28.1% for the median one; largest departure -2.3% at 1-2, eir0.5 (8 of 9 scenarios run)      |
-| pass     | [prob-infection](#prob-infection)           | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 0.0% of 64 cells, against 20.3% for the closest of the 10 malariasimulation replicates and 27.3% for the median one; largest departure +0.8% at 5-10, eir64 (8 of 9 scenarios run)     |
-| open     | [prob-clinical](#prob-clinical)             | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 3.1% of 64 cells, against 17.2% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -6.7% at 15-20, eir64 (8 of 9 scenarios run)    |
-| open     | [prob-severe](#prob-severe)                 | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 7.8% of 64 cells, against 17.2% for the closest of the 10 malariasimulation replicates and 26.6% for the median one; largest departure -16.7% at 15-20, eir64 (8 of 9 scenarios run)   |
-| pass     | [prob-detect](#prob-detect)                 | inside the replicate band (5%) in every age band at every EIR                                                                                          | outside in 0.0% of 64 cells, against 17.2% for the closest of the 10 malariasimulation replicates and 25.0% for the median one; largest departure -0.5% at 20-40, eir32 (8 of 9 scenarios run)    |
-| untested | [treatment-coverage](#treatment-coverage)   | PfPR2-10 and clinical incidence inside the replicate band (3%) at EIR 1, 8 and 64 with ft = 0 and 0.8                                                  | scenarios not yet run                                                                                                                                                                             |
-| untested | [seasonal](#seasonal)                       | PfPR2-10 and clinical incidence inside the replicate band (3%) at EIR 1, 8 and 64 with fleetcheck’s seasonal profile                                   | scenarios not yet run                                                                                                                                                                             |
-| untested | [intervention-impact](#intervention-impact) | none, the reductions are reported, not tested                                                                                                          | scenarios not yet run                                                                                                                                                                             |
-| **FAIL** | [replicate-spread](#replicate-spread)       | ratio of between-replicate SDs inside its 95% F interval in at least 90% of cells (realised EIR, PfPR2-10, clinical and severe incidence at every EIR) | SD ratio 0.16 to 2.25; outside the 95% interval in 7 of 32 cells (8 of 9 scenarios run)                                                                                                           |
-| **FAIL** | [burn-in](#burn-in)                         | slope over years 4-10 no more than 0.5% per year (plus noise) for realised EIR, PfPR2-10, clinical and severe incidence at every EIR                   | 31 of 32 cells flat; largest +0.95%/yr (sev\_all, eir0.5) (8 of 9 scenarios run)                                                                                                                  |
-| untested | [seed-reproducible](#seed-reproducible)     | identical outputs from two runs with the same seed                                                                                                     | needs a repeat run of one scenario with the same seed                                                                                                                                             |
-| **FAIL** | [speed](#speed)                             | mean minutes per run (100,000 people, 10 years, one cluster core) no more than malariasimulation’s at every EIR                                        | magenta takes 0.24x to 2.38x malariasimulation’s time per run; 4 to 44 min (8 of 9 scenarios run)                                                                                                 |
+The second column is the verdict against configuration parity\_imos
+(individual mosquitoes).
+
+|          |          | Claim                                       | Criterion                                                                                                                                              | Measured                                                                                                                                                                                                                               |
+| -------- | -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **FAIL** | **FAIL** | [realised-eir](#realised-eir)               | equivalent within 2% at every EIR                                                                                                                      | equivalent within 2% in 8 of 9 cells, different in 0; median difference 0.8%, largest -2.0% at eir0.5; a magenta run is outside malariasimulation’s replicate band in 47% of cells, a malariasimulation run in 22%                     |
+| **FAIL** | **FAIL** | [kappa](#kappa)                             | equivalent within 2% at every EIR                                                                                                                      | equivalent within 2% in 8 of 9 cells, different in 0; median difference 0.7%, largest -1.7% at eir0.5; a magenta run is outside malariasimulation’s replicate band in 41% of cells, a malariasimulation run in 23%                     |
+| pass     | pass     | [mosquito-density](#mosquito-density)       | equivalent within 1% at every EIR                                                                                                                      | equivalent within 1% in 9 of 9 cells, different in 0; median difference 0.2%, largest -0.4% at eir64; a magenta run is outside malariasimulation’s replicate band in 78% of cells, a malariasimulation run in 23%                      |
+| **FAIL** | **FAIL** | [sporozoite-rate](#sporozoite-rate)         | equivalent within 3% at every EIR                                                                                                                      | equivalent within 3% in 8 of 9 cells, different in 0; median difference 0.5%, largest -1.8% at eir0.5; a magenta run is outside malariasimulation’s replicate band in 30% of cells, a malariasimulation run in 23%                     |
+| **FAIL** | **FAIL** | [pfpr-eir](#pfpr-eir)                       | equivalent within 2% at every EIR                                                                                                                      | equivalent within 2% in 8 of 9 cells, different in 0; median difference 1.0%, largest -1.6% at eir0.5; a magenta run is outside malariasimulation’s replicate band in 63% of cells, a malariasimulation run in 26%                     |
+| **FAIL** | **FAIL** | [clinical-all](#clinical-all)               | equivalent within 3% at every EIR                                                                                                                      | equivalent within 3% in 7 of 9 cells, different in 1; median difference 1.6%, largest +4.1% at eir128; a magenta run is outside malariasimulation’s replicate band in 70% of cells, a malariasimulation run in 30%                     |
+| **FAIL** | **FAIL** | [clinical-u5](#clinical-u5)                 | equivalent within 3% at every EIR                                                                                                                      | equivalent within 3% in 7 of 9 cells, different in 1; median difference 1.3%, largest +3.9% at eir128; a magenta run is outside malariasimulation’s replicate band in 60% of cells, a malariasimulation run in 27%                     |
+| **FAIL** | **FAIL** | [severe-all](#severe-all)                   | equivalent within 5% at every EIR                                                                                                                      | equivalent within 5% in 7 of 9 cells, different in 0; median difference 1.6%, largest +5.3% at eir128; a magenta run is outside malariasimulation’s replicate band in 54% of cells, a malariasimulation run in 29%                     |
+| **FAIL** | **FAIL** | [infections-all](#infections-all)           | equivalent within 3% at every EIR                                                                                                                      | equivalent within 3% in 5 of 9 cells, different in 4; median difference 2.1%, largest +24.6% at eir128; a magenta run is outside malariasimulation’s replicate band in 77% of cells, a malariasimulation run in 28%                    |
+| **FAIL** | **FAIL** | [treated-all](#treated-all)                 | equivalent within 3% at every EIR                                                                                                                      | equivalent within 3% in 7 of 9 cells, different in 1; median difference 1.5%, largest +4.1% at eir128; a magenta run is outside malariasimulation’s replicate band in 73% of cells, a malariasimulation run in 29%                     |
+| **FAIL** | **FAIL** | [severe-u5](#severe-u5)                     | equivalent within 5% at every EIR                                                                                                                      | equivalent within 5% in 6 of 9 cells, different in 0; median difference 2.0%, largest +4.7% at eir128; a magenta run is outside malariasimulation’s replicate band in 57% of cells, a malariasimulation run in 22%                     |
+| **FAIL** | **FAIL** | [prevalence-age](#prevalence-age)           | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 65 of 72 cells, different in 1; median difference 0.8%, largest -6.5% at 1-2, eir128; a magenta run is outside malariasimulation’s replicate band in 54% of cells, a malariasimulation run in 27%              |
+| **FAIL** | **FAIL** | [infections-age](#infections-age)           | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 48 of 72 cells, different in 18; median difference 2.6%, largest +29.6% at 40+, eir128; a magenta run is outside malariasimulation’s replicate band in 66% of cells, a malariasimulation run in 27%            |
+| **FAIL** | **FAIL** | [clinical-age](#clinical-age)               | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 55 of 72 cells, different in 7; median difference 2.3%, largest +15.2% at 40+, eir128; a magenta run is outside malariasimulation’s replicate band in 66% of cells, a malariasimulation run in 28%             |
+| **FAIL** | **FAIL** | [severe-age](#severe-age)                   | equivalent within 10% in every age band at every EIR                                                                                                   | equivalent within 10% in 39 of 72 cells, different in 3; median difference 3.6%, largest +38.7% at 40+, eir128; a magenta run is outside malariasimulation’s replicate band in 33% of cells, a malariasimulation run in 28%            |
+| **FAIL** | **FAIL** | [states-age](#states-age)                   | equivalent within 5% in every band and state holding at least 1% of the band, at every EIR                                                             | equivalent within 5% in 205 of 233 cells, different in 9; median difference 1.1%, largest +11.7% at S, 1-2, eir128; a magenta run is outside malariasimulation’s replicate band in 60% of cells, a malariasimulation run in 26%        |
+| pass     | **FAIL** | [age-structure](#age-structure)             | share of the population in each age band equivalent within 1% at every EIR                                                                             | equivalent within 1% in 68 of 72 cells, different in 0; median difference 0.1%, largest +0.8% at 40+, eir0.5; a magenta run is outside malariasimulation’s replicate band in 26% of cells, a malariasimulation run in 27%              |
+| **FAIL** | **FAIL** | [immunity-ib](#immunity-ib)                 | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 66 of 72 cells, different in 1; median difference 2.3%, largest -5.3% at 20-40, eir128; a magenta run is outside malariasimulation’s replicate band in 72% of cells, a malariasimulation run in 28%            |
+| **FAIL** | **FAIL** | [immunity-ica](#immunity-ica)               | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 60 of 72 cells, different in 2; median difference 1.5%, largest -7.0% at 0-1, eir8; a magenta run is outside malariasimulation’s replicate band in 58% of cells, a malariasimulation run in 28%                |
+| pass     | **FAIL** | [immunity-icm](#immunity-icm)               | equivalent within 5% in the 0-1 and 1-2 bands at every EIR                                                                                             | equivalent within 5% in 18 of 18 cells, different in 0; median difference 0.5%, largest -2.3% at 0-1, eir0.5; a magenta run is outside malariasimulation’s replicate band in 53% of cells, a malariasimulation run in 31%              |
+| **FAIL** | **FAIL** | [immunity-id](#immunity-id)                 | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 58 of 72 cells, different in 6; median difference 1.7%, largest -7.0% at 0-1, eir8; a magenta run is outside malariasimulation’s replicate band in 60% of cells, a malariasimulation run in 27%                |
+| **FAIL** | **FAIL** | [immunity-iva](#immunity-iva)               | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 58 of 72 cells, different in 6; median difference 1.7%, largest -6.9% at 0-1, eir8; a magenta run is outside malariasimulation’s replicate band in 60% of cells, a malariasimulation run in 27%                |
+| pass     | **FAIL** | [immunity-ivm](#immunity-ivm)               | equivalent within 5% in the 0-1 and 1-2 bands at every EIR                                                                                             | equivalent within 5% in 18 of 18 cells, different in 0; median difference 0.4%, largest -2.4% at 0-1, eir0.5; a magenta run is outside malariasimulation’s replicate band in 40% of cells, a malariasimulation run in 31%              |
+| pass     | **FAIL** | [prob-infection](#prob-infection)           | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 72 of 72 cells, different in 0; median difference 0.1%, largest +0.7% at 5-10, eir64; a magenta run is outside malariasimulation’s replicate band in 56% of cells, a malariasimulation run in 26%              |
+| **FAIL** | **FAIL** | [prob-clinical](#prob-clinical)             | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 62 of 72 cells, different in 5; median difference 0.4%, largest -8.3% at 40+, eir128; a magenta run is outside malariasimulation’s replicate band in 67% of cells, a malariasimulation run in 28%              |
+| **FAIL** | **FAIL** | [prob-severe](#prob-severe)                 | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 47 of 72 cells, different in 11; median difference 1.4%, largest -12.7% at 20-40, eir64; a magenta run is outside malariasimulation’s replicate band in 66% of cells, a malariasimulation run in 27%           |
+| pass     | pass     | [prob-detect](#prob-detect)                 | equivalent within 5% in every age band at every EIR                                                                                                    | equivalent within 5% in 72 of 72 cells, different in 0; median difference 0.0%, largest -0.5% at 20-40, eir32; a magenta run is outside malariasimulation’s replicate band in 64% of cells, a malariasimulation run in 27%             |
+| **FAIL** | **FAIL** | [treatment-coverage](#treatment-coverage)   | PfPR2-10 and clinical incidence equivalent within 3% at EIR 1, 8 and 64 with ft = 0 and 0.8                                                            | equivalent within 3% in 10 of 12 cells, different in 2; median difference 1.6%, largest -4.5% at pfpr\_2\_10, eir1\_ft80; a magenta run is outside malariasimulation’s replicate band in 68% of cells, a malariasimulation run in 26%  |
+| **FAIL** | **FAIL** | [seasonal](#seasonal)                       | PfPR2-10 and clinical incidence equivalent within 3% at EIR 1, 8 and 64 with fleetcheck’s seasonal profile and a Sahelian one                          | equivalent within 3% in 2 of 12 cells, different in 4; median difference 3.1%, largest -7.5% at pfpr\_2\_10, eir64\_sahel; a magenta run is outside malariasimulation’s replicate band in 85% of cells, a malariasimulation run in 32% |
+| **FAIL** | **FAIL** | [treatment-change](#treatment-change)       | PfPR2-10 and clinical incidence equivalent within 3% at EIR 8 and 64, treatment rising from 40% to 80% at year 5                                       | equivalent within 3% in 3 of 4 cells, different in 0; median difference 1.3%, largest -2.7% at pfpr\_2\_10, eir64\_ftstep; a magenta run is outside malariasimulation’s replicate band in 82% of cells, a malariasimulation run in 25% |
+| **FAIL** | **FAIL** | [population-size](#population-size)         | PfPR2-10 and clinical incidence equivalent within 3% at EIR 8 and 64 with 10,000 people                                                                | equivalent within 3% in 2 of 4 cells, different in 0; median difference 1.3%, largest +3.0% at clin\_all, eir64\_n1e4; a magenta run is outside malariasimulation’s replicate band in 58% of cells, a malariasimulation run in 42%     |
+| reported | reported | [intervention-impact](#intervention-impact) | none, the reductions are reported, not tested                                                                                                          | reductions in magenta are -58 to -6 percentage points from malariasimulation’s over 24 cells; furthest for sev\_all at eir64\_itn\_irs, 27% against 85%                                                                                |
+| pass     | pass     | [replicate-spread](#replicate-spread)       | ratio of between-replicate SDs inside its 95% F interval in at least 90% of cells (realised EIR, PfPR2-10, clinical and severe incidence at every EIR) | SD ratio 0.51 to 1.98; outside the 95% interval in 0 of 36 cells                                                                                                                                                                       |
+| **FAIL** | **FAIL** | [burn-in](#burn-in)                         | slope over years 4-10 no more than 0.5% per year (plus noise) for realised EIR, PfPR2-10, clinical and severe incidence at every EIR                   | magenta flat in 35 of 36 cells, largest +1.09%/yr (sev\_all, eir4); malariasimulation flat in 35, largest +1.61%/yr (sev\_all, eir0.5)                                                                                                 |
+| untested | untested | [seed-reproducible](#seed-reproducible)     | identical outputs from two runs with the same seed                                                                                                     | needs a repeat run of one scenario with the same seed                                                                                                                                                                                  |
+| **FAIL** | pass     | [speed](#speed)                             | mean minutes per run (100,000 people, 10 years, one cluster core) no more than malariasimulation’s at every EIR                                        | magenta takes 0.38x to 6.34x malariasimulation’s time per run; 4 to 94 min                                                                                                                                                             |
 
 ## Transmission
 
 ### realised-eir
 
-pass. Realised EIR (adult equivalent) matches malariasimulation across
-transmission intensity.
+**FAIL**. Realised EIR (adult equivalent) matches malariasimulation
+across transmission intensity.
 
-*Criterion:* inside the replicate band (2%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 12.5% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -2.2% at eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 2% at every EIR.  
+*Measured:* equivalent within 2% in 8 of 9 cells, different in 0; median
+difference 0.8%, largest -2.0% at eir0.5; a magenta run is outside
+malariasimulation’s replicate band in 47% of cells, a malariasimulation
+run in 22%.
 
-![](evidence_files/figure-html/fig-realised-eir-1.png)
+![](evidence_files/figure-html/val-realised-eir-1.png)![](evidence_files/figure-html/fig-realised-eir-1.png)
 
 ### kappa
 
-pass. Human-to-mosquito infectivity (kappa) matches malariasimulation.
+**FAIL**. Human-to-mosquito infectivity (kappa) matches
+malariasimulation.
 
-*Criterion:* inside the replicate band (2%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 12.5% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -1.9% at eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 2% at every EIR.  
+*Measured:* equivalent within 2% in 8 of 9 cells, different in 0; median
+difference 0.7%, largest -1.7% at eir0.5; a magenta run is outside
+malariasimulation’s replicate band in 41% of cells, a malariasimulation
+run in 23%.
 
-![](evidence_files/figure-html/fig-kappa-1.png)
+![](evidence_files/figure-html/val-kappa-1.png)![](evidence_files/figure-html/fig-kappa-1.png)
 
 ### mosquito-density
 
 pass. Mosquito density per adult-equivalent human (m) at equilibrium
 matches malariasimulation.
 
-*Criterion:* inside the replicate band (1%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 12.5% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -0.4% at eir64 (8 of 9 scenarios run).
+*Criterion:* equivalent within 1% at every EIR.  
+*Measured:* equivalent within 1% in 9 of 9 cells, different in 0; median
+difference 0.2%, largest -0.4% at eir64; a magenta run is outside
+malariasimulation’s replicate band in 78% of cells, a malariasimulation
+run in 23%.
 
-![](evidence_files/figure-html/fig-mosquito-density-1.png)
+![](evidence_files/figure-html/val-mosquito-density-1.png)![](evidence_files/figure-html/fig-mosquito-density-1.png)
 
 ### sporozoite-rate
 
-pass. The sporozoite rate in biting mosquitoes matches
+**FAIL**. The sporozoite rate in biting mosquitoes matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (3%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 12.5% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -2.0% at eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 3% at every EIR.  
+*Measured:* equivalent within 3% in 8 of 9 cells, different in 0; median
+difference 0.5%, largest -1.8% at eir0.5; a magenta run is outside
+malariasimulation’s replicate band in 30% of cells, a malariasimulation
+run in 23%.
 
-![](evidence_files/figure-html/fig-sporozoite-rate-1.png)
+![](evidence_files/figure-html/val-sporozoite-rate-1.png)![](evidence_files/figure-html/fig-sporozoite-rate-1.png)
 
 ## Burden
 
 ### pfpr-eir
 
-pass. Microscopy PfPR in 2-10 year olds matches malariasimulation across
-transmission intensity.
+**FAIL**. Microscopy PfPR in 2-10 year olds matches malariasimulation
+across transmission intensity.
 
-*Criterion:* inside the replicate band (2%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 0.0% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -2.7% at eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 2% at every EIR.  
+*Measured:* equivalent within 2% in 8 of 9 cells, different in 0; median
+difference 1.0%, largest -1.6% at eir0.5; a magenta run is outside
+malariasimulation’s replicate band in 63% of cells, a malariasimulation
+run in 26%.
 
-![](evidence_files/figure-html/fig-pfpr-eir-1.png)
+![](evidence_files/figure-html/val-pfpr-eir-1.png)![](evidence_files/figure-html/fig-pfpr-eir-1.png)
 
 ### clinical-all
 
-pass. Clinical incidence, all ages, matches malariasimulation.
+**FAIL**. Clinical incidence, all ages, matches malariasimulation.
 
-*Criterion:* inside the replicate band (3%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 0.0% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure +3.2% at eir64 (8 of 9 scenarios run).
+*Criterion:* equivalent within 3% at every EIR.  
+*Measured:* equivalent within 3% in 7 of 9 cells, different in 1; median
+difference 1.6%, largest +4.1% at eir128; a magenta run is outside
+malariasimulation’s replicate band in 70% of cells, a malariasimulation
+run in 30%.
 
-![](evidence_files/figure-html/fig-clinical-all-1.png)
+![](evidence_files/figure-html/val-clinical-all-1.png)![](evidence_files/figure-html/fig-clinical-all-1.png)
 
 ### clinical-u5
 
-pass. Clinical incidence in under-fives matches malariasimulation.
+**FAIL**. Clinical incidence in under-fives matches malariasimulation.
 
-*Criterion:* inside the replicate band (3%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 0.0% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -3.2% at eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 3% at every EIR.  
+*Measured:* equivalent within 3% in 7 of 9 cells, different in 1; median
+difference 1.3%, largest +3.9% at eir128; a magenta run is outside
+malariasimulation’s replicate band in 60% of cells, a malariasimulation
+run in 27%.
 
-![](evidence_files/figure-html/fig-clinical-u5-1.png)
+![](evidence_files/figure-html/val-clinical-u5-1.png)![](evidence_files/figure-html/fig-clinical-u5-1.png)
 
 ### severe-all
 
-pass. Severe incidence, all ages, matches malariasimulation.
+**FAIL**. Severe incidence, all ages, matches malariasimulation.
 
-*Criterion:* inside the replicate band (5%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 0.0% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure +3.7% at eir32 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% at every EIR.  
+*Measured:* equivalent within 5% in 7 of 9 cells, different in 0; median
+difference 1.6%, largest +5.3% at eir128; a magenta run is outside
+malariasimulation’s replicate band in 54% of cells, a malariasimulation
+run in 29%.
 
-![](evidence_files/figure-html/fig-severe-all-1.png)
+![](evidence_files/figure-html/val-severe-all-1.png)![](evidence_files/figure-html/fig-severe-all-1.png)
+
+### infections-all
+
+**FAIL**. The incidence of new infections, all ages, matches
+malariasimulation.
+
+*Criterion:* equivalent within 3% at every EIR.  
+*Measured:* equivalent within 3% in 5 of 9 cells, different in 4; median
+difference 2.1%, largest +24.6% at eir128; a magenta run is outside
+malariasimulation’s replicate band in 77% of cells, a malariasimulation
+run in 28%.
+
+![](evidence_files/figure-html/val-infections-all-1.png)![](evidence_files/figure-html/fig-infections-all-1.png)
+
+### treated-all
+
+**FAIL**. The rate of treatment, all ages, matches malariasimulation.
+
+*Criterion:* equivalent within 3% at every EIR.  
+*Measured:* equivalent within 3% in 7 of 9 cells, different in 1; median
+difference 1.5%, largest +4.1% at eir128; a magenta run is outside
+malariasimulation’s replicate band in 73% of cells, a malariasimulation
+run in 29%.
+
+![](evidence_files/figure-html/val-treated-all-1.png)![](evidence_files/figure-html/fig-treated-all-1.png)
 
 ### severe-u5
 
-pass. Severe incidence in under-fives matches malariasimulation.
+**FAIL**. Severe incidence in under-fives matches malariasimulation.
 
-*Criterion:* inside the replicate band (5%) at every EIR.  
-*Measured:* outside in 0.0% of 8 cells, against 0.0% for the closest of
-the 10 malariasimulation replicates and 31.2% for the median one;
-largest departure +3.3% at eir32 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% at every EIR.  
+*Measured:* equivalent within 5% in 6 of 9 cells, different in 0; median
+difference 2.0%, largest +4.7% at eir128; a magenta run is outside
+malariasimulation’s replicate band in 57% of cells, a malariasimulation
+run in 22%.
 
-![](evidence_files/figure-html/fig-severe-u5-1.png)
+![](evidence_files/figure-html/val-severe-u5-1.png)![](evidence_files/figure-html/fig-severe-u5-1.png)
 
 ## Age profiles
 
 ### prevalence-age
 
-pass. Microscopy prevalence by age band matches malariasimulation.
+**FAIL**. Microscopy prevalence by age band matches malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 14.1% for the closest
-of the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -7.7% at 0-1, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 65 of 72 cells, different in 1;
+median difference 0.8%, largest -6.5% at 1-2, eir128; a magenta run is
+outside malariasimulation’s replicate band in 54% of cells, a
+malariasimulation run in 27%.
 
-![](evidence_files/figure-html/fig-prevalence-age-1.png)
+![](evidence_files/figure-html/val-prevalence-age-1.png)![](evidence_files/figure-html/fig-prevalence-age-1.png)
+
+### infections-age
+
+**FAIL**. The incidence of new infections by age band matches
+malariasimulation.
+
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 48 of 72 cells, different in 18;
+median difference 2.6%, largest +29.6% at 40+, eir128; a magenta run is
+outside malariasimulation’s replicate band in 66% of cells, a
+malariasimulation run in 27%.
+
+![](evidence_files/figure-html/val-infections-age-1.png)![](evidence_files/figure-html/fig-infections-age-1.png)
 
 ### clinical-age
 
-pass. Clinical incidence by age band matches malariasimulation.
+**FAIL**. Clinical incidence by age band matches malariasimulation.
 
-*Criterion:* inside the replicate band (10%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 17.2% for the closest
-of the 10 malariasimulation replicates and 25.8% for the median one;
-largest departure +10.8% at 40+, eir64 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 55 of 72 cells, different in 7;
+median difference 2.3%, largest +15.2% at 40+, eir128; a magenta run is
+outside malariasimulation’s replicate band in 66% of cells, a
+malariasimulation run in 28%.
 
-magenta does not log incidence by age, so its value is estimated from
-the D and T counts at each snapshot (Little’s law with magenta’s
-discrete sojourns), against malariasimulation’s rendered incidence. The
-wider tolerance allows for the two estimators; logging incidence by band
-in the magenta runs would remove it.
+![](evidence_files/figure-html/val-clinical-age-1.png)![](evidence_files/figure-html/fig-clinical-age-1.png)
 
-![](evidence_files/figure-html/fig-clinical-age-1.png)
+### severe-age
+
+**FAIL**. Severe incidence by age band matches malariasimulation.
+
+*Criterion:* equivalent within 10% in every age band at every EIR.  
+*Measured:* equivalent within 10% in 39 of 72 cells, different in 3;
+median difference 3.6%, largest +38.7% at 40+, eir128; a magenta run is
+outside malariasimulation’s replicate band in 33% of cells, a
+malariasimulation run in 28%.
+
+Severe cases are rare outside young children, so the counts in older
+bands are small and their intervals wide; the wider tolerance reflects
+that.
+
+![](evidence_files/figure-html/val-severe-age-1.png)![](evidence_files/figure-html/fig-severe-age-1.png)
 
 ### states-age
 
-pass. The share of each age band in S, D, A, U and T matches
+**FAIL**. The share of each age band in S, D, A, U and T matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every band and state
-holding at least 1% of the band, at every EIR.  
-*Measured:* outside in 1.0% of 203 cells, against 20.2% for the closest
-of the 10 malariasimulation replicates and 25.1% for the median one;
-largest departure -8.5% at A, 0-1, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every band and state holding at
+least 1% of the band, at every EIR.  
+*Measured:* equivalent within 5% in 205 of 233 cells, different in 9;
+median difference 1.1%, largest +11.7% at S, 1-2, eir128; a magenta run
+is outside malariasimulation’s replicate band in 60% of cells, a
+malariasimulation run in 26%.
 
 malariasimulation has no prophylaxis state: a treated person returns to
 S and is protected there. magenta holds them in P, so magenta’s S here
 is S + P.
 
-![](evidence_files/figure-html/fig-states-age-1.png)
+![](evidence_files/figure-html/val-states-age-1.png)![](evidence_files/figure-html/fig-states-age-1.png)
 
 ### age-structure
 
 pass. The population age structure matches malariasimulation.
 
-*Criterion:* share of the population in each age band inside the
-replicate band (1%) at every EIR.  
-*Measured:* outside in 1.6% of 64 cells, against 20.3% for the closest
-of the 10 malariasimulation replicates and 26.6% for the median one;
-largest departure -2.0% at 40+, eir4 (8 of 9 scenarios run).
+*Criterion:* share of the population in each age band equivalent within
+1% at every EIR.  
+*Measured:* equivalent within 1% in 68 of 72 cells, different in 0;
+median difference 0.1%, largest +0.8% at 40+, eir0.5; a magenta run is
+outside malariasimulation’s replicate band in 26% of cells, a
+malariasimulation run in 27%.
 
 Both models have exponential lifetimes with a mean of 21 years. magenta
 removes people at 100 years, so its ages are an exponential cut off at
@@ -220,84 +296,88 @@ afterwards, so its 40+ share rises through a run (1.1% above magenta’s
 at year 4, 2.4% at year 10). The parity configuration caps
 malariasimulation at 100 years too.
 
-![](evidence_files/figure-html/fig-age-structure-1.png)
+![](evidence_files/figure-html/val-age-structure-1.png)![](evidence_files/figure-html/fig-age-structure-1.png)
 
 ## Immunity
 
 ### immunity-ib
 
-pass. Pre-erythrocytic immunity (IB) by age matches malariasimulation.
+**FAIL**. Pre-erythrocytic immunity (IB) by age matches
+malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 20.3% for the closest
-of the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -4.9% at 15-20, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 66 of 72 cells, different in 1;
+median difference 2.3%, largest -5.3% at 20-40, eir128; a magenta run is
+outside malariasimulation’s replicate band in 72% of cells, a
+malariasimulation run in 28%.
 
-![](evidence_files/figure-html/fig-immunity-ib-1.png)
+![](evidence_files/figure-html/val-immunity-ib-1.png)![](evidence_files/figure-html/fig-immunity-ib-1.png)
 
 ### immunity-ica
 
-pass. Acquired clinical immunity (ICA) by age matches malariasimulation.
+**FAIL**. Acquired clinical immunity (ICA) by age matches
+malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 15.6% for the closest
-of the 10 malariasimulation replicates and 27.3% for the median one;
-largest departure -7.4% at 0-1, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 60 of 72 cells, different in 2;
+median difference 1.5%, largest -7.0% at 0-1, eir8; a magenta run is
+outside malariasimulation’s replicate band in 58% of cells, a
+malariasimulation run in 28%.
 
-![](evidence_files/figure-html/fig-immunity-ica-1.png)
+![](evidence_files/figure-html/val-immunity-ica-1.png)![](evidence_files/figure-html/fig-immunity-ica-1.png)
 
 ### immunity-icm
 
 pass. Maternal clinical immunity (ICM) in infants matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in the 0-1 and 1-2 bands at
-every EIR.  
-*Measured:* outside in 0.0% of 16 cells, against 6.2% for the closest of
-the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -2.2% at 1-2, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in the 0-1 and 1-2 bands at every
+EIR.  
+*Measured:* equivalent within 5% in 18 of 18 cells, different in 0;
+median difference 0.5%, largest -2.3% at 0-1, eir0.5; a magenta run is
+outside malariasimulation’s replicate band in 53% of cells, a
+malariasimulation run in 31%.
 
-![](evidence_files/figure-html/fig-immunity-icm-1.png)
+![](evidence_files/figure-html/val-immunity-icm-1.png)![](evidence_files/figure-html/fig-immunity-icm-1.png)
 
 ### immunity-id
 
-pass. Detection immunity (ID) by age matches malariasimulation.
+**FAIL**. Detection immunity (ID) by age matches malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 20.3% for the closest
-of the 10 malariasimulation replicates and 24.2% for the median one;
-largest departure -7.3% at 0-1, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 58 of 72 cells, different in 6;
+median difference 1.7%, largest -7.0% at 0-1, eir8; a magenta run is
+outside malariasimulation’s replicate band in 60% of cells, a
+malariasimulation run in 27%.
 
-![](evidence_files/figure-html/fig-immunity-id-1.png)
+![](evidence_files/figure-html/val-immunity-id-1.png)![](evidence_files/figure-html/fig-immunity-id-1.png)
 
 ### immunity-iva
 
-pass. Acquired severe-disease immunity (IVA) by age matches
+**FAIL**. Acquired severe-disease immunity (IVA) by age matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 17.2% for the closest
-of the 10 malariasimulation replicates and 26.6% for the median one;
-largest departure -7.3% at 0-1, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 58 of 72 cells, different in 6;
+median difference 1.7%, largest -6.9% at 0-1, eir8; a magenta run is
+outside malariasimulation’s replicate band in 60% of cells, a
+malariasimulation run in 27%.
 
-![](evidence_files/figure-html/fig-immunity-iva-1.png)
+![](evidence_files/figure-html/val-immunity-iva-1.png)![](evidence_files/figure-html/fig-immunity-iva-1.png)
 
 ### immunity-ivm
 
 pass. Maternal severe-disease immunity (IVM) in infants matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in the 0-1 and 1-2 bands at
-every EIR.  
-*Measured:* outside in 0.0% of 16 cells, against 6.2% for the closest of
-the 10 malariasimulation replicates and 28.1% for the median one;
-largest departure -2.3% at 1-2, eir0.5 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in the 0-1 and 1-2 bands at every
+EIR.  
+*Measured:* equivalent within 5% in 18 of 18 cells, different in 0;
+median difference 0.4%, largest -2.4% at 0-1, eir0.5; a magenta run is
+outside malariasimulation’s replicate band in 40% of cells, a
+malariasimulation run in 31%.
 
-![](evidence_files/figure-html/fig-immunity-ivm-1.png)
+![](evidence_files/figure-html/val-immunity-ivm-1.png)![](evidence_files/figure-html/fig-immunity-ivm-1.png)
 
 ## Per-infection probabilities
 
@@ -306,24 +386,24 @@ largest departure -2.3% at 1-2, eir0.5 (8 of 9 scenarios run).
 pass. The probability an infectious bite infects (b) by age matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 20.3% for the closest
-of the 10 malariasimulation replicates and 27.3% for the median one;
-largest departure +0.8% at 5-10, eir64 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 72 of 72 cells, different in 0;
+median difference 0.1%, largest +0.7% at 5-10, eir64; a magenta run is
+outside malariasimulation’s replicate band in 56% of cells, a
+malariasimulation run in 26%.
 
-![](evidence_files/figure-html/fig-prob-infection-1.png)
+![](evidence_files/figure-html/val-prob-infection-1.png)![](evidence_files/figure-html/fig-prob-infection-1.png)
 
 ### prob-clinical
 
-open. The probability an infection is clinical (phi) by age matches
+**FAIL**. The probability an infection is clinical (phi) by age matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 3.1% of 64 cells, against 17.2% for the closest
-of the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -6.7% at 15-20, eir64 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 62 of 72 cells, different in 5;
+median difference 0.4%, largest -8.3% at 40+, eir128; a magenta run is
+outside malariasimulation’s replicate band in 67% of cells, a
+malariasimulation run in 28%.
 
 Open because phi is 6 to 7% lower in magenta in 15 to 40 year olds at
 EIR 32 and 64, outside the band. malariasimulation puts people in five
@@ -331,18 +411,18 @@ biting groups and magenta draws each person’s relative biting rate from
 the lognormal itself. A magenta run with the five groups removes the
 gap. It is the same gap as in prob-severe.
 
-![](evidence_files/figure-html/fig-prob-clinical-1.png)
+![](evidence_files/figure-html/val-prob-clinical-1.png)![](evidence_files/figure-html/fig-prob-clinical-1.png)
 
 ### prob-severe
 
-open. The probability an infection is severe (theta) by age matches
+**FAIL**. The probability an infection is severe (theta) by age matches
 malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 7.8% of 64 cells, against 17.2% for the closest
-of the 10 malariasimulation replicates and 26.6% for the median one;
-largest departure -16.7% at 15-20, eir64 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 47 of 72 cells, different in 11;
+median difference 1.4%, largest -12.7% at 20-40, eir64; a magenta run is
+outside malariasimulation’s replicate band in 66% of cells, a
+malariasimulation run in 27%.
 
 Open because theta is 12 to 17% lower in magenta in 15 to 40 year olds
 at EIR 32 and 64, outside the band. This is the biting heterogeneity:
@@ -351,40 +431,48 @@ a magenta run with the five groups removes the gap. Severe incidence in
 adults is small, so whole-population severe incidence still agrees
 (severe-all).
 
-![](evidence_files/figure-html/fig-prob-severe-1.png)
+![](evidence_files/figure-html/val-prob-severe-1.png)![](evidence_files/figure-html/fig-prob-severe-1.png)
 
 ### prob-detect
 
 pass. The probability an asymptomatic infection is detected by
 microscopy (q) by age matches malariasimulation.
 
-*Criterion:* inside the replicate band (5%) in every age band at every
-EIR.  
-*Measured:* outside in 0.0% of 64 cells, against 17.2% for the closest
-of the 10 malariasimulation replicates and 25.0% for the median one;
-largest departure -0.5% at 20-40, eir32 (8 of 9 scenarios run).
+*Criterion:* equivalent within 5% in every age band at every EIR.  
+*Measured:* equivalent within 5% in 72 of 72 cells, different in 0;
+median difference 0.0%, largest -0.5% at 20-40, eir32; a magenta run is
+outside malariasimulation’s replicate band in 64% of cells, a
+malariasimulation run in 27%.
 
-![](evidence_files/figure-html/fig-prob-detect-1.png)
+![](evidence_files/figure-html/val-prob-detect-1.png)![](evidence_files/figure-html/fig-prob-detect-1.png)
 
 ## Treatment and seasonality
 
 ### treatment-coverage
 
-untested. PfPR and clinical incidence match malariasimulation with no
+**FAIL**. PfPR and clinical incidence match malariasimulation with no
 treatment and with 80% treatment.
 
-*Criterion:* PfPR2-10 and clinical incidence inside the replicate band
-(3%) at EIR 1, 8 and 64 with ft = 0 and 0.8.  
-*Measured:* scenarios not yet run.
+*Criterion:* PfPR2-10 and clinical incidence equivalent within 3% at EIR
+1, 8 and 64 with ft = 0 and 0.8.  
+*Measured:* equivalent within 3% in 10 of 12 cells, different in 2;
+median difference 1.6%, largest -4.5% at pfpr\_2\_10, eir1\_ft80; a
+magenta run is outside malariasimulation’s replicate band in 68% of
+cells, a malariasimulation run in 26%.
+
+![](evidence_files/figure-html/val-treatment-coverage-1.png)![](evidence_files/figure-html/fig-treatment-coverage-1.png)
 
 ### seasonal
 
-untested. PfPR and clinical incidence match malariasimulation under
+**FAIL**. PfPR and clinical incidence match malariasimulation under
 seasonal transmission.
 
-*Criterion:* PfPR2-10 and clinical incidence inside the replicate band
-(3%) at EIR 1, 8 and 64 with fleetcheck’s seasonal profile.  
-*Measured:* scenarios not yet run.
+*Criterion:* PfPR2-10 and clinical incidence equivalent within 3% at EIR
+1, 8 and 64 with fleetcheck’s seasonal profile and a Sahelian one.  
+*Measured:* equivalent within 3% in 2 of 12 cells, different in 4;
+median difference 3.1%, largest -7.5% at pfpr\_2\_10, eir64\_sahel; a
+magenta run is outside malariasimulation’s replicate band in 85% of
+cells, a malariasimulation run in 32%.
 
 The claim is on means over whole years. Within the year the two differ:
 malariasimulation’s rainfall sets the larval carrying capacity, so adult
@@ -392,15 +480,54 @@ mosquitoes and the EIR follow the rain by a month or two. magenta scales
 the adult mosquito population by the rainfall curve directly, so its EIR
 rises and falls earlier.
 
+![](evidence_files/figure-html/series-seasonal-1.png)
+
+![](evidence_files/figure-html/val-seasonal-1.png)![](evidence_files/figure-html/fig-seasonal-1.png)
+
+### treatment-change
+
+**FAIL**. PfPR and clinical incidence follow malariasimulation when
+treatment coverage rises mid-run.
+
+*Criterion:* PfPR2-10 and clinical incidence equivalent within 3% at EIR
+8 and 64, treatment rising from 40% to 80% at year 5.  
+*Measured:* equivalent within 3% in 3 of 4 cells, different in 0; median
+difference 1.3%, largest -2.7% at pfpr\_2\_10, eir64\_ftstep; a magenta
+run is outside malariasimulation’s replicate band in 82% of cells, a
+malariasimulation run in 25%.
+
+The comparison window (years 4 to 10) spans the change, so this tests
+the response as well as the new level. The evidence page shows both
+models through time.
+
+![](evidence_files/figure-html/series-treatment-change-1.png)
+
+![](evidence_files/figure-html/val-treatment-change-1.png)![](evidence_files/figure-html/fig-treatment-change-1.png)
+
+### population-size
+
+**FAIL**. Results hold at 10,000 people as at 100,000.
+
+*Criterion:* PfPR2-10 and clinical incidence equivalent within 3% at EIR
+8 and 64 with 10,000 people.  
+*Measured:* equivalent within 3% in 2 of 4 cells, different in 0; median
+difference 1.3%, largest +3.0% at clin\_all, eir64\_n1e4; a magenta run
+is outside malariasimulation’s replicate band in 58% of cells, a
+malariasimulation run in 42%.
+
+![](evidence_files/figure-html/val-population-size-1.png)![](evidence_files/figure-html/fig-population-size-1.png)
+
 ## Interventions
 
 ### intervention-impact
 
-untested. ITNs and IRS lower PfPR, clinical and severe incidence by a
+reported. ITNs and IRS lower PfPR, clinical and severe incidence by a
 similar amount in both models.
 
 *Criterion:* none, the reductions are reported, not tested.  
-*Measured:* scenarios not yet run.
+*Measured:* reductions in magenta are -58 to -6 percentage points from
+malariasimulation’s over 24 cells; furthest for sev\_all at
+eir64\_itn\_irs, 27% against 85%.
 
 The two models do not implement nets and spraying the same way, so no
 equivalence is claimed. malariasimulation gives each person a net that
@@ -415,29 +542,62 @@ life. The insecticide sprayed is not matched: each model has its own
 killing, repellency and decay parameters. The reduction is 1 - (mean of
 years 7 to 10) / (mean of years 2 to 5).
 
+| Scenario        | Metric      | magenta | malariasimulation |
+| :-------------- | :---------- | ------: | ----------------: |
+| eir64\_irs      | clin\_all   |     40% |               87% |
+| eir64\_irs      | clin\_u5    |     41% |               87% |
+| eir64\_irs      | pfpr\_2\_10 |     28% |               75% |
+| eir64\_irs      | sev\_all    |     15% |               64% |
+| eir64\_itn      | clin\_all   |     24% |               45% |
+| eir64\_itn      | clin\_u5    |     25% |               47% |
+| eir64\_itn      | pfpr\_2\_10 |     16% |               37% |
+| eir64\_itn      | sev\_all    |      7% |               14% |
+| eir64\_itn\_irs | clin\_all   |     56% |               95% |
+| eir64\_itn\_irs | clin\_u5    |     56% |               96% |
+| eir64\_itn\_irs | pfpr\_2\_10 |     40% |               89% |
+| eir64\_itn\_irs | sev\_all    |     27% |               85% |
+| eir8\_irs       | clin\_all   |     69% |               99% |
+| eir8\_irs       | clin\_u5    |     70% |               99% |
+| eir8\_irs       | pfpr\_2\_10 |     57% |               97% |
+| eir8\_irs       | sev\_all    |     53% |               98% |
+| eir8\_itn       | clin\_all   |     47% |               78% |
+| eir8\_itn       | clin\_u5    |     48% |               80% |
+| eir8\_itn       | pfpr\_2\_10 |     36% |               70% |
+| eir8\_itn       | sev\_all    |     31% |               64% |
+| eir8\_itn\_irs  | clin\_all   |     85% |              100% |
+| eir8\_itn\_irs  | clin\_u5    |     86% |              100% |
+| eir8\_itn\_irs  | pfpr\_2\_10 |     75% |               99% |
+| eir8\_itn\_irs  | sev\_all    |     74% |              100% |
+
+![](evidence_files/figure-html/series-intervention-impact-1.png)
+
 ## Stochastic behaviour
 
 ### replicate-spread
 
-**FAIL**. magenta’s run-to-run spread is the same as
-malariasimulation’s.
+pass. magenta’s run-to-run spread is the same as malariasimulation’s.
 
 *Criterion:* ratio of between-replicate SDs inside its 95% F interval in
 at least 90% of cells (realised EIR, PfPR2-10, clinical and severe
 incidence at every EIR).  
-*Measured:* SD ratio 0.16 to 2.25; outside the 95% interval in 7 of 32
-cells (8 of 9 scenarios run).
+*Measured:* SD ratio 0.51 to 1.98; outside the 95% interval in 0 of 36
+cells.
+
+magenta’s adult mosquitoes are individuals. Against malariasimulation
+with the mosquito ODE (second verdict column) magenta’s spread is wider
+at low and high EIR; with individual mosquitoes the two should match.
 
 ### burn-in
 
 **FAIL**. magenta is settled by year 4, so the comparison window holds
-steady state.
+steady state, wherever malariasimulation is.
 
 *Criterion:* slope over years 4-10 no more than 0.5% per year (plus
 noise) for realised EIR, PfPR2-10, clinical and severe incidence at
 every EIR.  
-*Measured:* 31 of 32 cells flat; largest +0.95%/yr (sev\_all, eir0.5) (8
-of 9 scenarios run).
+*Measured:* magenta flat in 35 of 36 cells, largest +1.09%/yr (sev\_all,
+eir4); malariasimulation flat in 35, largest +1.61%/yr (sev\_all,
+eir0.5).
 
 ### seed-reproducible
 
@@ -456,8 +616,8 @@ run.
 
 *Criterion:* mean minutes per run (100,000 people, 10 years, one cluster
 core) no more than malariasimulation’s at every EIR.  
-*Measured:* magenta takes 0.24x to 2.38x malariasimulation’s time per
-run; 4 to 44 min (8 of 9 scenarios run).
+*Measured:* magenta takes 0.38x to 6.34x malariasimulation’s time per
+run; 4 to 94 min.
 
 Runs share cluster nodes of different speeds, so single-run times are
 noisy. The magenta runs also pull the full state at every 73-day period
