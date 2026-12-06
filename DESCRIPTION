@@ -13,5 +13,5 @@ Imports: stats, utils, yaml
 Suggests: ggplot2, knitr, rmarkdown, rprojroot, testthat (>= 3.0.0), devtools, hipercow
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-URL: https://github.com/OJWatson/magentacheck
+URL: https://ojwatson.github.io/magentacheck/, https://github.com/OJWatson/magentacheck
 Config/roxygen2/version: 8.1.0

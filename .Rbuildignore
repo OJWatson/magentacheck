@@ -1,6 +1,6 @@
 ^claims\.yml$
 ^grid\.csv$
-^cluster$
+^analysis$
 ^data$
 ^report$
 ^DESIGN\.md$
@@ -8,3 +8,4 @@
 ^docs$
 ^pkgdown$
 ^\.github$
+^params\.yml$

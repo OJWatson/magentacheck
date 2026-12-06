@@ -23,4 +23,4 @@ jobs:
       - name: Tests
         run: Rscript -e 'devtools::test(stop_on_failure = TRUE)'
       - name: Scoreboard up to date
-        run: Rscript report/make_scoreboard.R --check
+        run: Rscript -e 'devtools::load_all(); write_scoreboard(check = TRUE)'

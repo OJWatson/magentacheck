@@ -7,6 +7,7 @@
 \alias{BANDS}
 \alias{BAND_METRICS}
 \alias{REFERENCE}
+\alias{CONFIGS}
 \title{Constants shared by the run, collect and compare code}
 \usage{
 CHUNK_DAYS
@@ -18,6 +19,8 @@ BANDS
 BAND_METRICS
 
 REFERENCE
+
+CONFIGS
 }
 \description{
 Constants shared by the run, collect and compare code

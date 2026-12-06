@@ -1,0 +1,74 @@
+# Settings read by both simulators (analysis/functions.R). The scenarios themselves
+# (EIR, seasonality, treatment, interventions, years, people, replicates, seeds) are
+# the rows of grid.csv.
+
+versions:
+  malariasimulation: 3.0.0      # the bank; installed with every magenta run too
+  magenta: master               # installed alongside the bank (the run code loads both)
+
+cluster:
+  share: /mnt/dide/Malaria/nas5_malaria/OJ/magentacheck
+  driver: dide-windows
+  r_version: 4.5.3
+  max_runtime: 24h
+
+# Outputs: counts per period, snapshots of everyone at the end of each period, by
+# age band. Comparisons average over the window (years after burn-in).
+output:
+  period_days: 73
+  window: [4, 10]
+  age_bands: [0, 1, 2, 5, 10, 15, 20, 40]   # lower edges in years
+  max_age: 100                               # magenta's age limit
+
+# Added to each scenario's seed_base + replicate, so no two runs share a seed.
+seed_offset:
+  magenta: 0
+  parity: 10000
+  default: 5000
+  parity_imos: 20000
+
+# malariasimulation configurations. All set the parameters malariasimulation rounds to
+# magenta's values (analysis/functions.R, malsim_params()).
+#   prophylaxis: "magenta" is magenta's 25 days (exponential, mean 30.5 days from
+#     treatment); "default" is malariasimulation's AL.
+#   age_cap: nobody lives past max_age, as in magenta.
+#   individual_mosquitoes: adult mosquitoes as individuals, as in magenta, in place
+#     of malariasimulation's default ODE.
+#   groups: grid.csv groups run in this configuration.
+malariasimulation_configs:
+  parity:
+    prophylaxis: magenta
+    age_cap: true
+    individual_mosquitoes: false
+    groups: [transmission, treatment, seasonal, interventions, dynamics, size]
+  parity_imos:
+    prophylaxis: magenta
+    age_cap: true
+    individual_mosquitoes: true
+    groups: [transmission, treatment, seasonal, interventions, dynamics, size]
+  default:
+    prophylaxis: default
+    age_cap: false
+    individual_mosquitoes: false
+    groups: [transmission]
+
+# Treatment: one drug, artemether-lumefantrine, clinical cases treated with
+# probability ft (from grid.csv).
+drug: AL
+
+# Rainfall profiles (grid.csv `season`), in malariasimulation's g0, g, h. magenta
+# takes the same coefficients and theta_c, the yearly mean of the curve floored at
+# 0.001, so EIR is the annual mean in both.
+#   fleetcheck: fleetcheck's seasonal profile, 60% of the rain in the wettest 3 months.
+#   sahel: magenta's admin_units_seasonal for Biltine, Chad, 85% in 3 months.
+seasonality:
+  fleetcheck: {g0: 0.285, g: [-0.33, -0.13, 0.052], h: [-0.35, 0.020, 0.10]}
+  sahel: {g0: 0.2852, g: [-0.4027, 0.1081, 0.1063], h: [-0.2923, 0.371, -0.2417]}
+
+# Nets and spraying: fleetcheck's values. Nets are distributed yearly so mean use over
+# the year is the grid's itn_cov; spraying covers irs_cov each year.
+nets: {dn0: 0.387, rn: 0.563, rnm: 0.24, gamman_years: 2.64, retention_years: 5}
+spraying: {ls_theta: 2.025, ls_gamma: -0.009, ks_theta: -2.222, ks_gamma: 0.008,
+           ms_theta: -1.232, ms_gamma: -0.009}
+# share of bites taken in bed and indoors (malariasimulation's An. gambiae s.s.)
+phi: {bednets: 0.85, indoors: 0.90}

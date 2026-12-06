@@ -2,15 +2,22 @@
 % Please edit documentation in R/report.R
 \name{plot_cells}
 \alias{plot_cells}
-\title{Plot the cells behind a band claim}
+\title{Plot the cells behind an equivalence claim}
 \usage{
-plot_cells(cells, grid = utils::read.csv(file.path(mc_root(), "grid.csv")))
+plot_cells(
+  cells,
+  tol,
+  grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
+)
 }
 \arguments{
 \item{cells}{Cells of one claim, from \code{attr(ev, "cells")[[id]]}.}
+
+\item{tol}{The claim's tolerance.}
 }
 \description{
-magenta's relative difference from malariasimulation against EIR, on the bank's
-replicate band (grey bar), faceted by metric and age band. A point outside its
-band is pink.
+magenta's relative difference from malariasimulation against EIR with its 90\%
+confidence interval, on the bank's replicate band (blue bar), faceted by metric,
+age band and setting. The dashed lines are the claim's tolerance. A cell is
+grey when equivalent, orange when undecided and pink when different.
 }

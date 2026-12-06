@@ -24,7 +24,7 @@ read_claims <- function(path = file.path(mc_root(), "claims.yml")) {
   cl
 }
 
-TEST_TYPES <- c("band", "spread", "drift", "runtime", "report", "pending")
+TEST_TYPES <- c("equivalence", "spread", "drift", "runtime", "report", "pending")
 
 #' Evaluate every claim for one magenta label against the bank
 #'
@@ -87,26 +87,33 @@ evaluate_claim <- function(cl, dat) {
   cov <- if (length(have) < length(want)) sprintf(" (%d of %d scenarios run)", length(have), length(want)) else ""
   sel <- function(x) x[x$scenario %in% have & x$metric %in% t$metric &
                        (if (is.null(t$band)) x$band == "all" else x$band %in% t$band), ]
+  if (t$type %in% c("equivalence", "spread") && !(nrow(sel(dat$cand)) && nrow(sel(dat$ref)))) {
+    return(list(status = "untested", measured = "metric not in the stored runs", cells = NULL))
+  }
   r <- switch(t$type,
-    band = {
+    equivalence = {
       x <- compare_cells(sel(dat$cand), sel(dat$ref))
       if (!is.null(t$min_ref)) x <- x[x$mean_ref >= t$min_ref, ]
       m <- rep_matrix(sel(dat$ref), x)
-      full <- colSums(!is.finite(m)) == 0 & is.finite(x$mean_cand)
-      x <- x[full, ]; m <- m[, full, drop = FALSE]
-      b <- replicate_band(m, t$tol)
+      mc <- rep_matrix(sel(dat$cand), x)
+      full <- colSums(!is.finite(m)) == 0 & is.finite(x$mean_cand) & is.finite(x$se)
+      x <- x[full, ]; m <- m[, full, drop = FALSE]; mc <- mc[, full, drop = FALSE]
+      b <- replicate_band(m)
       x$lower <- b$lower / x$mean_ref - 1
       x$upper <- b$upper / x$mean_ref - 1
-      x$ok <- x$mean_cand >= b$lower & x$mean_cand <= b$upper
-      r <- outside_rates(m, x$mean_cand, t$tol)
+      x <- equivalence(x, t$tol)
+      x$ok <- x$verdict == "equivalent"
+      r <- outside_rates(m, mc)
+      n_eq <- sum(x$verdict == "equivalent"); n_diff <- sum(x$verdict == "different")
       w <- which.max(abs(x$d))
       where <- paste(c(if (length(t$metric) > 1) x$metric[w], if (!is.null(t$band)) x$band[w], x$scenario[w]),
                      collapse = ", ")
-      list(ok = r$candidate <= min(r$held_out), cells = x,
-           measured = sprintf(paste("outside in %.1f%% of %d cells, against %.1f%% for the closest of the %d",
-                                    "malariasimulation replicates and %.1f%% for the median one; largest departure %s at %s"),
-                              100 * r$candidate, nrow(x), 100 * min(r$held_out), nrow(m),
-                              100 * stats::median(r$held_out), pct(x$d[w]), where))
+      list(ok = n_diff == 0 && n_eq >= EQ_SHARE * nrow(x), cells = x,
+           measured = sprintf(paste("equivalent within %g%% in %d of %d cells, different in %d;",
+                                    "median difference %.1f%%, largest %s at %s; a magenta run is outside",
+                                    "malariasimulation's replicate band in %.0f%% of cells, a malariasimulation run in %.0f%%"),
+                              100 * t$tol, n_eq, nrow(x), n_diff, 100 * stats::median(abs(x$d)), pct(x$d[w]), where,
+                              100 * mean(r$candidate), 100 * mean(r$held_out)))
     },
     spread = {
       x <- spread_ratio(compare_cells(sel(dat$cand), sel(dat$ref)))
@@ -116,12 +123,18 @@ evaluate_claim <- function(cl, dat) {
                               min(x$ratio), max(x$ratio), sum(!x$inside), nrow(x)))
     },
     drift = {
-      x <- window_drift(dat$ts[dat$ts$scenario %in% have & dat$ts$metric %in% t$metric, ])
-      x$ok <- abs(x$slope) <= t$tol + SE_K * x$se
-      w <- which.max(abs(x$slope))
+      f <- function(ts) {
+        x <- window_drift(ts[ts$scenario %in% have & ts$metric %in% t$metric, ])
+        x$flat <- abs(x$slope) <= t$tol + SE_K * x$se
+        x
+      }
+      x <- merge(f(dat$ts), f(dat$ts_ref), by = c("scenario", "metric"), suffixes = c("", "_ref"))
+      x$ok <- x$flat | !x$flat_ref
+      w <- which.max(abs(x$slope)); wr <- which.max(abs(x$slope_ref))
       list(ok = all(x$ok), cells = x,
-           measured = sprintf("%d of %d cells flat; largest %+.2f%%/yr (%s, %s)",
-                              sum(x$ok), nrow(x), x$slope[w], x$metric[w], x$scenario[w]))
+           measured = sprintf("magenta flat in %d of %d cells, largest %+.2f%%/yr (%s, %s); malariasimulation flat in %d, largest %+.2f%%/yr (%s, %s)",
+                              sum(x$flat), nrow(x), x$slope[w], x$metric[w], x$scenario[w],
+                              sum(x$flat_ref), x$slope_ref[wr], x$metric[wr], x$scenario[wr]))
     },
     report = {
       x <- merge(reduction(dat$ts[dat$ts$scenario %in% have & dat$ts$metric %in% t$metric, ], t$pre, t$post),

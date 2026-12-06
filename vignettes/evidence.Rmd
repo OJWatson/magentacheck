@@ -12,20 +12,24 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width 
 devtools::load_all(rprojroot::find_root("claims.yml"), quiet = TRUE)
 claims <- read_claims()
 ev <- evaluate_claims(claims = claims)
+ev_alt <- evaluate_claims(claims = claims, config = setdiff(names(CONFIGS), REFERENCE[["config"]]))
 cells <- attr(ev, "cells")
 ```
 
 Every claim is measured from the stored runs in `data/`: magenta at one commit against
-the malariasimulation bank in its parity configuration. Points are magenta's relative
-difference from malariasimulation (replicate means). The blue bar is malariasimulation's
-replicate band, its replicates' median plus or minus 1.28 SD, widened by the claim's
-tolerance. A point in pink is outside it. A run of malariasimulation itself falls outside
-its own band in some cells, so a claim passes when magenta is outside in no greater a
-share of cells than the best single malariasimulation replicate, held out and scored
-against the others.
+the malariasimulation bank in its parity configuration with individual mosquitoes. Each
+section shows the values in both models against EIR, magenta in pink and
+malariasimulation in blue (dark with individual mosquitoes, light with the mosquito
+ODE), one point per replicate and a line through the means. Below that is magenta's
+relative difference from malariasimulation (individual mosquitoes) with its 90%
+confidence interval. A cell is equivalent (grey) when the interval is inside the
+claim's tolerance, the dashed lines, different (pink) when it is wholly outside, and
+undecided (orange) otherwise. A claim passes when at least 90% of its cells are
+equivalent and none is different. The blue bar is malariasimulation's replicate band
+(median plus or minus 1.28 SD), the spread of a single run.
 
 ```{r scoreboard, results = "asis"}
-cat(scoreboard_md(ev, claims, link_prefix = ""), sep = "\n")
+cat(scoreboard_md(ev, claims, link_prefix = "", ev_alt = ev_alt), sep = "\n")
 ```
 
 ```{r claims, results = "asis"}
@@ -45,10 +49,13 @@ for (s in unique(ev$section)) {
                  sprintf("print(plot_series(attr(ev, 'labels'), unique(cells[['%s']]$scenario), claims[['%s']]$test$series))", id, id), "```")
       cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
     }
-    if (claims[[id]]$test$type == "band" && !is.null(cells[[id]])) {
+    if (claims[[id]]$test$type == "equivalence" && !is.null(cells[[id]])) {
       nf <- length(unique(paste(cells[[id]]$metric, cells[[id]]$band, sub("^eir[0-9.]+", "", cells[[id]]$scenario))))
-      chunk <- c(sprintf("```{r fig-%s, fig.height = %.1f}", id, 1 + 1.8 * ceiling(nf / 4)),
-                 sprintf("print(plot_cells(cells[['%s']]))", id), "```")
+      h <- 1.5 + 1.8 * ceiling(nf / 4)
+      chunk <- c(sprintf("```{r val-%s, fig.height = %.1f}", id, h),
+                 sprintf("print(plot_values(attr(ev, 'labels'), claims[['%s']]$test))", id), "```",
+                 sprintf("```{r fig-%s, fig.height = %.1f}", id, h),
+                 sprintf("print(plot_cells(cells[['%s']], claims[['%s']]$test$tol))", id, id), "```")
       cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
     }
   }

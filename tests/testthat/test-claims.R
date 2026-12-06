@@ -3,7 +3,7 @@ test_that("the register reads and every test type is known", {
   expect_gt(length(cl), 0)
   types <- vapply(cl, function(c) c$test$type, "")
   expect_true(all(types %in% magentacheck:::TEST_TYPES))
-  band <- cl[types == "band"]
+  band <- cl[types == "equivalence"]
   expect_true(all(vapply(band, function(c) is.numeric(c$test$tol), TRUE)))
 })
 

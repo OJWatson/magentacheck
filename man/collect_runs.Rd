@@ -17,7 +17,7 @@ summarise_run(r, window = WINDOW)
 \item{r}{One run as read from its rds.}
 }
 \description{
-Reads the per-run rds files written by \code{cluster/funs.R} (one per scenario,
+Reads the per-run rds files written by \code{analysis/functions.R} (one per scenario,
 model and replicate) and returns the three tables stored under \verb{data/<label>/}:
 \code{reps} (window mean of every metric per replicate), \code{timeseries} (whole-population
 metrics per 73-day period) and \code{runs} (seed, runtime, host per run).

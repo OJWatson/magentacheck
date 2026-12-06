@@ -1,6 +1,6 @@
 #' Summarise raw run files into the stored tables
 #'
-#' Reads the per-run rds files written by `cluster/funs.R` (one per scenario,
+#' Reads the per-run rds files written by `analysis/functions.R` (one per scenario,
 #' model and replicate) and returns the three tables stored under `data/<label>/`:
 #' `reps` (window mean of every metric per replicate), `timeseries` (whole-population
 #' metrics per 73-day period) and `runs` (seed, runtime, host per run).
@@ -18,22 +18,31 @@ collect_runs <- function(files, window = WINDOW) {
        runs = do.call(rbind, lapply(out, `[[`, "runs")))
 }
 
-model_config <- function(m) {
-  switch(m, magenta = c("magenta", NA), malariasimulation_p25 = c("ms", "parity"),
-         malariasimulation = c("ms", "default"), stop("unknown model ", m))
+model_config <- function(r) {
+  if (!is.null(r$config)) return(c("ms", r$config))
+  switch(r$model, magenta = c("magenta", NA), malariasimulation_p25 = c("ms", "parity"),
+         malariasimulation = c("ms", "default"), stop("unknown model ", r$model))
 }
 
 #' @rdname collect_runs
 #' @param r One run as read from its rds.
 #' @export
 summarise_run <- function(r, window = WINDOW) {
-  mc <- model_config(r$model)
+  mc <- model_config(r)
   N <- r$N
   K <- length(r$snaps) - 1L
   sn <- r$snaps[-1]
   pr <- r$periods
   if (mc[1] == "ms") pr <- pr[-1, ]          # first ms row is the day-1 set-up step
   stopifnot(nrow(pr) == K)
+  # counts by age band per period (magenta runs before its age-band loggers have none)
+  pb <- r$period_bands
+  if (!is.null(pb)) pb <- pb[pb$period >= 1, ]
+  rate <- function(v, bands = BANDS) {
+    if (is.null(pb[[v]])) return(rep(NA_real_, K))
+    i <- pb$band %in% bands
+    365 * as.numeric(tapply(pb[[v]][i], pb$period[i], sum) / tapply(pb$person_days[i], pb$period[i], sum))
+  }
   pf <- vapply(sn, function(x) {
     b <- x$by_band; i <- b$band %in% c("2-5", "5-10")
     sum(b$prev_micro[i] * b$n[i]) / sum(b$n[i])
@@ -46,18 +55,15 @@ summarise_run <- function(r, window = WINDOW) {
       z = pr$inf_bites / pr$bites,
       clin_all = 365 * pr$inc_all, clin_u5 = 365 * pr$inc_05,
       sev_all = 365 * pr$sev_all, sev_u5 = 365 * pr$sev_05,
+      inf_all = rate("inc_inf"), treated_all = rate("treated"),
       S = pr$S + pr$P, D = pr$D, A = pr$A, U = pr$U, T = pr$T)
   } else {
-    pb <- r$period_bands; pb <- pb[pb$period >= 1, ]
-    u5 <- pb$band %in% BANDS[1:3]
-    agg <- function(v, i) as.numeric(tapply(pb[[v]][i], pb$period[i], sum))
-    al <- rep(TRUE, nrow(pb))
     g <- data.frame(realised_eir = pr$EIR_adult, m = pr$total_M / N * r$snaps[[1]]$omega,
       kappa = pr$kappa_lag, z = pr$Im / pr$total_M,
-      clin_all = 365 * agg("inc_clin", al) / agg("person_days", al),
-      clin_u5 = 365 * agg("inc_clin", u5) / agg("person_days", u5),
-      sev_all = 365 * agg("inc_sev", al) / agg("person_days", al),
-      sev_u5 = 365 * agg("inc_sev", u5) / agg("person_days", u5),
+      clin_all = rate("inc_clin"), clin_u5 = rate("inc_clin", BANDS[1:3]),
+      sev_all = rate("inc_sev"), sev_u5 = rate("inc_sev", BANDS[1:3]),
+      inf_all = rate("inc_inf"),
+      treated_all = if (is.null(pr$n_treated)) NA_real_ else 365 * pr$n_treated / (pr$days * N),
       S = pr$S / N, D = pr$D / N, A = pr$A / N, U = pr$U / N, T = pr$T / N)
   }
   g$pfpr_2_10 <- pf
@@ -80,21 +86,20 @@ summarise_run <- function(r, window = WINDOW) {
     b <- x$by_band
     b$age_share <- b$n / sum(b$n)
     b$S <- b$S + b$P                         # P is 0 in malariasimulation, see below
-    b$clin_little <- 365 * b$clin_little
     b[c("band", BAND_METRICS)]
   }))
   bm <- stats::aggregate(bb[BAND_METRICS], bb["band"], mean)
   band <- data.frame(metric = rep(BAND_METRICS, each = nrow(bm)), band = rep(bm$band, length(BAND_METRICS)),
                      value = unlist(bm[BAND_METRICS], use.names = FALSE))
-  # malariasimulation's rendered clinical incidence by band (magenta's comes from
-  # the snapshot, by Little's law, as clin_little)
-  if (mc[1] == "ms") {
-    pb <- r$period_bands
-    pb <- pb[pb$period %in% chunk[inw], ]
-    ci <- stats::aggregate(pb[c("inc_clin", "person_days")], pb["band"], sum)
-    band <- band[band$metric != "clin_little", ]
-    band <- rbind(band, data.frame(metric = "clin_little", band = ci$band,
-                                   value = 365 * ci$inc_clin / ci$person_days))
+  # infections, clinical and severe cases per person-year by band, over the window
+  if (!is.null(pb)) {
+    w <- pb[pb$period %in% chunk[inw], ]
+    v <- intersect(c("inc_inf", "inc_clin", "inc_sev"), names(w))
+    ci <- stats::aggregate(w[c(v, "person_days")], w["band"], sum)
+    nm <- c(inc_inf = "inf_age", inc_clin = "clin_age", inc_sev = "sev_age")
+    band <- rbind(band, data.frame(metric = rep(nm[v], each = nrow(ci)), band = rep(ci$band, length(v)),
+                                   value = unlist(lapply(v, function(x) 365 * ci[[x]] / ci$person_days)),
+                                   row.names = NULL))
   }
   reps <- cbind(id[rep(1, nrow(glob) + nrow(band)), ], rbind(glob, band), row.names = NULL)
   runs <- cbind(id, N = N, years = K * CHUNK_DAYS / 365, elapsed_min = r$elapsed / 60,

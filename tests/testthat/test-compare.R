@@ -17,18 +17,19 @@ test_that("the band is the median +/- 1.28 SD, widened by the tolerance", {
   expect_equal(outside_band(c(1.1, 1.03), ref, tol = 0.02), c(FALSE, TRUE))
 })
 
-test_that("an unbiased candidate beats the held-out replicates and a biased one does not", {
+test_that("held-out rates: an unbiased run falls outside as often as a bank run", {
   set.seed(1)
-  ref <- matrix(rnorm(10 * 60, 1, 0.02), 10)
-  r <- outside_rates(ref, rep(1, 60))
-  expect_equal(r$candidate, 0)
+  ref <- matrix(rnorm(10 * 200, 1, 0.02), 10)
+  r <- outside_rates(ref, matrix(rnorm(10 * 200, 1, 0.02), 10))
+  expect_length(r$candidate, 10)
   expect_length(r$held_out, 10)
-  expect_gt(min(r$held_out), 0)
-  expect_gt(outside_rates(ref, rep(1.04, 60))$candidate, max(r$held_out))
-  # the tolerance widens the band for the candidate only
-  r5 <- outside_rates(ref, rep(1.04, 60), tol = 0.05)
-  expect_equal(r5$candidate, 0)
-  expect_equal(r5$held_out, r$held_out)
+  expect_equal(mean(r$candidate), mean(r$held_out), tolerance = 0.3)
+  expect_gt(min(outside_rates(ref, rep(1.04, 200))$candidate), max(r$held_out))
+})
+
+test_that("equivalence needs the CI inside the tolerance", {
+  x <- data.frame(d = c(0, 0.015, 0.05, 0.01), se = c(0.002, 0.004, 0.002, 0.02))
+  expect_equal(equivalence(x, 0.02)$verdict, c("equivalent", "undecided", "different", "undecided"))
 })
 
 test_that("spread_ratio flags unequal spread", {

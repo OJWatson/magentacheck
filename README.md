@@ -57,20 +57,19 @@ magenta **8a3e5ed** against malariasimulation **3.0.0** (parity configuration): 
 
 ## Use
 
-Runs go on the DIDE cluster. Mount the share first.
+Runs go on the DIDE cluster; mount the share first. The scripts in `analysis/` are run
+interactively, in order (`analysis/README.md`):
 
-```
-Rscript cluster/setup.R magenta <sha>          # hipercow root on the share, provisioned
-Rscript cluster/submit.R magenta-<sha7>        # the grid, 10 replicates per scenario
-Rscript cluster/collect.R magenta-<sha7>       # summaries into data/magenta-<sha7>/
-Rscript report/make_scoreboard.R magenta-<sha7>
-Rscript -e 'pkgdown::deploy_to_branch(install = TRUE)'  # evidence site, to the gh-pages branch
-```
+1. `01_malariasimulation_bank.R` makes the malariasimulation bank, once per release.
+2. `02_magenta.R` runs magenta at a commit over the same grid.
+3. `03_compare.R` writes the scoreboard and publishes the evidence site.
+
+Both simulators read the same `params.yml` and `grid.csv`.
 
 | Folder | What |
 |---|---|
-| `R/` | collecting runs, comparison statistics, claims evaluation, rendering |
-| `cluster/` | run code for both models (`funs.R`) and the setup, submit and collect scripts |
+| `analysis/` | the run code for both models and the three scripts |
+| `R/` | collecting runs, comparison statistics, claims evaluation, plots |
 | `data/` | summaries per label: `ms-<version>` (bank), `magenta-<sha7>` |
-| `report/` | `make_scoreboard.R` and the scoreboard it writes |
-| `vignettes/` | the evidence page, one section and figure per claim |
+| `report/` | the scoreboard as a table |
+| `vignettes/` | the evidence page, one section and figures per claim |

@@ -26,35 +26,61 @@ compare_cells <- function(cand, ref) {
   x
 }
 
-#' Replicate band and held-out replicate rule
+#' Equivalence of magenta and malariasimulation in each cell
 #'
-#' The rule fleetcheck uses, with magenta's replicate mean as the candidate. Each
-#' cell has a band from the bank's replicates: median +/- `k` SD (1.28 SD is the
-#' 10-90% interval of a normal).
+#' A cell is equivalent when the 90% confidence interval of magenta's relative
+#' difference from malariasimulation (from [compare_cells()]) lies inside +/- `tol`,
+#' the two one-sided tests at 5%. It differs when the interval lies wholly outside,
+#' and is undecided otherwise.
 #'
-#' No single replicate is inside every band (about a fifth of cells fall outside
-#' by construction), so a claim is judged against what the bank's own replicates
-#' do. Each replicate in turn is held out and scored against the band of the
-#' others, which gives the share of cells a run of malariasimulation itself falls
-#' outside. magenta is scored against the same bands, widened by the claim's
-#' tolerance either side (the difference that would not matter in use), and passes
-#' when it is outside in no greater a share of cells than the best held-out
-#' replicate.
+#' @param x Output of [compare_cells()].
+#' @param tol Relative tolerance (0.02 = 2%).
+#' @return `x` with `ci_lo`, `ci_hi` and `verdict` (equivalent, different, undecided).
+#' @export
+equivalence <- function(x, tol) {
+  x$ci_lo <- x$d - EQ_K * x$se
+  x$ci_hi <- x$d + EQ_K * x$se
+  x$verdict <- ifelse(x$ci_lo >= -tol & x$ci_hi <= tol, "equivalent",
+                      ifelse(x$ci_lo > tol | x$ci_hi < -tol, "different", "undecided"))
+  x
+}
+
+#' @rdname equivalence
+#' @export
+EQ_K <- stats::qnorm(0.95)
+
+#' @rdname equivalence
+#' @export
+EQ_SHARE <- 0.9
+
+#' Replicate band and held-out replicate rate
+#'
+#' fleetcheck's description of how often a single run falls outside the other
+#' model's spread. Each cell has a band from the bank's replicates: median +/- `k`
+#' SD (1.28 SD is the 10-90% interval of a normal). About a fifth of cells fall
+#' outside by construction, so each bank replicate in turn is held out and scored
+#' against the band of the others, which gives the share of cells a run of
+#' malariasimulation itself falls outside. Each magenta replicate is scored against
+#' the same held-out bands. At 100,000 people the band is narrow, so this rate shows
+#' how detectable a difference is, not how large it is (see [equivalence()]).
 #'
 #' @param ref Matrix of bank replicates, one row per replicate, one column per cell.
-#' @param cand magenta's value in each cell (its mean over replicates).
-#' @param tol Relative tolerance allowed to magenta (0.02 = 2% of the median), one
-#'   value or one per cell.
+#' @param cand Matrix of magenta replicates in the same cells (or one vector).
+#' @param tol Relative widening of the band (0.02 = 2% of the median).
 #' @param k Half-width of the band in SD.
-#' @return `outside_rates()`: `candidate` (magenta's share of cells outside, the
-#'   median over the held-out bands) and `held_out` (each replicate's share).
+#' @return `outside_rates()`: `candidate` (each magenta replicate's share of cells
+#'   outside, averaged over the held-out bands) and `held_out` (each bank
+#'   replicate's share).
 #' @export
 outside_rates <- function(ref, cand, tol = 0, k = BAND_K) {
   ref <- as.matrix(ref)
-  stopifnot(length(cand) == ncol(ref), nrow(ref) >= 3)
+  cand <- if (is.matrix(cand)) cand else matrix(cand, 1)
+  stopifnot(ncol(cand) == ncol(ref), nrow(ref) >= 3)
   n <- seq_len(nrow(ref))
-  list(candidate = stats::median(vapply(n, function(i) mean(outside_band(cand, ref[-i, , drop = FALSE], tol, k)), 0)),
-       held_out = vapply(n, function(i) mean(outside_band(ref[i, ], ref[-i, , drop = FALSE], 0, k)), 0))
+  bands <- lapply(n, function(i) replicate_band(ref[-i, , drop = FALSE], tol, k))
+  out <- function(x, b) mean(x < b$lower | x > b$upper, na.rm = TRUE)
+  list(candidate = vapply(seq_len(nrow(cand)), function(j) mean(vapply(bands, function(b) out(cand[j, ], b), 0)), 0),
+       held_out = vapply(n, function(i) out(ref[i, ], bands[[i]]), 0))
 }
 
 #' @rdname outside_rates

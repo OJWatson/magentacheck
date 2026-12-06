@@ -1,17 +1,20 @@
-# Run functions for one scenario of one model, sourced by the hipercow environment.
-# Each task writes one rds with per-period counts and end-of-period snapshots by age
-# band (format of the magenta_equivalence/final_140 runs, which seed the bank).
+# Run code for one scenario of one model. Sourced by the hipercow environment of each
+# label (01_malariasimulation_bank.R, 02_magenta.R), from a copy of this file,
+# params.yml and grid.csv in the hipercow root. Each task writes one rds holding
+# per-period counts and end-of-period snapshots by age band.
 
 suppressPackageStartupMessages({
   library(magenta)
   library(malariasimulation)
 })
 
-CHUNK <- 73L          # days per output period (5 per year)
-age_max <- 100 * 365
+PARAMS <- yaml::read_yaml("params.yml")
+CHUNK <- as.integer(PARAMS$output$period_days)
+age_max <- PARAMS$output$max_age * 365
 age_05 <- 5 * 365
-BANDS_LO <- c(0, 1, 2, 5, 10, 15, 20, 40) * 365
-BAND_NAMES <- c("0-1", "1-2", "2-5", "5-10", "10-15", "15-20", "20-40", "40+")
+BANDS_LO <- unlist(PARAMS$output$age_bands) * 365
+BAND_NAMES <- c(paste(head(PARAMS$output$age_bands, -1), PARAMS$output$age_bands[-1], sep = "-"),
+                paste0(tail(PARAMS$output$age_bands, 1), "+"))
 band_of <- function(age_days) {
   factor(BAND_NAMES[findInterval(age_days, BANDS_LO)], levels = BAND_NAMES)
 }
@@ -42,25 +45,28 @@ band_means <- function(band, df) {
   out
 }
 
-# Seasonal profile: fleetcheck's Fourier fit, in malariasimulation's g0, g, h. magenta
-# takes the same coefficients (a0 = g0, a = g, b = h) and theta_c, the yearly mean of
-# the curve floored at 0.001, which is malariasimulation's normalising constant, so
-# EIR is the annual mean in both (as magenta::site_seasonality()).
-SEASON <- list(g0 = 0.285, g = c(-0.33, -0.13, 0.052), h = c(-0.35, 0.020, 0.10))
-season_magenta <- function(s = SEASON) {
+# Rainfall profile from params.yml. magenta takes the same coefficients (a0 = g0,
+# a = g, b = h) and theta_c, the yearly mean of the curve floored at 0.001, which is
+# malariasimulation's normalising constant (as magenta::site_seasonality()).
+season_ms <- function(name) {
+  s <- PARAMS$seasonality[[name]]
+  list(g0 = s$g0, g = unlist(s$g), h = unlist(s$h))
+}
+season_magenta <- function(name) {
+  s <- season_ms(name)
   w <- 2 * pi * (1:365) / 365
   r <- s$g0 + rowSums(sapply(1:3, function(i) s$g[i] * cos(i * w) + s$h[i] * sin(i * w)))
   c(a0 = s$g0, a1 = s$g[1], a2 = s$g[2], a3 = s$g[3], b1 = s$h[1], b2 = s$h[2], b3 = s$h[3],
     theta_c = mean(pmax(r, 0.001)))
 }
 
-# Nets and spraying: fleetcheck's net and spray parameters, set up in each model as
-# magenta::site_to_pipeline() and a malariasimulation site run do. The two models
-# implement them differently, so these scenarios are reported, not tested.
-NET <- list(dn0 = 0.387, rn = 0.563, rnm = 0.24, gamman = 2.64 * 365, retention = 5 * 365)
-SPRAY <- list(ls_theta = 2.025, ls_gamma = -0.009, ks_theta = -2.222, ks_gamma = 0.008,
-              ms_theta = -1.232, ms_gamma = -0.009)
-PHI <- c(bednets = 0.85, indoors = 0.90)    # malariasimulation's An. gambiae s.s.
+# Nets and spraying from params.yml, set up in each model as magenta::site_to_pipeline()
+# and a malariasimulation site run do. The two models implement them differently, so
+# these scenarios are reported, not tested.
+NET <- with(PARAMS$nets, list(dn0 = dn0, rn = rn, rnm = rnm, gamman = gamman_years * 365,
+                              retention = retention_years * 365))
+SPRAY <- PARAMS$spraying
+PHI <- unlist(PARAMS$phi)
 
 # Share of people given a net each year so that mean use over the year is `use`, when
 # nets go to people at random and are lost at rate 1 / retention (what netz does for
@@ -69,6 +75,13 @@ net_distribution <- function(use, retention) {
   q <- exp(-365 / retention)
   u0 <- use * (365 / retention) / (1 - q)
   list(first = u0, yearly = u0 * (1 - q) / (1 - u0 * q))
+}
+
+# Treatment coverage in each year: ft, changing to ft_after from int_year if set.
+ft_by_year <- function(sc) {
+  ft <- rep(sc$ft, sc$years)
+  if (!is.na(sc$ft_after)) ft[seq_len(sc$years) > sc$int_year] <- sc$ft_after
+  ft
 }
 
 # ---------------------------------------------------------------- magenta ---
@@ -93,7 +106,6 @@ magenta_snapshot <- function(lg, st, mpl, t_now) {
                     T = is == 4, P = is == 5)
   per$prev_micro <- per$D + per$T + per$A * q
   per$prev_any <- per$D + per$A + per$U + per$T
-  per$clin_little <- per$D / disc_mean(1 / mpl$rD) + per$T / disc_mean(1 / mpl$rT)
   per <- cbind(per, imm)
   per$b_inf <- mpl$b0 * (mpl$b1 + (1 - mpl$b1) / (1 + (imm$IB / mpl$IB0)^mpl$kB))
   per$phi_clin <- mpl$phi0 * (mpl$phi1 + (1 - mpl$phi1) /
@@ -153,12 +165,21 @@ magenta_period <- function(lg, mpl) {
              Mos_I = lg$Mosquitoes$Mos_I)
 }
 
+# Counts by age band over the period (the loggers hold daily means by band).
+magenta_bands <- function(lg) {
+  d <- lg$Log_Counter
+  data.frame(band = BAND_NAMES, person_days = d * lg$N_by_age, inc_inf = d * lg$Infections_by_age,
+             inc_clin = d * lg$Clinical_by_age, inc_sev = d * lg$Severe_by_age,
+             treated = d * lg$Treated_by_age)
+}
+
 run_magenta <- function(sc, seed, N, years, chunk = CHUNK) {
   mpl <- model_param_list_create()
-  hk <- magenta:::housekeeping_list_create(quiet = TRUE, quiet_test = TRUE, cluster = TRUE)
-  args <- list(EIR = sc$EIR, N = N, years = years, ft = sc$ft, num_loci = 2, seed = seed,
+  hk <- magenta:::housekeeping_list_create(quiet = TRUE, quiet_test = TRUE, cluster = TRUE,
+                                          age_band_breaks = unlist(PARAMS$output$age_bands))
+  args <- list(EIR = sc$EIR, N = N, years = years, ft = ft_by_year(sc), num_loci = 2, seed = seed,
                housekeeping_list = hk)
-  if (sc$season == "seasonal") args$seasonality <- season_magenta()
+  if (sc$season != "perennial") args$seasonality <- season_magenta(sc$season)
   if (sc$itn_cov > 0 || sc$irs_cov > 0) {
     on <- as.numeric(seq_len(years) > sc$int_year)
     args <- c(args, list(itn_cov = sc$itn_cov * on, irs_cov = sc$irs_cov * on,
@@ -174,7 +195,7 @@ run_magenta <- function(sc, seed, N, years, chunk = CHUNK) {
   save_fn <- function(res, i, sim.out, mpl, num_loci) {
     pl2 <- magenta:::param_list_simulation_get_create(statePtr = sim.out$Ptr)
     st <- magenta:::simulation_R(pl2, seed = seed)
-    res[[i]] <- list(period = magenta_period(sim.out$Loggers, mpl),
+    res[[i]] <- list(period = magenta_period(sim.out$Loggers, mpl), bands = magenta_bands(sim.out$Loggers),
                      snap = magenta_snapshot(sim.out$Loggers, st, mpl,
                                              st$parameters_List$g_current_time))
     res
@@ -184,38 +205,43 @@ run_magenta <- function(sc, seed, N, years, chunk = CHUNK) {
                                         update_save_func = save_fn)))
   k <- length(out)
   lgk <- out[[k]]$Loggers
-  out[[k]] <- list(period = magenta_period(lgk, mpl),
+  out[[k]] <- list(period = magenta_period(lgk, mpl), bands = magenta_bands(lgk),
                    snap = magenta_snapshot(lgk, NULL, mpl, chunk * k))
   list(model = "magenta", EIR = sc$EIR, seed = seed, N = N,
        snaps = c(snaps, lapply(out[seq_len(k)], `[[`, "snap")),
-       periods = do.call(rbind, lapply(out[seq_len(k)], `[[`, "period")))
+       periods = do.call(rbind, lapply(out[seq_len(k)], `[[`, "period")),
+       period_bands = do.call(rbind, lapply(seq_len(k), function(i) cbind(out[[i]]$bands, period = i))))
 }
 
 # ------------------------------------------------------- malariasimulation ---
 
-# config "parity": AL prophylaxis matched to magenta's 25 days (exponential, mean
-# 30.5 d from treatment) and nobody older than 100 years, as in magenta; "default":
-# malariasimulation's AL prophylaxis and no age limit. Both set the parameters
+# One of the configurations in params.yml. All of them set the parameters
 # malariasimulation rounds to magenta's values.
 malsim_params <- function(sc, N, config = "parity") {
+  cf <- PARAMS$malariasimulation_configs[[config]]
   mn <- BANDS_LO; mx <- c(BANDS_LO[-1] - 1, age_max)
   mp <- mpl_default
   r <- list(human_population = N,
             average_age = 1 / mp$eta, du = 1 / mp$rU, cd = mp$cD, cu = mp$cU, ct = mp$cT,
             ad = mp$aD, b0 = mp$b0, ib0 = mp$IB0, kb = mp$kB, ub = mp$uB,
             phi0 = mp$phi0, phi1 = mp$phi1, uc = mp$uCA)
-  if (sc$season == "seasonal") r <- c(r, list(model_seasonality = TRUE), SEASON)
-  for (v in c("prevalence", "clinical_incidence", "severe_incidence", "age_group",
+  if (sc$season != "perennial") r <- c(r, list(model_seasonality = TRUE), season_ms(sc$season))
+  if (cf$individual_mosquitoes) r$individual_mosquitoes <- TRUE
+  for (v in c("prevalence", "incidence", "clinical_incidence", "severe_incidence", "age_group",
               "ib", "id", "ica", "iva", "icm", "ivm")) {
     r[[paste0(v, "_rendering_min_ages")]] <- mn
     r[[paste0(v, "_rendering_max_ages")]] <- mx
   }
   p <- get_parameters(r)
   al <- AL_params; al[1] <- 1
-  if (config == "parity") { al[3] <- 1; al[4] <- 30.5 }
+  if (cf$prophylaxis == "magenta") { al[3] <- 1; al[4] <- 30.5 }
   p <- set_drugs(p, list(al))
-  p <- set_clinical_treatment(p, 1, 1, sc$ft)
-  if (config == "parity") {
+  if (is.na(sc$ft_after)) {
+    p <- set_clinical_treatment(p, 1, 1, sc$ft)
+  } else {
+    p <- set_clinical_treatment(p, 1, c(1, sc$int_year * 365 + 1), c(sc$ft, sc$ft_after))
+  }
+  if (cf$age_cap) {
     p <- set_demography(p, agegroups = age_max, timesteps = 0, deathrates = matrix(mp$eta, 1, 1))
   }
   if (sc$itn_cov > 0 || sc$irs_cov > 0) {     # yearly rounds from the end of int_year
@@ -252,7 +278,6 @@ malsim_snapshot <- function(state, p) {
                     T = is == 4, P = FALSE)
   per$prev_micro <- per$D + per$T + per$A * q
   per$prev_any <- per$D + per$A + per$U + per$T
-  per$clin_little <- NA_real_
   per$IB <- v$ib; per$ICA <- v$ica; per$ICM <- v$icm; per$ID <- v$id
   per$IVA <- v$iva; per$IVM <- v$ivm
   per$b_inf <- p$b0 * (p$b1 + (1 - p$b1) / (1 + (v$ib / p$ib0)^p$kb))
@@ -268,17 +293,21 @@ malsim_snapshot <- function(state, p) {
 malsim_period <- function(d, p) {
   a <- p$Q0 * p$blood_meal_rates
   inc <- function(pre) {
-    cols <- grep(paste0("^", pre, "_"), names(d), value = TRUE)
+    cols <- grep(paste0("^", pre, "_[0-9]"), names(d), value = TRUE)
     sapply(cols, function(cc) sum(d[[cc]]))
   }
+  # adult mosquitoes: the ODE total, or the individuals in each state
+  tm <- if (is.null(d$total_M_gamb)) d$Sm_gamb_count + d$Pm_gamb_count + d$Im_gamb_count else d$total_M_gamb
   out <- data.frame(days = nrow(d),
     EIR_adult = 365 * mean(d$EIR_gamb) / p$human_population,
     FOIM = mean(d$FOIM_gamb), kappa_lag = mean(d$FOIM_gamb) / a, a = a,
-    total_M = mean(d$total_M_gamb), Im = mean(d$Im_gamb_count),
+    total_M = mean(tm), Im = mean(d$Im_gamb_count),
     S = mean(d$S_count), D = mean(d$D_count), A = mean(d$A_count),
-    U = mean(d$U_count), T = mean(d$Tr_count), n_infections = sum(d$n_infections))
+    U = mean(d$U_count), T = mean(d$Tr_count), n_infections = sum(d$n_infections),
+    n_treated = sum(d$n_treated))
   bb <- data.frame(band = BAND_NAMES, person_days = as.numeric(inc("n_age")),
-    inc_clin = as.numeric(inc("n_inc_clinical")), inc_sev = as.numeric(inc("n_inc_severe")),
+    inc_inf = as.numeric(inc("n_inc")), inc_clin = as.numeric(inc("n_inc_clinical")),
+    inc_sev = as.numeric(inc("n_inc_severe")),
     detect_lm = as.numeric(inc("n_detect_lm")))
   list(period = out, by_band = bb)
 }
@@ -301,7 +330,7 @@ run_malsim <- function(sc, seed, N, years, config = "parity", chunk = CHUNK) {
     bands[[i + 1]] <- cbind(pp$by_band, period = i)
     snaps[[i + 1]] <- malsim_snapshot(st, p)
   }
-  list(model = if (config == "parity") "malariasimulation_p25" else "malariasimulation",
+  list(model = "malariasimulation", config = config,
        EIR = sc$EIR, seed = seed, N = N, snaps = snaps,
        periods = do.call(rbind, periods), period_bands = do.call(rbind, bands))
 }
