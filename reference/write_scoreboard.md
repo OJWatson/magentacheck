@@ -1,23 +1,16 @@
 # Write the scoreboard
 
-Evaluates the register for one magenta label against the bank and writes
-`report/scoreboard.csv` and the scoreboard block in `README.md`.
+Evaluates the register for magenta as it is and for magenta aligned with
+malariasimulation against the bank, and writes `report/scoreboard.csv`
+and the scoreboard block in `README.md`.
 
 ## Usage
 
 ``` r
-write_scoreboard(
-  candidate = latest_label("magenta"),
-  check = FALSE,
-  root = mc_root()
-)
+write_scoreboard(check = FALSE, root = mc_root())
 ```
 
 ## Arguments
-
-  - candidate:
-    
-    magenta label under `data/`; the most recent by default.
 
   - check:
     

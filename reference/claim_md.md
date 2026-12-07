@@ -5,7 +5,7 @@ Evidence section for one claim
 ## Usage
 
 ``` r
-claim_md(ev, claims, id)
+claim_md(ev, claims, id, aligned = NULL)
 ```
 
 ## Arguments

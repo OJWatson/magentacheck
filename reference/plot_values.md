@@ -1,9 +1,7 @@
-# Plot the values behind a claim in both models
+# Plot the values behind a claim in the four runs
 
-The value of each metric against EIR in magenta and in each
-malariasimulation configuration: one point per replicate and a line
-through the means, so the size of a relative difference can be read
-against the level and the trend.
+The value of each metric against EIR: one point per replicate and a line
+through the means (fleet is deterministic, so a line only).
 
 ## Usage
 
@@ -11,8 +9,7 @@ against the level and the trend.
 plot_values(
   labels,
   test,
-  grid = utils::read.csv(file.path(mc_root(), "grid.csv")),
-  configs = labels[["config"]]
+  grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
 )
 ```
 
@@ -20,12 +17,8 @@ plot_values(
 
   - labels:
     
-    `attr(ev, "labels")`.
+    Output of `site_labels()`.
 
   - test:
     
     The claim's `test`.
-
-  - configs:
-    
-    malariasimulation configurations to draw.

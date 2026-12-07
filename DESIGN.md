@@ -88,18 +88,18 @@ phi1, uCA).
         years.
       - Adult mosquitoes follow malariasimulation’s default ODE.
   - **parity\_imos**: the same with adult mosquitoes as individuals
-    (`individual_mosquitoes = TRUE`), as in magenta. It has its own page
-    and is the comparison for the speed claim, since both then have
-    individual mosquitoes. It is not the reference because
-    malariasimulation’s individual mosquitoes do not hold its own
-    equilibrium: an infected mosquito becomes infectious after an
-    exponential delay with mean `dem` (`log_uniform(n, dem)`), where the
-    equilibrium and the ODE use a fixed delay of `dem` days. More
-    mosquitoes survive an exponential delay (1 / (1 + mu dem), about
-    0.43, against exp(-mu dem), about 0.27), so the sporozoite rate sits
-    37 to 80% above the ODE’s from the first year, with the same
-    mosquito density, and the realised EIR is 11.6 at a target of 8.
-    magenta’s individual mosquitoes match the ODE.
+    (`individual_mosquitoes = TRUE`), as in magenta. It is the
+    comparison for the speed claim, since both then have individual
+    mosquitoes. It is not the reference because malariasimulation’s
+    individual mosquitoes do not hold its own equilibrium: an infected
+    mosquito becomes infectious after an exponential delay with mean
+    `dem` (`log_uniform(n, dem)`), where the equilibrium and the ODE use
+    a fixed delay of `dem` days. More mosquitoes survive an exponential
+    delay (1 / (1 + mu dem), about 0.43, against exp(-mu dem), about
+    0.27), so the sporozoite rate sits 37 to 80% above the ODE’s from
+    the first year, with the same mosquito density, and the realised EIR
+    is 11.6 at a target of 8. magenta’s individual mosquitoes match the
+    ODE.
   - **default**: malariasimulation’s AL prophylaxis, no age limit,
     mosquito ODE. Banked for the transmission group only, to show how
     much of any gap is these choices.
@@ -107,7 +107,15 @@ phi1, uCA).
 NMF is off in magenta (the default, `nmf_list_create(nmf_flag =
 FALSE)`).
 
-Three differences stay in:
+The first two differences below can be switched off in magenta (1.5.4
+on): `biting_groups = 5` and `bite_once_a_day = TRUE`. magenta is run a
+second time over the whole grid with both, as **magenta aligned**
+(`params.yml` magenta\_configs, label `magenta-<sha7>-aligned`), and
+every claim is scored for both. fleet, a deterministic twin of
+malariasimulation, is run over the grid from the same parameters
+(`analysis/04_fleet.R`, `data/fleet-<version>/`) and drawn alongside.
+
+Three differences stay in malariasimulation’s parity configuration:
 
   - **Biting heterogeneity.** malariasimulation puts people in five
     biting groups. magenta draws each person’s relative biting rate from
@@ -126,9 +134,8 @@ Three differences stay in:
     fleet (a deterministic twin of malariasimulation) run with one draw
     per bitten person-day and with one draw per bite reproduces the
     extra infections (+24% against +25% at EIR 128, and by age band) but
-    moves clinical incidence by only 0.2 to 0.9% and PfPR 2-10 by 0.3%,
-    so magenta’s clinical excess has another cause
-    (`analysis/04_fleet.R`, the Infections per bite page).
+    moves clinical incidence by only 0.2 to 0.9% overall and PfPR 2-10
+    by 0.3%.
   - **Prophylaxis state.** malariasimulation has no P state: a treated
     person returns to S and is protected there. magenta’s S is compared
     as S + P.

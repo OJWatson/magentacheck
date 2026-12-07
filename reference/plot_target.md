@@ -1,8 +1,8 @@
 # Plot realised against requested EIR
 
-Each model's realised EIR as a percentage above or below the requested
-EIR, with its 90% confidence interval, faceted by setting. The dashed
-lines are the claim's tolerance; open points are scenarios not shown to
+Each run's realised EIR as a percentage above or below the requested
+EIR, with its 90% confidence interval, in the transmission scenarios.
+The dashed lines are the claim's tolerance; open points are not shown to
 be on target.
 
 ## Usage
@@ -11,6 +11,7 @@ be on target.
 plot_target(
   cells,
   tol,
+  aligned = NULL,
   grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
 )
 ```
@@ -24,3 +25,7 @@ plot_target(
   - tol:
     
     The claim's tolerance.
+
+  - aligned:
+    
+    The same claim's cells for magenta aligned, or NULL.

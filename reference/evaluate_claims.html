@@ -16,8 +16,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/evidence.html">Evidence</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/mosquitoes.html">Individual mosquitoes</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/fleet.html">Infections per bite</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -45,7 +43,8 @@
 <span>  candidate <span class="op">=</span> <span class="fu"><a href="latest_label.html">latest_label</a></span><span class="op">(</span><span class="st">"magenta"</span><span class="op">)</span>,</span>
 <span>  reference <span class="op">=</span> <span class="fu"><a href="latest_label.html">latest_label</a></span><span class="op">(</span><span class="st">"ms"</span><span class="op">)</span>,</span>
 <span>  config <span class="op">=</span> <span class="va">REFERENCE</span><span class="op">[[</span><span class="st">"config"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  claims <span class="op">=</span> <span class="fu"><a href="read_claims.html">read_claims</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  claims <span class="op">=</span> <span class="fu"><a href="read_claims.html">read_claims</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  candidate_config <span class="op">=</span> <span class="st">"default"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">evaluate_claim</span><span class="op">(</span><span class="va">cl</span>, <span class="va">dat</span><span class="op">)</span></span></code></pre></div>
@@ -65,6 +64,11 @@
 
 <dt id="arg-config">config<a class="anchor" aria-label="anchor" href="#arg-config"></a></dt>
 <dd><p>Bank configuration compared against.</p></dd>
+
+
+<dt id="arg-candidate-config">candidate_config<a class="anchor" aria-label="anchor" href="#arg-candidate-config"></a></dt>
+<dd><p>magenta configuration (<code>params.yml</code> magenta_configs), or
+"default" for magenta as it is.</p></dd>
 
 
 <dt id="arg-cl">cl<a class="anchor" aria-label="anchor" href="#arg-cl"></a></dt>

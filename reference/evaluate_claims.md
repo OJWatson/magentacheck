@@ -9,7 +9,8 @@ evaluate_claims(
   candidate = latest_label("magenta"),
   reference = latest_label("ms"),
   config = REFERENCE[["config"]],
-  claims = read_claims()
+  claims = read_claims(),
+  candidate_config = "default"
 )
 
 evaluate_claim(cl, dat)
@@ -28,6 +29,11 @@ evaluate_claim(cl, dat)
   - config:
     
     Bank configuration compared against.
+
+  - candidate\_config:
+    
+    magenta configuration (`params.yml` magenta\_configs), or "default"
+    for magenta as it is.
 
   - cl:
     

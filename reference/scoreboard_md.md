@@ -8,7 +8,8 @@ Render the scoreboard
 scoreboard_md(
   ev,
   claims = read_claims(),
-  link_prefix = "articles/evidence.html"
+  link_prefix = "articles/evidence.html",
+  aligned = NULL
 )
 ```
 
@@ -16,7 +17,7 @@ scoreboard_md(
 
   - ev:
     
-    Output of `evaluate_claims()`.
+    Output of `evaluate_claims()` for magenta as it is.
 
   - claims:
     
@@ -25,3 +26,8 @@ scoreboard_md(
   - link\_prefix:
     
     Prefix for links to each claim's evidence section.
+
+  - aligned:
+    
+    Output of `evaluate_claims()` for magenta aligned with
+    malariasimulation, or NULL.

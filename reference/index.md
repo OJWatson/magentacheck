@@ -12,11 +12,15 @@
   - `scoreboard_md()` : Render the scoreboard
   - `claim_md()` : Evidence section for one claim
   - `replace_block()` : Replace a generated block in a file
-  - `plot_values()` : Plot the values behind a claim in both models
+  - `plot_values()` : Plot the values behind a claim in the four runs
   - `plot_cells()` : Plot the cells behind an equivalence claim
   - `plot_target()` : Plot realised against requested EIR
-  - `plot_series()` : Plot whole-population metrics through time in both
-    models
+  - `plot_series()` : Plot whole-population metrics through time in the
+    four runs
+  - `reduction_table()` : Reductions after an intervention in the four
+    runs
+  - `site_labels()` : Labels of the four runs on the site
+  - `model_rows()` : Stored values of the four runs
 
 ## Comparison statistics
 
