@@ -77,8 +77,9 @@ infectiousness cD/cU/cT, aD, b0, IB0, kB, uB, phi0, phi1, uCA).
     over ten years.
   - Adult mosquitoes follow malariasimulation's default ODE.
 - **parity_imos**: the same with adult mosquitoes as individuals
-  (`individual_mosquitoes = TRUE`), as in magenta. The scoreboard gives a second
-  verdict against it. It is not the reference because malariasimulation's individual
+  (`individual_mosquitoes = TRUE`), as in magenta. It has its own page and is the
+  comparison for the speed claim, since both then have individual mosquitoes. It is
+  not the reference because malariasimulation's individual
   mosquitoes do not hold its own equilibrium: an infected mosquito becomes infectious
   after an exponential delay with mean `dem` (`log_uniform(n, dem)`), where the
   equilibrium and the ODE use a fixed delay of `dem` days. More mosquitoes survive an

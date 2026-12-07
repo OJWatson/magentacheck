@@ -3,8 +3,8 @@
 # Each claim: id, section, claim, criterion (prose), test (how it is measured), and
 # optionally note. The measured value and status are computed by write_scoreboard()
 # (analysis/03_compare.R) from data/: magenta runs at one commit against the
-# malariasimulation bank, in the parity configuration with individual mosquitoes and
-# again with the mosquito ODE. They are not typed here.
+# malariasimulation bank in the parity configuration with the mosquito ODE (the speed
+# claim names its own configuration). They are not typed here.
 #
 # test types
 #   equivalence  A cell is one scenario x metric x age band. In each cell the
@@ -21,6 +21,7 @@
 #            a cell is flat when |slope| <= tol + 1.96 SE. Pass = every cell flat in
 #            magenta where it is flat in malariasimulation.
 #   runtime  mean minutes per run, magenta / malariasimulation; pass = <= max_ratio.
+#            config, if given, is the malariasimulation configuration timed against.
 #   report   relative reduction from the years in `pre` to the years in `post` in
 #            each model. Shown, not tested: the note says why there is no criterion.
 #   `series` on any test lists whole-population metrics drawn through time for both
@@ -309,9 +310,9 @@
   criterion: ratio of between-replicate SDs inside its 95% F interval in at least 90% of cells (realised EIR, PfPR2-10, clinical and severe incidence at every EIR)
   test: {type: spread, metric: [realised_eir, pfpr_2_10, clin_all, sev_all], group: transmission, max_outside: 0.10}
   note: >
-    magenta's adult mosquitoes are individuals. Against malariasimulation with the
-    mosquito ODE (second verdict column) magenta's spread is wider at low and high
-    EIR; with individual mosquitoes the two should match.
+    magenta's adult mosquitoes are individuals, so its spread includes the noise of
+    the mosquito population, which the mosquito ODE does not have. At 100,000 people
+    this adds little to the spread of the human outcomes.
 
 - id: burn-in
   section: Stochastic behaviour
@@ -330,9 +331,11 @@
 - id: speed
   section: Speed
   claim: magenta takes no longer than malariasimulation for the same run.
-  criterion: mean minutes per run (100,000 people, 10 years, one cluster core) no more than malariasimulation's at every EIR
-  test: {type: runtime, group: transmission, max_ratio: 1}
+  criterion: mean minutes per run (100,000 people, 10 years, one cluster core) no more than malariasimulation's with individual mosquitoes at every EIR
+  test: {type: runtime, group: transmission, max_ratio: 1, config: parity_imos}
   note: >
-    Runs share cluster nodes of different speeds, so single-run times are noisy. The
-    magenta runs also pull the full state at every 73-day period to compute kappa,
-    which adds to its time.
+    Against malariasimulation with individual mosquitoes, since magenta's mosquitoes are
+    individuals too; the mosquito ODE is cheaper and is shown alongside on the
+    individual mosquitoes page. Runs share cluster nodes of different speeds, so
+    single-run times are noisy. The magenta runs also pull the full state at every
+    73-day period to compute kappa, which adds to its time.

@@ -28,3 +28,8 @@ REFERENCE <- c(model = "ms", config = "parity")
 #' @rdname constants
 #' @export
 CONFIGS <- c(parity = "mosquito ODE", parity_imos = "individual mosquitoes")
+
+#' @rdname constants
+#' @export
+MODEL_COLOURS <- c(magenta = "#c51b7d", "malariasimulation, mosquito ODE" = "#08306b",
+                   "malariasimulation, individual mosquitoes" = "#6baed6")

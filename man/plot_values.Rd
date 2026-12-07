@@ -7,13 +7,16 @@
 plot_values(
   labels,
   test,
-  grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
+  grid = utils::read.csv(file.path(mc_root(), "grid.csv")),
+  configs = labels[["config"]]
 )
 }
 \arguments{
 \item{labels}{\code{attr(ev, "labels")}.}
 
 \item{test}{The claim's \code{test}.}
+
+\item{configs}{malariasimulation configurations to draw.}
 }
 \description{
 The value of each metric against EIR in magenta and in each malariasimulation

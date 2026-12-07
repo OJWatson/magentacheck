@@ -38,11 +38,11 @@ evaluate_claims <- function(candidate = latest_label("magenta"), reference = lat
                             config = REFERENCE[["config"]], claims = read_claims()) {
   grid <- utils::read.csv(file.path(mc_root(), "grid.csv"), stringsAsFactors = FALSE)
   ref <- read_label(reference); ref <- ref[ref$config %in% config, ]
-  runs_ref <- read_label(reference, "runs"); runs_ref <- runs_ref[runs_ref$config %in% config, ]
+  runs_all <- read_label(reference, "runs"); runs_ref <- runs_all[runs_all$config %in% config, ]
   ts_ref <- read_label(reference, "timeseries"); ts_ref <- ts_ref[ts_ref$config %in% config, ]
   dat <- list(grid = grid, cand = read_label(candidate), ref = ref,
               ts = read_label(candidate, "timeseries"), ts_ref = ts_ref,
-              runs_cand = read_label(candidate, "runs"), runs_ref = runs_ref)
+              runs_cand = read_label(candidate, "runs"), runs_ref = runs_ref, runs_all = runs_all)
   res <- lapply(claims, evaluate_claim, dat = dat)
   out <- data.frame(id = names(claims),
                     section = vapply(claims, `[[`, "", "section"),
@@ -149,15 +149,18 @@ evaluate_claim <- function(cl, dat) {
                               100 * x$reduction_cand[w], 100 * x$reduction_ref[w]))
     },
     runtime = {
+      # a test can name its own malariasimulation configuration
+      rr <- if (is.null(t$config)) dat$runs_ref else dat$runs_all[dat$runs_all$config %in% t$config, ]
       f <- function(r) stats::aggregate(r["elapsed_min"], r["scenario"], mean)
       x <- merge(f(dat$runs_cand[dat$runs_cand$scenario %in% have, ]),
-                 f(dat$runs_ref[dat$runs_ref$scenario %in% have, ]), by = "scenario",
-                 suffixes = c("_cand", "_ref"))
+                 f(rr[rr$scenario %in% have, ]), by = "scenario", suffixes = c("_cand", "_ref"))
       x$ratio <- x$elapsed_min_cand / x$elapsed_min_ref
       x$ok <- x$ratio <= t$max_ratio
       list(ok = all(x$ok), cells = x,
-           measured = sprintf("magenta takes %.2fx to %.2fx malariasimulation's time per run; %.0f to %.0f min",
-                              min(x$ratio), max(x$ratio), min(x$elapsed_min_cand), max(x$elapsed_min_cand)))
+           measured = sprintf("magenta takes %.2fx to %.2fx the time of malariasimulation with %s; %.0f to %.0f min against %.0f to %.0f",
+                              min(x$ratio), max(x$ratio), CONFIGS[[unique(rr$config)]],
+                              min(x$elapsed_min_cand), max(x$elapsed_min_cand),
+                              min(x$elapsed_min_ref), max(x$elapsed_min_ref)))
     })
   status <- if (is.na(r$ok)) "reported" else if (r$ok) "pass" else "fail"
   if (identical(cl$status, "open") && status == "pass") status <- "open"

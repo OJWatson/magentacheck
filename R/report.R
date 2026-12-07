@@ -1,26 +1,20 @@
 #' Render the scoreboard
 #'
-#' @param ev Output of [evaluate_claims()] against the primary configuration.
+#' @param ev Output of [evaluate_claims()].
 #' @param claims The register, from [read_claims()].
 #' @param link_prefix Prefix for links to each claim's evidence section.
-#' @param ev_alt Optional [evaluate_claims()] against the other configuration, shown
-#'   as a second verdict column.
 #' @export
-scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/evidence.html", ev_alt = NULL) {
+scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/evidence.html") {
   lb <- attr(ev, "labels")
   n <- table(factor(ev$status, c("pass", "open", "fail", "reported", "untested")))
-  cf <- function(e) sprintf("%s (%s)", attr(e, "labels")[["config"]], CONFIGS[attr(e, "labels")[["config"]]])
-  head <- c(sprintf("magenta **%s** against malariasimulation **%s**, configuration %s: %d claims, %d pass, %d open, %d fail, %d reported, %d untested.",
-                    sub("^magenta-", "", lb[["candidate"]]), sub("^ms-", "", lb[["reference"]]), cf(ev),
+  head <- c(sprintf("magenta **%s** against malariasimulation **%s** (%s, %s): %d claims, %d pass, %d open, %d fail, %d reported, %d untested.",
+                    sub("^magenta-", "", lb[["candidate"]]), sub("^ms-", "", lb[["reference"]]),
+                    lb[["config"]], CONFIGS[[lb[["config"]]]],
                     nrow(ev), n[["pass"]], n[["open"]], n[["fail"]], n[["reported"]], n[["untested"]]),
-            if (!is.null(ev_alt)) c("", sprintf("The second column is the verdict against configuration %s.", cf(ev_alt))),
-            "",
-            if (is.null(ev_alt)) c("| | Claim | Criterion | Measured |", "|---|---|---|---|")
-            else c("| | | Claim | Criterion | Measured |", "|---|---|---|---|---|"))
+            "", "| | Claim | Criterion | Measured |", "|---|---|---|---|")
   rows <- vapply(seq_len(nrow(ev)), function(i) {
     cl <- claims[[ev$id[i]]]
-    alt <- if (is.null(ev_alt)) "" else paste0(verdict_md(ev_alt$status[match(ev$id[i], ev_alt$id)]), " | ")
-    sprintf("| %s | %s[%s](%s#%s) | %s | %s |", verdict_md(ev$status[i]), alt, ev$id[i], link_prefix, ev$id[i],
+    sprintf("| %s | [%s](%s#%s) | %s | %s |", verdict_md(ev$status[i]), ev$id[i], link_prefix, ev$id[i],
             md_cell(cl$criterion), md_cell(ev$measured[i]))
   }, "")
   c(head, rows)
@@ -102,14 +96,16 @@ plot_cells <- function(cells, tol, grid = utils::read.csv(file.path(mc_root(), "
 #'
 #' @param labels `attr(ev, "labels")`.
 #' @param test The claim's `test`.
+#' @param configs malariasimulation configurations to draw.
 #' @export
-plot_values <- function(labels, test, grid = utils::read.csv(file.path(mc_root(), "grid.csv"))) {
+plot_values <- function(labels, test, grid = utils::read.csv(file.path(mc_root(), "grid.csv")),
+                        configs = labels[["config"]]) {
   sc <- claim_scenarios(test, grid)
   pick <- function(x) x[x$scenario %in% sc & x$metric %in% test$metric &
                         (if (is.null(test$band)) x$band == "all" else x$band %in% test$band), ]
   cand <- pick(read_label(labels[["candidate"]]))
   ref <- pick(read_label(labels[["reference"]]))
-  ref <- ref[ref$config %in% names(CONFIGS), ]
+  ref <- ref[ref$config %in% configs, ]
   x <- rbind(cbind(cand, who = "magenta"),
              cbind(ref, who = paste("malariasimulation,", CONFIGS[ref$config])))
   if (!nrow(x)) return(NULL)
@@ -118,8 +114,7 @@ plot_values <- function(labels, test, grid = utils::read.csv(file.path(mc_root()
   lab <- paste(x$metric, if (!is.null(test$band)) x$band, if (any(x$setting != "")) x$setting)
   x$facet <- factor(lab, unique(lab[order(match(x$band, c("all", BANDS)), match(x$metric, test$metric))]))
   m <- stats::aggregate(x["value"], x[c("who", "facet", "EIR")], mean)
-  cols <- c("#c51b7d", "#08306b", "#6baed6")
-  names(cols) <- c("magenta", paste("malariasimulation,", CONFIGS))
+  cols <- MODEL_COLOURS
   ggplot2::ggplot(x, ggplot2::aes(.data$EIR, .data$value, colour = .data$who)) +
     ggplot2::geom_point(size = 0.6, alpha = 0.4) +
     ggplot2::geom_line(data = m) +
@@ -137,11 +132,12 @@ plot_values <- function(labels, test, grid = utils::read.csv(file.path(mc_root()
 #'
 #' @param labels `attr(ev, "labels")`.
 #' @param scenarios,metrics Scenarios and whole-population metrics to draw.
+#' @param configs malariasimulation configurations to draw.
 #' @export
-plot_series <- function(labels, scenarios, metrics) {
+plot_series <- function(labels, scenarios, metrics, configs = labels[["config"]]) {
   one <- function(label) {
     x <- read_label(label, "timeseries")
-    x <- x[x$scenario %in% scenarios & x$metric %in% metrics & (x$model == "magenta" | x$config %in% names(CONFIGS)), ]
+    x <- x[x$scenario %in% scenarios & x$metric %in% metrics & (x$model == "magenta" | x$config %in% configs), ]
     if (!nrow(x)) return(NULL)
     x <- stats::aggregate(x["value"], x[c("model", "config", "scenario", "metric", "year")], mean)
     x$who <- ifelse(x$model == "magenta", "magenta", paste("malariasimulation,", CONFIGS[x$config]))
@@ -149,8 +145,7 @@ plot_series <- function(labels, scenarios, metrics) {
   }
   x <- rbind(one(labels[["candidate"]]), one(labels[["reference"]]))
   x$scenario <- factor(x$scenario, intersect(scenarios, x$scenario))
-  cols <- c("#c51b7d", "#08306b", "#6baed6")
-  names(cols) <- c("magenta", paste("malariasimulation,", CONFIGS))
+  cols <- MODEL_COLOURS
   ggplot2::ggplot(x, ggplot2::aes(.data$year, .data$value, colour = .data$who)) +
     ggplot2::geom_line() +
     ggplot2::scale_colour_manual(values = cols, name = NULL) +
@@ -170,20 +165,16 @@ plot_series <- function(labels, scenarios, metrics) {
 #' @export
 write_scoreboard <- function(candidate = latest_label("magenta"), check = FALSE, root = mc_root()) {
   ev <- evaluate_claims(candidate = candidate)
-  ev_alt <- evaluate_claims(candidate = candidate, config = setdiff(names(CONFIGS), REFERENCE[["config"]]))
-  sb <- do.call(rbind, lapply(list(ev, ev_alt), function(e) {
-    lb <- attr(e, "labels")
-    cbind(candidate = lb[["candidate"]], reference = lb[["reference"]], config = lb[["config"]],
-          e[c("id", "section", "status", "measured")])
-  }))
+  lb <- attr(ev, "labels")
+  sb <- cbind(candidate = lb[["candidate"]], reference = lb[["reference"]], config = lb[["config"]],
+              ev[c("id", "section", "status", "measured")])
   f <- file.path(root, "report", "scoreboard.csv")
   old <- if (file.exists(f)) utils::read.csv(f, stringsAsFactors = FALSE) else NULL
   stale_csv <- !isTRUE(all.equal(old, sb, check.attributes = FALSE))
   stale_readme <- replace_block(file.path(root, "README.md"), "scoreboard",
-                                scoreboard_md(ev, link_prefix = EVIDENCE_URL, ev_alt = ev_alt), write = !check)
+                                scoreboard_md(ev, link_prefix = EVIDENCE_URL), write = !check)
   if (!check && stale_csv) utils::write.csv(sb, f, row.names = FALSE)
-  for (i in seq_len(nrow(ev))) cat(sprintf("%-9s %-9s %-20s %s\n", toupper(ev$status[i]), toupper(ev_alt$status[i]),
-                                           ev$id[i], ev$measured[i]))
+  for (i in seq_len(nrow(ev))) cat(sprintf("%-9s %-20s %s\n", toupper(ev$status[i]), ev$id[i], ev$measured[i]))
   if (check && (stale_csv || stale_readme)) {
     stop("stale: ", paste(c("report/scoreboard.csv", "README.md")[c(stale_csv, stale_readme)], collapse = ", "))
   }

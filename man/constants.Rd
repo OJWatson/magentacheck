@@ -8,6 +8,7 @@
 \alias{BAND_METRICS}
 \alias{REFERENCE}
 \alias{CONFIGS}
+\alias{MODEL_COLOURS}
 \title{Constants shared by the run, collect and compare code}
 \usage{
 CHUNK_DAYS
@@ -21,6 +22,8 @@ BAND_METRICS
 REFERENCE
 
 CONFIGS
+
+MODEL_COLOURS
 }
 \description{
 Constants shared by the run, collect and compare code

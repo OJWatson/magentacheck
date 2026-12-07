@@ -3,11 +3,14 @@ template:
   bootstrap: 5
 navbar:
   structure:
-    left: [intro, evidence, reference]
+    left: [intro, evidence, mosquitoes, reference]
   components:
     evidence:
       text: Evidence
       href: articles/evidence.html
+    mosquitoes:
+      text: Individual mosquitoes
+      href: articles/mosquitoes.html
 reference:
 - title: Claims
   contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_series]

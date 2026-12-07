@@ -4,12 +4,14 @@
 \alias{plot_series}
 \title{Plot whole-population metrics through time in both models}
 \usage{
-plot_series(labels, scenarios, metrics)
+plot_series(labels, scenarios, metrics, configs = labels[["config"]])
 }
 \arguments{
 \item{labels}{\code{attr(ev, "labels")}.}
 
 \item{scenarios, metrics}{Scenarios and whole-population metrics to draw.}
+
+\item{configs}{malariasimulation configurations to draw.}
 }
 \description{
 The mean over replicates for each 73-day period, for the claims that list

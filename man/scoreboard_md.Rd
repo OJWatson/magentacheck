@@ -7,19 +7,15 @@
 scoreboard_md(
   ev,
   claims = read_claims(),
-  link_prefix = "articles/evidence.html",
-  ev_alt = NULL
+  link_prefix = "articles/evidence.html"
 )
 }
 \arguments{
-\item{ev}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}} against the primary configuration.}
+\item{ev}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}}.}
 
 \item{claims}{The register, from \code{\link[=read_claims]{read_claims()}}.}
 
 \item{link_prefix}{Prefix for links to each claim's evidence section.}
-
-\item{ev_alt}{Optional \code{\link[=evaluate_claims]{evaluate_claims()}} against the other configuration, shown
-as a second verdict column.}
 }
 \description{
 Render the scoreboard
