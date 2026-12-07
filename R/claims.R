@@ -24,7 +24,7 @@ read_claims <- function(path = file.path(mc_root(), "claims.yml")) {
   cl
 }
 
-TEST_TYPES <- c("equivalence", "spread", "drift", "runtime", "report", "pending")
+TEST_TYPES <- c("target", "equivalence", "spread", "drift", "runtime", "report", "pending")
 
 #' Evaluate every claim for one magenta label against the bank
 #'
@@ -43,7 +43,12 @@ evaluate_claims <- function(candidate = latest_label("magenta"), reference = lat
   dat <- list(grid = grid, cand = read_label(candidate), ref = ref,
               ts = read_label(candidate, "timeseries"), ts_ref = ts_ref,
               runs_cand = read_label(candidate, "runs"), runs_ref = runs_ref, runs_all = runs_all)
-  res <- lapply(claims, evaluate_claim, dat = dat)
+  # the EIR target claims first: scenarios where either model misses the requested
+  # EIR are left out of the comparisons
+  first <- vapply(claims, function(cl) cl$test$type == "target", TRUE)
+  res <- lapply(claims[first], evaluate_claim, dat = dat)
+  dat$off_target <- unique(unlist(lapply(res, function(r) r$cells$scenario[r$cells$verdict != "equivalent"])))
+  res <- c(res, lapply(claims[!first], evaluate_claim, dat = dat))[names(claims)]
   out <- data.frame(id = names(claims),
                     section = vapply(claims, `[[`, "", "section"),
                     status = vapply(res, `[[`, "", "status"),
@@ -85,12 +90,34 @@ evaluate_claim <- function(cl, dat) {
     return(list(status = "untested", measured = "scenarios not yet run", cells = NULL))
   }
   cov <- if (length(have) < length(want)) sprintf(" (%d of %d scenarios run)", length(have), length(want)) else ""
+  off <- if (t$type %in% c("equivalence", "spread", "drift")) intersect(have, dat$off_target)
+  if (length(off)) {
+    have <- setdiff(have, off)
+    cov <- paste0(cov, sprintf(" (%s left out, EIR off target)", paste(off, collapse = ", ")))
+  }
   sel <- function(x) x[x$scenario %in% have & x$metric %in% t$metric &
                        (if (is.null(t$band)) x$band == "all" else x$band %in% t$band), ]
   if (t$type %in% c("equivalence", "spread") && !(nrow(sel(dat$cand)) && nrow(sel(dat$ref)))) {
     return(list(status = "untested", measured = "metric not in the stored runs", cells = NULL))
   }
   r <- switch(t$type,
+    target = {
+      f <- function(x, who) {
+        x <- x[x$scenario %in% have & x$metric == "realised_eir" & x$band == "all", ]
+        x$r <- x$value / dat$grid$EIR[match(x$scenario, dat$grid$scenario)] - 1
+        s <- stats::aggregate(x["r"], x["scenario"], function(v) c(d = mean(v), se = stats::sd(v) / sqrt(length(v))))
+        equivalence(data.frame(scenario = s$scenario, model = who, d = s$r[, "d"], se = s$r[, "se"]), t$tol)
+      }
+      x <- rbind(f(dat$cand, "magenta"), f(dat$ref, "malariasimulation"))
+      x <- x[order(match(x$scenario, have)), ]
+      off <- x[x$verdict != "equivalent", ]
+      list(ok = all(x$verdict[x$model == "magenta"] == "equivalent"), cells = x,
+           measured = sprintf("within %g%% of the requested EIR in %d of %d scenarios in magenta and %d in malariasimulation%s",
+                              100 * t$tol, sum(x$verdict[x$model == "magenta"] == "equivalent"), length(have),
+                              sum(x$verdict[x$model == "malariasimulation"] == "equivalent"),
+                              if (nrow(off)) paste0("; not shown to be in ", paste(sprintf("%s (%s %s)", off$scenario, off$model, pct(off$d)), collapse = ", "),
+                                                    ", left out of the comparisons") else ""))
+    },
     equivalence = {
       x <- compare_cells(sel(dat$cand), sel(dat$ref))
       if (!is.null(t$min_ref)) x <- x[x$mean_ref >= t$min_ref, ]

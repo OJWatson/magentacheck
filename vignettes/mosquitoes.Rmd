@@ -48,12 +48,14 @@ print(plot_series(lb, c("eir1", "eir8", "eir64"), c("realised_eir", "pfpr_2_10")
 
 ## Speed
 
-Mean minutes per run, 100,000 people for 10 years on one cluster core. The magenta runs
-also pull the full state at every 73-day period to compute kappa.
+Mean minutes per run, 100,000 people for 10 years on one cluster core, against
+malariasimulation with individual mosquitoes only, since both then simulate each
+mosquito. The magenta runs also pull the full state at every 73-day period to compute
+kappa.
 
 ```{r speed, fig.height = 3.5}
 ru <- rbind(read_label(lb[["candidate"]], "runs"), read_label(lb[["reference"]], "runs"))
-ru <- ru[ru$scenario %in% grid$scenario[grid$group == "transmission"] & (ru$model == "magenta" | ru$config %in% both), ]
+ru <- ru[ru$scenario %in% grid$scenario[grid$group == "transmission"] & (ru$model == "magenta" | ru$config %in% "parity_imos"), ]
 ru$who <- ifelse(ru$model == "magenta", "magenta", paste("malariasimulation,", CONFIGS[ru$config]))
 ru$EIR <- grid$EIR[match(ru$scenario, grid$scenario)]
 m <- stats::aggregate(ru["elapsed_min"], ru[c("who", "EIR")], mean)
@@ -68,5 +70,6 @@ ggplot2::ggplot(ru, ggplot2::aes(.data$EIR, .data$elapsed_min, colour = .data$wh
 ```{r speed-table}
 t <- stats::reshape(m, idvar = "EIR", timevar = "who", direction = "wide")
 names(t) <- sub("^elapsed_min\\.", "", names(t))
-knitr::kable(t[order(t$EIR), ], digits = 1, row.names = FALSE)
+t$`magenta / malariasimulation` <- t$magenta / t[[paste("malariasimulation,", CONFIGS[["parity_imos"]])]]
+knitr::kable(t[order(t$EIR), ], digits = 2, row.names = FALSE)
 ```

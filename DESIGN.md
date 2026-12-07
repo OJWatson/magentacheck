@@ -92,12 +92,21 @@ infectiousness cD/cU/cT, aD, b0, IB0, kB, uB, phi0, phi1, uCA).
 
 NMF is off in magenta (the default, `nmf_list_create(nmf_flag = FALSE)`).
 
-Two differences stay in:
+Three differences stay in:
 
 - **Biting heterogeneity.** malariasimulation puts people in five biting groups.
   magenta draws each person's relative biting rate from the lognormal. This is the 7 to
   17% gap in phi and theta in adults at EIR 32 and 64 (a magenta run with five groups
   removes it).
+- **Infections per bite.** magenta draws whether each infectious bite infects, so a
+  person bitten k times in a day is infected with probability 1 - (1 - b)^k.
+  malariasimulation draws once a day for anyone bitten at least once, with
+  probability b. Both count at most one infection a person a day. The difference
+  grows with bites per person a day: a calculation with the lognormal biting rates and
+  b at its lower limit gives magenta 4, 11, 19 and 31% more infections at EIR 8, 32,
+  64 and 128, against 2, 9, 16 and 25% measured, and it is larger in older age groups,
+  who are bitten more. magenta's per-bite draw is the Griffin et al. force of infection,
+  b times the EIR.
 - **Prophylaxis state.** malariasimulation has no P state: a treated person returns to
   S and is protected there. magenta's S is compared as S + P.
 
@@ -135,6 +144,14 @@ One label is about 1 to 2 MB, so the summaries are committed. The raw rds (about
 
 Each claim names a test. The verdict is computed.
 
+- **target**: realised EIR against the requested EIR in each model, in the perennial
+  scenarios without interventions (transmission, treatment and size groups). A model
+  is on target in a scenario when the 90% CI of realised / requested - 1 is inside
+  2%. This claim is evaluated first, and scenarios where either model is not shown to
+  be on target are left out of the equivalence, spread and drift claims: the models
+  are only compared when they deliver the same transmission. Seasonality, nets,
+  spraying and a change in treatment move the EIR away from the request by design, so
+  those scenarios are compared as run.
 - **equivalence**: a cell is one scenario × metric × age band. In each cell magenta's
   relative difference from malariasimulation, `d = mean_magenta / mean_ms - 1`, has a
   90% confidence interval from the two sets of 10 replicates. The cell is equivalent
@@ -171,7 +188,7 @@ run".
 
 | Claims | Tolerance |
 |---|---|
-| realised EIR, kappa, PfPR2-10 | 2% |
+| realised against requested EIR, realised EIR, kappa, PfPR2-10 | 2% |
 | m, age structure | 1% |
 | sporozoite rate, clinical, infections, treated (all, under 5), treatment, seasonal, dynamics and size groups | 3% |
 | severe (all, under 5) | 5% |

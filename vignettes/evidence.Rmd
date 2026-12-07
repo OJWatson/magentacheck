@@ -23,7 +23,10 @@ that is magenta's relative difference from malariasimulation with its 90% confid
 interval. A cell is equivalent (grey) when the interval is inside the claim's
 tolerance, the dashed lines, different (pink) when it is wholly outside, and undecided
 (orange) otherwise. A claim passes when at least 90% of its cells are equivalent and
-none is different. The blue bar is malariasimulation's replicate band (median plus or
+none is different. The first claim checks that both models deliver the EIR asked
+for: scenarios where either is not shown to be within 2% of it are left out of the
+comparisons after it, so the models are only compared when given the same
+transmission. The blue bar is malariasimulation's replicate band (median plus or
 minus 1.28 SD), the spread of a single run. malariasimulation with individual
 mosquitoes is on [its own page](mosquitoes.html).
 
@@ -36,6 +39,11 @@ for (s in unique(ev$section)) {
   cat("\n\n##", s, "\n")
   for (id in ev$id[ev$section == s]) {
     cat(claim_md(ev, claims, id), sep = "\n")
+    if (claims[[id]]$test$type == "target" && !is.null(cells[[id]])) {
+      chunk <- c(sprintf("```{r target-%s, fig.height = 5}", id),
+                 sprintf("print(plot_target(cells[['%s']], claims[['%s']]$test$tol))", id, id), "```")
+      cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
+    }
     if (claims[[id]]$test$type == "report" && !is.null(cells[[id]])) {
       x <- cells[[id]]
       x <- data.frame(Scenario = x$scenario, Metric = x$metric,

@@ -13,7 +13,7 @@ navbar:
       href: articles/mosquitoes.html
 reference:
 - title: Claims
-  contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_series]
+  contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_target, plot_series]
 - title: Comparison statistics
   contents: [compare_cells, equivalence, outside_rates, rep_matrix, spread_ratio, window_drift]
 - title: Stored runs

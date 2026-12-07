@@ -7,6 +7,11 @@
 # claim names its own configuration). They are not typed here.
 #
 # test types
+#   target   realised EIR against the requested EIR in each model: on target when the
+#            90% CI of realised / requested - 1 is inside +/- tol. Pass = magenta on
+#            target in every scenario. Scenarios where either model is not shown to be
+#            on target are left out of the equivalence, spread and drift claims, so the
+#            models are only compared where both deliver the EIR asked for.
 #   equivalence  A cell is one scenario x metric x age band. In each cell the
 #            relative difference d = magenta mean / malariasimulation mean - 1 has a
 #            90% CI from the two sets of replicates. The cell is equivalent when the
@@ -34,6 +39,21 @@
 #
 # In the criteria below "equivalent within x%" is short for the equivalence rule
 # with tol = x%.
+
+# ---------------------------------------------------------------- requested EIR
+
+- id: eir-on-target
+  section: Requested EIR
+  claim: magenta delivers the EIR it is asked for, as malariasimulation does.
+  criterion: realised EIR within 2% of the requested EIR in every perennial scenario without interventions
+  test: {type: target, metric: realised_eir, group: [transmission, treatment, size], tol: 0.02}
+  note: >
+    Both models are started at the equilibrium for the requested EIR. Scenarios where
+    either model is not shown to be within 2% of it are left out of the comparisons
+    that follow, since the two models are then not given the same transmission. In
+    the seasonal, intervention and dynamics scenarios the EIR moves away from the
+    request by design (seasonality lowers the annual mean in both models), so these
+    are not tested here and are compared as run.
 
 # ---------------------------------------------------------------- transmission
 
@@ -335,7 +355,6 @@
   test: {type: runtime, group: transmission, max_ratio: 1, config: parity_imos}
   note: >
     Against malariasimulation with individual mosquitoes, since magenta's mosquitoes are
-    individuals too; the mosquito ODE is cheaper and is shown alongside on the
-    individual mosquitoes page. Runs share cluster nodes of different speeds, so
+    individuals too. Runs share cluster nodes of different speeds, so
     single-run times are noisy. The magenta runs also pull the full state at every
     73-day period to compute kappa, which adds to its time.

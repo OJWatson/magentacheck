@@ -88,6 +88,38 @@ plot_cells <- function(cells, tol, grid = utils::read.csv(file.path(mc_root(), "
     ggplot2::theme_bw(base_size = 10) + ggplot2::theme(legend.position = "bottom")
 }
 
+#' Plot realised against requested EIR
+#'
+#' Each model's realised EIR as a percentage above or below the requested EIR, with
+#' its 90% confidence interval, faceted by setting. The dashed lines are the claim's
+#' tolerance; open points are scenarios not shown to be on target.
+#'
+#' @param cells Cells of an EIR target claim.
+#' @param tol The claim's tolerance.
+#' @export
+plot_target <- function(cells, tol, grid = utils::read.csv(file.path(mc_root(), "grid.csv"))) {
+  cells$EIR <- grid$EIR[match(cells$scenario, grid$scenario)]
+  lab <- c("ft 0.4", ft0 = "ft 0", ft80 = "ft 0.8", n1e4 = "10,000 people")
+  setting <- sub("^eir[0-9.]+_?", "", cells$scenario)
+  setting <- ifelse(setting == "", lab[[1]], ifelse(setting %in% names(lab), lab[setting], setting))
+  cells$setting <- factor(setting, unique(setting))
+  cells$who <- ifelse(cells$model == "magenta", "magenta", paste("malariasimulation,", CONFIGS[[REFERENCE[["config"]]]]))
+  cells$on <- cells$verdict == "equivalent"
+  ggplot2::ggplot(cells, ggplot2::aes(.data$EIR, 100 * .data$d, colour = .data$who, group = .data$who)) +
+    ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
+    ggplot2::geom_hline(yintercept = c(-100, 100) * tol, colour = "grey40", linetype = "dashed") +
+    ggplot2::geom_linerange(ggplot2::aes(ymin = 100 * .data$ci_lo, ymax = 100 * .data$ci_hi),
+                            position = ggplot2::position_dodge(width = 0.15)) +
+    ggplot2::geom_point(ggplot2::aes(shape = .data$on), fill = "white", size = 2,
+                        position = ggplot2::position_dodge(width = 0.15)) +
+    ggplot2::scale_shape_manual(values = c("TRUE" = 16, "FALSE" = 21), labels = c("TRUE" = "on target", "FALSE" = "not shown on target"), name = NULL) +
+    ggplot2::scale_colour_manual(values = MODEL_COLOURS, name = NULL) +
+    ggplot2::scale_x_log10(breaks = sort(unique(cells$EIR)), labels = as.character) +
+    ggplot2::facet_wrap(~setting, ncol = 3) +
+    ggplot2::labs(x = "requested EIR", y = "realised vs requested EIR (%)") +
+    ggplot2::theme_bw(base_size = 10) + ggplot2::theme(legend.position = "bottom", legend.box = "vertical")
+}
+
 #' Plot the values behind a claim in both models
 #'
 #' The value of each metric against EIR in magenta and in each malariasimulation
