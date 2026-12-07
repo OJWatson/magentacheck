@@ -9,7 +9,8 @@ evaluate_claims(
   candidate = latest_label("magenta"),
   reference = latest_label("ms"),
   config = REFERENCE[["config"]],
-  claims = read_claims()
+  claims = read_claims(),
+  candidate_config = "default"
 )
 
 evaluate_claim(cl, dat)
@@ -20,6 +21,9 @@ evaluate_claim(cl, dat)
 \item{reference}{Label of the malariasimulation bank.}
 
 \item{config}{Bank configuration compared against.}
+
+\item{candidate_config}{magenta configuration (\code{params.yml} magenta_configs), or
+"default" for magenta as it is.}
 
 \item{cl}{One claim.}
 

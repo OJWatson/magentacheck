@@ -173,12 +173,13 @@ magenta_bands <- function(lg) {
              treated = d * lg$Treated_by_age)
 }
 
-run_magenta <- function(sc, seed, N, years, chunk = CHUNK) {
+run_magenta <- function(sc, seed, N, years, config = NA, chunk = CHUNK) {
   mpl <- model_param_list_create()
   hk <- magenta:::housekeeping_list_create(quiet = TRUE, quiet_test = TRUE, cluster = TRUE,
                                           age_band_breaks = unlist(PARAMS$output$age_bands))
   args <- list(EIR = sc$EIR, N = N, years = years, ft = ft_by_year(sc), num_loci = 2, seed = seed,
                housekeeping_list = hk)
+  if (!is.na(config)) args <- c(args, PARAMS$magenta_configs[[config]]$options)
   if (sc$season != "perennial") args$seasonality <- season_magenta(sc$season)
   if (sc$itn_cov > 0 || sc$irs_cov > 0) {
     on <- as.numeric(seq_len(years) > sc$int_year)
@@ -207,7 +208,7 @@ run_magenta <- function(sc, seed, N, years, chunk = CHUNK) {
   lgk <- out[[k]]$Loggers
   out[[k]] <- list(period = magenta_period(lgk, mpl), bands = magenta_bands(lgk),
                    snap = magenta_snapshot(lgk, NULL, mpl, chunk * k))
-  list(model = "magenta", EIR = sc$EIR, seed = seed, N = N,
+  list(model = "magenta", config = config, EIR = sc$EIR, seed = seed, N = N,
        snaps = c(snaps, lapply(out[seq_len(k)], `[[`, "snap")),
        periods = do.call(rbind, lapply(out[seq_len(k)], `[[`, "period")),
        period_bands = do.call(rbind, lapply(seq_len(k), function(i) cbind(out[[i]]$bands, period = i))))
@@ -342,9 +343,9 @@ run_task <- function(scenario, model, config, rep, seed, out_dir = "results") {
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
   grid <- utils::read.csv("grid.csv", stringsAsFactors = FALSE)
   sc <- as.list(grid[grid$scenario == scenario, ])
-  tag <- if (model == "magenta") "magenta" else paste0("ms_", config)
+  tag <- if (model != "magenta") paste0("ms_", config) else if (is.na(config)) "magenta" else paste0("magenta_", config)
   f <- file.path(out_dir, sprintf("%s_%s_rep%02d.rds", tag, scenario, rep))
-  st <- system.time(res <- if (model == "magenta") run_magenta(sc, seed, sc$N, sc$years)
+  st <- system.time(res <- if (model == "magenta") run_magenta(sc, seed, sc$N, sc$years, config)
                            else run_malsim(sc, seed, sc$N, sc$years, config))
   res$scenario <- scenario; res$rep <- rep
   res$elapsed <- st[["elapsed"]]; res$host <- Sys.info()[["nodename"]]; res$finished <- Sys.time()

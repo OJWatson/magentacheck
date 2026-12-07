@@ -136,6 +136,7 @@ plot_values <- function(labels, test, grid = utils::read.csv(file.path(mc_root()
   pick <- function(x) x[x$scenario %in% sc & x$metric %in% test$metric &
                         (if (is.null(test$band)) x$band == "all" else x$band %in% test$band), ]
   cand <- pick(read_label(labels[["candidate"]]))
+  cand <- cand[magenta_config(cand) == (labels["candidate_config"] %|na|% "default"), ]
   ref <- pick(read_label(labels[["reference"]]))
   ref <- ref[ref$config %in% configs, ]
   x <- rbind(cbind(cand, who = "magenta"),
@@ -169,7 +170,9 @@ plot_values <- function(labels, test, grid = utils::read.csv(file.path(mc_root()
 plot_series <- function(labels, scenarios, metrics, configs = labels[["config"]]) {
   one <- function(label) {
     x <- read_label(label, "timeseries")
-    x <- x[x$scenario %in% scenarios & x$metric %in% metrics & (x$model == "magenta" | x$config %in% configs), ]
+    x <- x[x$scenario %in% scenarios & x$metric %in% metrics &
+           (if (x$model[1] == "magenta") magenta_config(x) == (labels["candidate_config"] %|na|% "default")
+            else x$config %in% configs), ]
     if (!nrow(x)) return(NULL)
     x <- stats::aggregate(x["value"], x[c("model", "config", "scenario", "metric", "year")], mean)
     x$who <- ifelse(x$model == "magenta", "magenta", paste("malariasimulation,", CONFIGS[x$config]))

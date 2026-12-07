@@ -36,7 +36,16 @@ hipercow_provision()
 rep <- sequence(grid$reps)
 jobs <- data.frame(scenario = rep(grid$scenario, grid$reps), model = "magenta", config = NA, rep = rep,
                    seed = rep(grid$seed_base, grid$reps) + rep + params$seed_offset$magenta)
-done <- file.exists(file.path("results", sprintf("magenta_%s_rep%02d.rds", jobs$scenario, jobs$rep)))
+# Or magenta's other configurations (params.yml magenta_configs), each over its own
+# groups, for a commit that has their options. Their label holds only these.
+# jobs <- do.call(rbind, lapply(names(params$magenta_configs), function(cf) {
+#   g <- grid[grid$group %in% params$magenta_configs[[cf]]$groups, ]
+#   rep <- sequence(g$reps)
+#   data.frame(scenario = rep(g$scenario, g$reps), model = "magenta", config = cf, rep = rep,
+#              seed = rep(g$seed_base, g$reps) + rep + params$seed_offset[[cf]])
+# }))
+tag <- ifelse(is.na(jobs$config), "magenta", paste0("magenta_", jobs$config))
+done <- file.exists(file.path("results", sprintf("%s_%s_rep%02d.rds", tag, jobs$scenario, jobs$rep)))
 jobs <- jobs[!done, ]
 nrow(jobs)
 b <- task_create_bulk_expr(run_task(scenario, model, config, rep, seed), jobs,
@@ -56,6 +65,7 @@ tabs <- collect_runs(files)
 ru <- tabs$runs
 write_label(tabs, label, list(
   model = "magenta", sha = unique(ru$magenta_sha),
+  configs = sort(unique(ifelse(is.na(ru$config), "default", ru$config))),
   installed = readLines(file.path(root, "pkgdepends.txt"))[2],
   scenarios = sort(unique(ru$scenario)), runs = nrow(ru), N = sort(unique(ru$N)),
   years = unique(ru$years), window = WINDOW, source = root, date = substr(max(ru$finished), 1, 10)))

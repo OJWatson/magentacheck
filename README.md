@@ -11,6 +11,11 @@ criterion allows for the spread between replicates. The approach follows Pete Wi
 [fleetcheck](https://pwinskill.github.io/fleetcheck/). `DESIGN.md` covers the grid,
 parity settings, storage and criteria.
 
+[What explains the differences](https://ojwatson.github.io/magentacheck/articles/differences.html)
+takes each choice the two models make differently on its own and shows how much it
+moves the outputs, and whether magenta agrees with malariasimulation once it makes the
+same choices.
+
 This checks that one model reproduces the other. It does not validate either model
 against data.
 

@@ -7,5 +7,6 @@
 latest_label(model = c("magenta", "ms"))
 }
 \description{
-Most recent label of a model under data/
+For magenta, the most recent label run with its defaults: labels holding only other
+configurations (\code{meta.yml} configs) are skipped.
 }

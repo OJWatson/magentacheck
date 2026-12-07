@@ -31,18 +31,22 @@ TEST_TYPES <- c("target", "equivalence", "spread", "drift", "runtime", "report",
 #' @param candidate Label under `data/` of the magenta runs, e.g. `magenta-8a3e5ed`.
 #' @param reference Label of the malariasimulation bank.
 #' @param config Bank configuration compared against.
+#' @param candidate_config magenta configuration (`params.yml` magenta_configs), or
+#'   "default" for magenta as it is.
 #' @return A data frame with one row per claim (`id, section, status, measured`), with
 #'   the per-cell results for each claim in attribute `cells`.
 #' @export
 evaluate_claims <- function(candidate = latest_label("magenta"), reference = latest_label("ms"),
-                            config = REFERENCE[["config"]], claims = read_claims()) {
+                            config = REFERENCE[["config"]], claims = read_claims(),
+                            candidate_config = "default") {
   grid <- utils::read.csv(file.path(mc_root(), "grid.csv"), stringsAsFactors = FALSE)
+  cand_cf <- function(x) x[magenta_config(x) == candidate_config, ]
   ref <- read_label(reference); ref <- ref[ref$config %in% config, ]
   runs_all <- read_label(reference, "runs"); runs_ref <- runs_all[runs_all$config %in% config, ]
   ts_ref <- read_label(reference, "timeseries"); ts_ref <- ts_ref[ts_ref$config %in% config, ]
-  dat <- list(grid = grid, cand = read_label(candidate), ref = ref,
-              ts = read_label(candidate, "timeseries"), ts_ref = ts_ref,
-              runs_cand = read_label(candidate, "runs"), runs_ref = runs_ref, runs_all = runs_all)
+  dat <- list(grid = grid, cand = cand_cf(read_label(candidate)), ref = ref,
+              ts = cand_cf(read_label(candidate, "timeseries")), ts_ref = ts_ref,
+              runs_cand = cand_cf(read_label(candidate, "runs")), runs_ref = runs_ref, runs_all = runs_all)
   # the EIR target claims first: scenarios where either model misses the requested
   # EIR are left out of the comparisons
   first <- vapply(claims, function(cl) cl$test$type == "target", TRUE)
@@ -55,18 +59,27 @@ evaluate_claims <- function(candidate = latest_label("magenta"), reference = lat
                     measured = vapply(res, `[[`, "", "measured"),
                     row.names = NULL)
   attr(out, "cells") <- lapply(res, `[[`, "cells")
-  attr(out, "labels") <- c(candidate = candidate, reference = reference, config = config)
+  attr(out, "labels") <- c(candidate = candidate, reference = reference, config = config,
+                           candidate_config = candidate_config)
   out
 }
 
 #' Most recent label of a model under data/
+#'
+#' For magenta, the most recent label run with its defaults: labels holding only other
+#' configurations (`meta.yml` configs) are skipped.
 #' @export
 latest_label <- function(model = c("magenta", "ms")) {
   model <- match.arg(model)
   d <- list.dirs(file.path(mc_root(), "data"), recursive = FALSE, full.names = TRUE)
   d <- d[startsWith(basename(d), paste0(model, "-"))]
+  meta <- lapply(d, function(x) yaml::read_yaml(file.path(x, "meta.yml")))
+  if (model == "magenta") {
+    keep <- vapply(meta, function(m) is.null(m$configs) || "default" %in% m$configs, TRUE)
+    d <- d[keep]; meta <- meta[keep]
+  }
   if (!length(d)) stop("no ", model, " runs under data/")
-  dates <- vapply(d, function(x) as.character(yaml::read_yaml(file.path(x, "meta.yml"))$date), "")
+  dates <- vapply(meta, function(m) as.character(m$date), "")
   basename(d[order(dates, decreasing = TRUE)][1])
 }
 

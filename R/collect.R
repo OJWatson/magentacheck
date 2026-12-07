@@ -19,6 +19,7 @@ collect_runs <- function(files, window = WINDOW) {
 }
 
 model_config <- function(r) {
+  if (r$model == "magenta") return(c("magenta", if (is.null(r$config)) NA else r$config))
   if (!is.null(r$config)) return(c("ms", r$config))
   switch(r$model, magenta = c("magenta", NA), malariasimulation_p25 = c("ms", "parity"),
          malariasimulation = c("ms", "default"), stop("unknown model ", r$model))
@@ -111,6 +112,10 @@ summarise_run <- function(r, window = WINDOW) {
 }
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
+`%|na|%` <- function(a, b) if (is.na(a)) b else a
+
+# magenta's configuration of each row, "default" for magenta as it is
+magenta_config <- function(x) ifelse(is.na(x$config), "default", x$config)
 
 #' Write and read the stored tables for one label
 #'
