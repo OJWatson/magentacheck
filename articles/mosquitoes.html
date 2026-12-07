@@ -75,75 +75,75 @@
 <div class="section level2">
 <h2 id="speed">Speed<a class="anchor" aria-label="anchor" href="#speed"></a>
 </h2>
-<p>Mean minutes per run, 100,000 people for 10 years on one cluster core. The magenta runs also pull the full state at every 73-day period to compute kappa.</p>
+<p>Mean minutes per run, 100,000 people for 10 years on one cluster core, against malariasimulation with individual mosquitoes only, since both then simulate each mosquito. The magenta runs also pull the full state at every 73-day period to compute kappa.</p>
 <p><img src="mosquitoes_files/figure-html/speed-1.png" class="r-plt" alt="" width="768"></p>
 <table class="table">
 <colgroup>
-<col width="6%">
+<col width="7%">
 <col width="9%">
-<col width="47%">
-<col width="36%">
+<col width="49%">
+<col width="33%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">EIR</th>
 <th align="right">magenta</th>
 <th align="right">malariasimulation, individual mosquitoes</th>
-<th align="right">malariasimulation, mosquito ODE</th>
+<th align="right">magenta / malariasimulation</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="right">0.5</td>
-<td align="right">4.3</td>
-<td align="right">15.9</td>
-<td align="right">11.5</td>
+<td align="right">4.33</td>
+<td align="right">15.92</td>
+<td align="right">0.27</td>
 </tr>
 <tr class="even">
 <td align="right">1.0</td>
-<td align="right">4.9</td>
-<td align="right">16.6</td>
-<td align="right">11.8</td>
+<td align="right">4.89</td>
+<td align="right">16.58</td>
+<td align="right">0.30</td>
 </tr>
 <tr class="odd">
 <td align="right">2.0</td>
-<td align="right">5.9</td>
-<td align="right">17.3</td>
-<td align="right">12.0</td>
+<td align="right">5.91</td>
+<td align="right">17.33</td>
+<td align="right">0.34</td>
 </tr>
 <tr class="even">
 <td align="right">4.0</td>
-<td align="right">8.2</td>
-<td align="right">18.9</td>
-<td align="right">12.2</td>
+<td align="right">8.17</td>
+<td align="right">18.92</td>
+<td align="right">0.43</td>
 </tr>
 <tr class="odd">
 <td align="right">8.0</td>
-<td align="right">11.7</td>
-<td align="right">22.5</td>
-<td align="right">12.6</td>
+<td align="right">11.71</td>
+<td align="right">22.50</td>
+<td align="right">0.52</td>
 </tr>
 <tr class="even">
 <td align="right">16.0</td>
-<td align="right">16.8</td>
-<td align="right">27.4</td>
-<td align="right">13.1</td>
+<td align="right">16.79</td>
+<td align="right">27.42</td>
+<td align="right">0.61</td>
 </tr>
 <tr class="odd">
 <td align="right">32.0</td>
-<td align="right">27.5</td>
-<td align="right">38.8</td>
-<td align="right">14.1</td>
+<td align="right">27.49</td>
+<td align="right">38.83</td>
+<td align="right">0.71</td>
 </tr>
 <tr class="even">
 <td align="right">64.0</td>
-<td align="right">52.1</td>
-<td align="right">61.9</td>
-<td align="right">14.2</td>
+<td align="right">52.06</td>
+<td align="right">61.93</td>
+<td align="right">0.84</td>
 </tr>
 <tr class="odd">
 <td align="right">128.0</td>
-<td align="right">94.3</td>
-<td align="right">104.1</td>
-<td align="right">14.9</td>
+<td align="right">94.27</td>
+<td align="right">104.08</td>
+<td align="right">0.91</td>
 </tr>
 </tbody>
 </table>

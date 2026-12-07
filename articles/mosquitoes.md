@@ -32,20 +32,21 @@ transmission group.
 
 ## Speed
 
-Mean minutes per run, 100,000 people for 10 years on one cluster core.
-The magenta runs also pull the full state at every 73-day period to
-compute kappa.
+Mean minutes per run, 100,000 people for 10 years on one cluster core,
+against malariasimulation with individual mosquitoes only, since both
+then simulate each mosquito. The magenta runs also pull the full state
+at every 73-day period to compute kappa.
 
 ![](mosquitoes_files/figure-html/speed-1.png)
 
-|   EIR | magenta | malariasimulation, individual mosquitoes | malariasimulation, mosquito ODE |
-| ----: | ------: | ---------------------------------------: | ------------------------------: |
-|   0.5 |     4.3 |                                     15.9 |                            11.5 |
-|   1.0 |     4.9 |                                     16.6 |                            11.8 |
-|   2.0 |     5.9 |                                     17.3 |                            12.0 |
-|   4.0 |     8.2 |                                     18.9 |                            12.2 |
-|   8.0 |    11.7 |                                     22.5 |                            12.6 |
-|  16.0 |    16.8 |                                     27.4 |                            13.1 |
-|  32.0 |    27.5 |                                     38.8 |                            14.1 |
-|  64.0 |    52.1 |                                     61.9 |                            14.2 |
-| 128.0 |    94.3 |                                    104.1 |                            14.9 |
+|   EIR | magenta | malariasimulation, individual mosquitoes | magenta / malariasimulation |
+| ----: | ------: | ---------------------------------------: | --------------------------: |
+|   0.5 |    4.33 |                                    15.92 |                        0.27 |
+|   1.0 |    4.89 |                                    16.58 |                        0.30 |
+|   2.0 |    5.91 |                                    17.33 |                        0.34 |
+|   4.0 |    8.17 |                                    18.92 |                        0.43 |
+|   8.0 |   11.71 |                                    22.50 |                        0.52 |
+|  16.0 |   16.79 |                                    27.42 |                        0.61 |
+|  32.0 |   27.49 |                                    38.83 |                        0.71 |
+|  64.0 |   52.06 |                                    61.93 |                        0.84 |
+| 128.0 |   94.27 |                                   104.08 |                        0.91 |

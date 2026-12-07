@@ -14,6 +14,7 @@
   - `replace_block()` : Replace a generated block in a file
   - `plot_values()` : Plot the values behind a claim in both models
   - `plot_cells()` : Plot the cells behind an equivalence claim
+  - `plot_target()` : Plot realised against requested EIR
   - `plot_series()` : Plot whole-population metrics through time in both
     models
 
