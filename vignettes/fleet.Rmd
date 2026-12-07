@@ -1,0 +1,125 @@
+---
+title: "Infections per bite"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infections per bite}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 8)
+devtools::load_all(rprojroot::find_root("claims.yml"), quiet = TRUE)
+lb <- c(candidate = latest_label("magenta"), reference = latest_label("ms"))
+grid <- utils::read.csv(file.path(mc_root(), "grid.csv"))
+fl_dir <- sort(list.dirs(file.path(mc_root(), "data"), recursive = FALSE, full.names = TRUE), decreasing = TRUE)
+fl_dir <- fl_dir[startsWith(basename(fl_dir), "fleet-")][1]
+fl <- utils::read.csv(file.path(fl_dir, "values.csv"), stringsAsFactors = FALSE)
+
+# mean over replicates of the stored runs, same cells as fleet's values
+st <- rbind(read_label(lb[["candidate"]]), read_label(lb[["reference"]]))
+st <- st[st$scenario %in% fl$scenario & (st$model == "magenta" | st$config %in% REFERENCE[["config"]]), ]
+st <- st[paste(st$metric, st$band) %in% paste(fl$metric, fl$band), ]
+st <- stats::aggregate(value ~ scenario + model + metric + band, st, mean)
+
+# relative differences (%): fleet per bite against one draw, magenta against malariasimulation
+rel <- function(a, b) {
+  k <- c("scenario", "metric", "band")
+  m <- merge(a[k], b[k])
+  key <- function(x) paste(x$scenario, x$metric, x$band)
+  data.frame(m, d = 100 * (a$value[match(key(m), key(a))] / b$value[match(key(m), key(b))] - 1))
+}
+f1 <- fl[fl$config == "dedup", ]; f0 <- fl[fl$config == "per_bite", ]
+d <- rbind(cbind(rel(f0, f1), who = "fleet, per bite vs one draw"),
+           cbind(rel(st[st$model == "magenta", ], st[st$model == "ms", ]), who = "magenta vs malariasimulation"))
+d$EIR <- grid$EIR[match(d$scenario, grid$scenario)]
+cols <- c("fleet, per bite vs one draw" = "#238b45", "magenta vs malariasimulation" = MODEL_COLOURS[["magenta"]])
+
+plot_rel <- function(metric, band = "all") {
+  x <- d[d$metric %in% metric & d$band %in% band, ]
+  x$panel <- factor(if (length(metric) > 1) x$metric else x$band,
+                    if (length(metric) > 1) metric else band)
+  ggplot2::ggplot(x, ggplot2::aes(.data$EIR, .data$d, colour = .data$who)) +
+    ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
+    ggplot2::geom_line() + ggplot2::geom_point(size = 1) +
+    ggplot2::scale_colour_manual(values = cols, name = NULL) +
+    ggplot2::scale_x_log10(breaks = sort(unique(x$EIR)), labels = as.character) +
+    ggplot2::facet_wrap(~panel, scales = "free_y", ncol = min(4, length(unique(x$panel)))) +
+    ggplot2::labs(x = "EIR", y = "Difference (%)") +
+    ggplot2::theme_bw(base_size = 10) + ggplot2::theme(legend.position = "bottom")
+}
+pick <- function(who, metric, eir, band = "all") {
+  d$d[d$who == who & d$metric == metric & d$band == band & d$EIR == eir]
+}
+A <- "fleet, per bite vs one draw"; B <- "magenta vs malariasimulation"
+pc <- function(x) sprintf("%+.1f%%", x)
+```
+
+malariasimulation draws one infection chance for each person bitten in a day, with
+probability b, however many infectious bites they received. magenta draws for each
+infectious bite, so a person bitten k times in a day is infected with probability
+1 - (1 - b)^k. This is the Griffin et al. force of infection, b times the EIR. The two
+agree when bites are rare and part at high EIR, where people are bitten more than once
+a day. Both count at most one new infection per person per day.
+
+[fleet](https://github.com/pwinskill/fleet) is a deterministic mean-field twin of
+malariasimulation. Its parameter `bite_dedup` is 1 by default, one draw per bitten
+person-day as malariasimulation, and 0 lets every bite infect, as magenta. Running it
+both ways on the same malariasimulation parameters (the parity configuration, transmission
+group, mean over years 4 to 10, `analysis/04_fleet.R`) isolates the effect of the draw from
+everything else in the two models. The stored fleet values are in
+`r basename(fl_dir)`; the vignette reads only those and the stored runs.
+
+## What it explains
+
+The per-bite draw reproduces magenta's extra infections: at EIR 128 fleet gives
+`r pc(pick(A, "inf_all", 128))` infections against `r pc(pick(B, "inf_all", 128))` in
+magenta over malariasimulation, and the age bands follow, with the larger excess in
+older people who are bitten more. It does not reproduce the clinical gap. In fleet the
+switch moves clinical incidence by `r pc(min(d$d[d$who == A & d$metric == "clin_all"]))`
+to `r pc(max(d$d[d$who == A & d$metric == "clin_all"]))` and PfPR 2-10 by
+`r pc(min(d$d[d$who == A & d$metric == "pfpr_2_10"]))` to
+`r pc(max(d$d[d$who == A & d$metric == "pfpr_2_10"]))`, while magenta is
+`r pc(pick(B, "clin_all", 64))` and `r pc(pick(B, "clin_all", 128))` in clinical incidence at EIR 64 and 128. Extra infections do not become many more cases or more prevalent
+infections. magenta's PfPR 2-10 is about 1% below malariasimulation, not above. magenta's clinical excess has another cause. Biting heterogeneity is the
+candidate and is being tested.
+
+fleet itself sits about 1 to 2% below malariasimulation (infections, PfPR 2-10 and the
+realised EIR), so the comparison here is fleet against itself, not against
+malariasimulation.
+
+## All ages
+
+```{r all, fig.height = 3.5}
+print(plot_rel(c("inf_all", "clin_all", "pfpr_2_10")))
+```
+
+```{r table}
+eirs <- c(8, 32, 64, 128)
+t <- do.call(rbind, lapply(c("inf_all", "clin_all", "pfpr_2_10"), function(m) {
+  data.frame(metric = m, EIR = eirs, fleet = sapply(eirs, function(e) pick(A, m, e)),
+             magenta = sapply(eirs, function(e) pick(B, m, e)))
+}))
+t$metric <- c(inf_all = "infections", clin_all = "clinical", pfpr_2_10 = "PfPR 2-10")[t$metric]
+names(t) <- c("metric", "EIR", "fleet, per bite vs one draw (%)", "magenta vs malariasimulation (%)")
+knitr::kable(t, digits = 1, row.names = FALSE)
+```
+
+## Infections by age band
+
+```{r inf-age, fig.height = 5.5}
+print(plot_rel("inf_age", BANDS))
+```
+
+## Clinical incidence by age band
+
+In fleet the per-bite draw moves clinical incidence by about 1% or less in children
+under 15 and more in adults (`r pc(pick(A, "clin_age", 128, "20-40"))` at 20-40 and
+`r pc(pick(A, "clin_age", 128, "40+"))` at 40+ at EIR 128), who carry few cases. In
+magenta children are `r pc(pick(B, "clin_age", 128, "2-5"))` at 2-5 and
+`r pc(pick(B, "clin_age", 128, "5-10"))` at 5-10, where fleet gives
+`r pc(pick(A, "clin_age", 128, "2-5"))` and `r pc(pick(A, "clin_age", 128, "5-10"))`.
+
+```{r clin-age, fig.height = 5.5}
+print(plot_rel("clin_age", BANDS))
+```

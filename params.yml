@@ -5,6 +5,7 @@
 versions:
   malariasimulation: 3.0.0      # the bank; installed with every magenta run too
   magenta: master               # installed alongside the bank (the run code loads both)
+  fleet: 0.0.0.9006             # the infections-per-bite check (analysis/04_fleet.R), not part of the register
 
 cluster:
   share: /mnt/dide/Malaria/nas5_malaria/OJ/magentacheck

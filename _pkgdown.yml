@@ -3,7 +3,7 @@ template:
   bootstrap: 5
 navbar:
   structure:
-    left: [intro, evidence, mosquitoes, reference]
+    left: [intro, evidence, mosquitoes, fleet, reference]
   components:
     evidence:
       text: Evidence
@@ -11,6 +11,9 @@ navbar:
     mosquitoes:
       text: Individual mosquitoes
       href: articles/mosquitoes.html
+    fleet:
+      text: Infections per bite
+      href: articles/fleet.html
 reference:
 - title: Claims
   contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_target, plot_series]

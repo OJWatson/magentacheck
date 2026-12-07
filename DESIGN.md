@@ -106,7 +106,11 @@ Three differences stay in:
   b at its lower limit gives magenta 4, 11, 19 and 31% more infections at EIR 8, 32,
   64 and 128, against 2, 9, 16 and 25% measured, and it is larger in older age groups,
   who are bitten more. magenta's per-bite draw is the Griffin et al. force of infection,
-  b times the EIR.
+  b times the EIR. fleet (a deterministic twin of malariasimulation) run with one draw per
+  bitten person-day and with one draw per bite reproduces the extra infections (+24%
+  against +25% at EIR 128, and by age band) but moves clinical incidence by only 0.2 to
+  0.9% and PfPR 2-10 by 0.3%, so magenta's clinical excess has another cause
+  (`analysis/04_fleet.R`, the Infections per bite page).
 - **Prophylaxis state.** malariasimulation has no P state: a treated person returns to
   S and is protected there. magenta's S is compared as S + P.
 

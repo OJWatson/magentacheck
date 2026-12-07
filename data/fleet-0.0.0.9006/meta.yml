@@ -1,0 +1,22 @@
+model: fleet
+version: 0.0.0.9006
+installed: pwinskill/fleet@4a90b81
+malariasimulation: 3.0.0
+configs:
+- bite_dedup = 1, malariasimulation's one draw per bitten person-day
+- bite_dedup = 0, every bite infects
+scenarios:
+- eir0.5
+- eir1
+- eir2
+- eir4
+- eir8
+- eir16
+- eir32
+- eir64
+- eir128
+'N': 100000.0
+window:
+- 4.0
+- 10.0
+date: '2026-12-07'

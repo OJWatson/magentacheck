@@ -1,7 +1,8 @@
 # Analysis
 
 Run from the repo root, in order, interactively. 01 and 02 run on the DIDE cluster
-(hipercow) and write summaries into `data/`; 03 needs only `data/`.
+(hipercow) and write summaries into `data/`; 03 needs only `data/`; 04 runs locally with
+fleet installed in a separate library (`FLEET_LIB`).
 
 | Script | What |
 |---|---|
@@ -9,6 +10,7 @@ Run from the repo root, in order, interactively. 01 and 02 run on the DIDE clust
 | `01_malariasimulation_bank.R` | the malariasimulation bank, once per release: hipercow root, submit, collect into `data/ms-<version>/` |
 | `02_magenta.R` | magenta at one commit, the routine step: hipercow root, submit, collect into `data/magenta-<sha7>/` |
 | `03_compare.R` | scoreboard (`README.md`, `report/scoreboard.csv`) and the evidence site |
+| `04_fleet.R` | fleet with one infection draw per bitten person-day and one per bite, on the transmission group, locally, into `data/fleet-<version>/` |
 
 Both simulators read `params.yml` (versions, outputs, seeds, malariasimulation
 configurations, seasonality, nets and spraying) and `grid.csv` (the scenarios). Task
