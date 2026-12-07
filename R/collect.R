@@ -140,7 +140,10 @@ write_label <- function(tabs, label, meta, root = mc_root()) {
 read_label <- function(label, what = "reps", root = mc_root()) {
   d <- file.path(root, "data", label)
   f <- switch(what, reps = "reps.csv.gz", timeseries = "timeseries.csv.gz", runs = "runs.csv")
+  # fleet is deterministic: one values.csv in place of replicates
+  if (what == "reps" && !file.exists(file.path(d, f))) f <- "values.csv"
   x <- utils::read.csv(file.path(d, f), stringsAsFactors = FALSE)
+  if (is.null(x$rep)) x$rep <- 1
   x$label <- label
   attr(x, "meta") <- yaml::read_yaml(file.path(d, "meta.yml"))
   x

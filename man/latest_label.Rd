@@ -4,9 +4,20 @@
 \alias{latest_label}
 \title{Most recent label of a model under data/}
 \usage{
-latest_label(model = c("magenta", "ms"))
+latest_label(
+  model = c("magenta", "ms", "fleet"),
+  config = "default",
+  must = TRUE
+)
+}
+\arguments{
+\item{model}{magenta, ms (malariasimulation) or fleet.}
+
+\item{config}{magenta configuration.}
+
+\item{must}{If FALSE, NA when there is none.}
 }
 \description{
-For magenta, the most recent label run with its defaults: labels holding only other
-configurations (\code{meta.yml} configs) are skipped.
+For magenta, the most recent label holding runs in \code{config}: "default" for magenta
+as it is, or a configuration in \code{params.yml} magenta_configs.
 }

@@ -4,21 +4,16 @@
 \alias{write_scoreboard}
 \title{Write the scoreboard}
 \usage{
-write_scoreboard(
-  candidate = latest_label("magenta"),
-  check = FALSE,
-  root = mc_root()
-)
+write_scoreboard(check = FALSE, root = mc_root())
 }
 \arguments{
-\item{candidate}{magenta label under \verb{data/}; the most recent by default.}
-
 \item{check}{If TRUE, writes nothing and stops if either file is stale.}
 }
 \value{
 The evaluated claims, invisibly.
 }
 \description{
-Evaluates the register for one magenta label against the bank and writes
-\code{report/scoreboard.csv} and the scoreboard block in \code{README.md}.
+Evaluates the register for magenta as it is and for magenta aligned with
+malariasimulation against the bank, and writes \code{report/scoreboard.csv} and the
+scoreboard block in \code{README.md}.
 }

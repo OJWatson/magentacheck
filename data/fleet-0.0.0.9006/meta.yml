@@ -2,9 +2,7 @@ model: fleet
 version: 0.0.0.9006
 installed: pwinskill/fleet@4a90b81
 malariasimulation: 3.0.0
-configs:
-- bite_dedup = 1, malariasimulation's one draw per bitten person-day
-- bite_dedup = 0, every bite infects
+configs: bite_dedup = 1, malariasimulation's one draw per bitten person-day
 scenarios:
 - eir0.5
 - eir1
@@ -15,7 +13,31 @@ scenarios:
 - eir32
 - eir64
 - eir128
-'N': 100000.0
+- eir1_ft0
+- eir1_ft80
+- eir8_ft0
+- eir8_ft80
+- eir64_ft0
+- eir64_ft80
+- eir1_fleetcheck
+- eir1_sahel
+- eir8_fleetcheck
+- eir8_sahel
+- eir64_fleetcheck
+- eir64_sahel
+- eir8_itn
+- eir8_irs
+- eir8_itn_irs
+- eir64_itn
+- eir64_irs
+- eir64_itn_irs
+- eir8_ftstep
+- eir64_ftstep
+- eir8_n1e4
+- eir64_n1e4
+'N':
+- 100000.0
+- 10000.0
 window:
 - 4.0
 - 10.0

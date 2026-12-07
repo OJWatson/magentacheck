@@ -3,25 +3,14 @@ template:
   bootstrap: 5
 navbar:
   structure:
-    left: [intro, differences, evidence, mosquitoes, fleet, reference]
+    left: [intro, evidence, reference]
   components:
-    differences:
-      text: What explains the differences
-      href: articles/differences.html
     evidence:
       text: Evidence
       href: articles/evidence.html
-    mosquitoes:
-      text: Individual mosquitoes
-      href: articles/mosquitoes.html
-    fleet:
-      text: Infections per bite
-      href: articles/fleet.html
 reference:
 - title: Claims
-  contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_target, plot_series]
-- title: Differences
-  contents: [EFFECTS, effect_runs, effects, plot_effects, effects_table]
+  contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_target, plot_series, reduction_table, site_labels, model_rows]
 - title: Comparison statistics
   contents: [compare_cells, equivalence, outside_rates, rep_matrix, spread_ratio, window_drift]
 - title: Stored runs

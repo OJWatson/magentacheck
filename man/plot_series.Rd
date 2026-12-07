@@ -2,16 +2,14 @@
 % Please edit documentation in R/report.R
 \name{plot_series}
 \alias{plot_series}
-\title{Plot whole-population metrics through time in both models}
+\title{Plot whole-population metrics through time in the four runs}
 \usage{
-plot_series(labels, scenarios, metrics, configs = labels[["config"]])
+plot_series(labels, scenarios, metrics)
 }
 \arguments{
-\item{labels}{\code{attr(ev, "labels")}.}
+\item{labels}{Output of \code{\link[=site_labels]{site_labels()}}.}
 
 \item{scenarios, metrics}{Scenarios and whole-population metrics to draw.}
-
-\item{configs}{malariasimulation configurations to draw.}
 }
 \description{
 The mean over replicates for each 73-day period, for the claims that list

@@ -66,19 +66,22 @@ evaluate_claims <- function(candidate = latest_label("magenta"), reference = lat
 
 #' Most recent label of a model under data/
 #'
-#' For magenta, the most recent label run with its defaults: labels holding only other
-#' configurations (`meta.yml` configs) are skipped.
+#' For magenta, the most recent label holding runs in `config`: "default" for magenta
+#' as it is, or a configuration in `params.yml` magenta_configs.
+#' @param model magenta, ms (malariasimulation) or fleet.
+#' @param config magenta configuration.
+#' @param must If FALSE, NA when there is none.
 #' @export
-latest_label <- function(model = c("magenta", "ms")) {
+latest_label <- function(model = c("magenta", "ms", "fleet"), config = "default", must = TRUE) {
   model <- match.arg(model)
   d <- list.dirs(file.path(mc_root(), "data"), recursive = FALSE, full.names = TRUE)
   d <- d[startsWith(basename(d), paste0(model, "-"))]
   meta <- lapply(d, function(x) yaml::read_yaml(file.path(x, "meta.yml")))
   if (model == "magenta") {
-    keep <- vapply(meta, function(m) is.null(m$configs) || "default" %in% m$configs, TRUE)
+    keep <- vapply(meta, function(m) config %in% (m$configs %||% "default"), TRUE)
     d <- d[keep]; meta <- meta[keep]
   }
-  if (!length(d)) stop("no ", model, " runs under data/")
+  if (!length(d)) if (must) stop("no ", model, " runs under data/") else return(NA_character_)
   dates <- vapply(meta, function(m) as.character(m$date), "")
   basename(d[order(dates, decreasing = TRUE)][1])
 }

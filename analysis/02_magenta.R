@@ -10,7 +10,9 @@ grid <- read.csv("grid.csv", stringsAsFactors = FALSE)
 repo <- getwd()
 # the commit to run: magenta's master now, or set a sha by hand
 sha <- substr(system("git ls-remote https://github.com/OJWatson/magenta refs/heads/master", intern = TRUE), 1, 40)
-label <- paste0("magenta-", substr(sha, 1, 7))
+# magenta as it is (NA), or a configuration in params.yml magenta_configs, in its own label
+config <- NA
+label <- paste0("magenta-", substr(sha, 1, 7), if (!is.na(config)) paste0("-", config))
 root <- file.path(params$cluster$share, label)
 
 ## 1. hipercow root on the share --------------------------------------------------
@@ -30,20 +32,13 @@ hipercow_environment_create(name = "default", sources = "functions.R")
 hipercow_provision()
 
 ## 2. Submit ---------------------------------------------------------------------
-# One task per scenario and replicate, with seed seed_base + replicate (+ magenta's
-# offset, 0). Runs whose result file is already on the share are skipped. Task ids
-# are saved in the root as ids_<date>.rds.
-rep <- sequence(grid$reps)
-jobs <- data.frame(scenario = rep(grid$scenario, grid$reps), model = "magenta", config = NA, rep = rep,
-                   seed = rep(grid$seed_base, grid$reps) + rep + params$seed_offset$magenta)
-# Or magenta's other configurations (params.yml magenta_configs), each over its own
-# groups, for a commit that has their options. Their label holds only these.
-# jobs <- do.call(rbind, lapply(names(params$magenta_configs), function(cf) {
-#   g <- grid[grid$group %in% params$magenta_configs[[cf]]$groups, ]
-#   rep <- sequence(g$reps)
-#   data.frame(scenario = rep(g$scenario, g$reps), model = "magenta", config = cf, rep = rep,
-#              seed = rep(g$seed_base, g$reps) + rep + params$seed_offset[[cf]])
-# }))
+# One task per scenario and replicate, with seed seed_base + replicate + the
+# configuration's offset (0 for magenta as it is). Runs whose result file is already
+# on the share are skipped. Task ids are saved in the root as ids_<date>.rds.
+g <- if (is.na(config)) grid else grid[grid$group %in% params$magenta_configs[[config]]$groups, ]
+rep <- sequence(g$reps)
+jobs <- data.frame(scenario = rep(g$scenario, g$reps), model = "magenta", config = config, rep = rep,
+                   seed = rep(g$seed_base, g$reps) + rep + params$seed_offset[[if (is.na(config)) "magenta" else config]])
 tag <- ifelse(is.na(jobs$config), "magenta", paste0("magenta_", jobs$config))
 done <- file.exists(file.path("results", sprintf("%s_%s_rep%02d.rds", tag, jobs$scenario, jobs$rep)))
 jobs <- jobs[!done, ]

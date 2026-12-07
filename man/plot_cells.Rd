@@ -7,6 +7,7 @@
 plot_cells(
   cells,
   tol,
+  aligned = NULL,
   grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
 )
 }
@@ -14,10 +15,12 @@ plot_cells(
 \item{cells}{Cells of one claim, from \code{attr(ev, "cells")[[id]]}.}
 
 \item{tol}{The claim's tolerance.}
+
+\item{aligned}{The same claim's cells for magenta aligned, or NULL.}
 }
 \description{
-magenta's relative difference from malariasimulation against EIR with its 90\%
-confidence interval, on the bank's replicate band (blue bar), faceted by metric,
-age band and setting. The dashed lines are the claim's tolerance. A cell is
-grey when equivalent, orange when undecided and pink when different.
+The relative difference from malariasimulation of magenta, and of magenta aligned
+with malariasimulation, against EIR with 90\% confidence intervals, faceted by
+metric, age band and setting. The dashed lines are the claim's tolerance. Filled
+points are equivalent, open points undecided and crosses different.
 }

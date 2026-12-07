@@ -27,9 +27,7 @@ seed_offset:
   parity: 10000
   default: 5000
   parity_imos: 20000
-  groups: 30000
-  once: 40000
-  matched: 50000
+  aligned: 30000
 
 # malariasimulation configurations. All set the parameters malariasimulation rounds to
 # magenta's values (analysis/functions.R, malsim_params()).
@@ -56,23 +54,13 @@ malariasimulation_configs:
     individual_mosquitoes: false
     groups: [transmission]
 
-# magenta configurations besides its defaults, each with the pipeline() options it
-# sets. They do what malariasimulation does, one difference at a time.
-#   groups: biting heterogeneity in malariasimulation's five fixed groups, in place of
-#     magenta's lognormal.
-#   once: one infection draw per bitten person-day, as malariasimulation, in place of
-#     one per infectious bite.
-#   matched: both.
+# magenta aligned with malariasimulation: its five fixed biting groups in place of
+# magenta's lognormal, and one infection draw per bitten person-day in place of one
+# per infectious bite (magenta 1.5.4 options, off by default). Run over the whole grid.
 magenta_configs:
-  groups:
-    options: {biting_groups: 5}
-    groups: [transmission]
-  once:
-    options: {bite_once_a_day: true}
-    groups: [transmission]
-  matched:
+  aligned:
     options: {biting_groups: 5, bite_once_a_day: true}
-    groups: [transmission]
+    groups: [transmission, treatment, seasonal, interventions, dynamics, size]
 
 # Treatment: one drug, artemether-lumefantrine, clinical cases treated with
 # probability ft (from grid.csv).

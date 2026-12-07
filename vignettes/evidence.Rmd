@@ -11,58 +11,63 @@ vignette: >
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 8)
 devtools::load_all(rprojroot::find_root("claims.yml"), quiet = TRUE)
 claims <- read_claims()
-ev <- evaluate_claims(claims = claims)
+lb <- site_labels()
+ev <- evaluate_claims(candidate = lb[["candidate"]], claims = claims)
+al <- if (!is.na(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], claims = claims, candidate_config = "aligned")
 cells <- attr(ev, "cells")
+cells_al <- if (!is.null(al)) attr(al, "cells")
+ev_grid <- utils::read.csv(file.path(mc_root(), "grid.csv"))
 ```
 
-Every claim is measured from the stored runs in `data/`: magenta at one commit against
-the malariasimulation bank in its parity configuration with the mosquito ODE. Each
-section shows the values in both models against EIR, magenta in pink and
-malariasimulation in blue, one point per replicate and a line through the means. Below
-that is magenta's relative difference from malariasimulation with its 90% confidence
-interval. A cell is equivalent (grey) when the interval is inside the claim's
-tolerance, the dashed lines, different (pink) when it is wholly outside, and undecided
-(orange) otherwise. A claim passes when at least 90% of its cells are equivalent and
-none is different. The first claim checks that both models deliver the EIR asked
-for: scenarios where either is not shown to be within 2% of it are left out of the
-comparisons after it, so the models are only compared when given the same
-transmission. The blue bar is malariasimulation's replicate band (median plus or
-minus 1.28 SD), the spread of a single run. malariasimulation with individual
-mosquitoes is on [its own page](mosquitoes.html).
+Every figure shows four runs:
+
+- **magenta** as it is (pink).
+- **magenta aligned** with malariasimulation (orange): the same magenta with
+  malariasimulation's five fixed biting groups in place of its lognormal biting rates,
+  and one infection draw per bitten person-day in place of one per infectious bite.
+  These are the two things the models do differently by design.
+- **malariasimulation** (blue), the reference, with mosquitoes as an ODE and its
+  parameters set to magenta's.
+- **fleet** (green), Pete Winskill's deterministic twin of malariasimulation.
+
+For each claim the first figure has the values, one point per replicate and a line
+through the means. The second has magenta's and magenta aligned's difference from
+malariasimulation with its 90% confidence interval. A point is filled when the
+interval is inside the claim's tolerance (the dashed lines), a cross when it is wholly
+outside and open when the runs cannot tell. A claim passes when at least 90% of its
+cells are filled and none is a cross. Scenarios where a run misses its requested EIR
+by more than 2% are left out of the comparisons for that run.
 
 ```{r scoreboard, results = "asis"}
-cat(scoreboard_md(ev, claims, link_prefix = ""), sep = "\n")
+cat(scoreboard_md(ev, claims, link_prefix = "", aligned = al), sep = "\n")
 ```
 
 ```{r claims, results = "asis"}
 for (s in unique(ev$section)) {
   cat("\n\n##", s, "\n")
   for (id in ev$id[ev$section == s]) {
-    cat(claim_md(ev, claims, id), sep = "\n")
-    if (claims[[id]]$test$type == "target" && !is.null(cells[[id]])) {
-      chunk <- c(sprintf("```{r target-%s, fig.height = 5}", id),
-                 sprintf("print(plot_target(cells[['%s']], claims[['%s']]$test$tol))", id, id), "```")
+    cat(claim_md(ev, claims, id, aligned = al), sep = "\n")
+    t <- claims[[id]]$test
+    if (t$type == "target" && !is.null(cells[[id]])) {
+      chunk <- c(sprintf("```{r target-%s, fig.height = 3.5}", id),
+                 sprintf("print(plot_target(cells[['%s']], claims[['%s']]$test$tol, cells_al[['%s']]))", id, id, id), "```")
       cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
     }
-    if (claims[[id]]$test$type == "report" && !is.null(cells[[id]])) {
-      x <- cells[[id]]
-      x <- data.frame(Scenario = x$scenario, Metric = x$metric,
-                      magenta = sprintf("%.0f%%", 100 * x$reduction_cand),
-                      malariasimulation = sprintf("%.0f%%", 100 * x$reduction_ref))
-      cat(knitr::kable(x, align = "llrr"), sep = "\n")
+    if (t$type == "report") {
+      cat(knitr::kable(reduction_table(lb, t), align = "llrrrr", row.names = FALSE), sep = "\n")
     }
-    if (!is.null(claims[[id]]$test$series) && !is.null(cells[[id]])) {
+    if (!is.null(t$series)) {
       chunk <- c(sprintf("```{r series-%s, fig.height = 4}", id),
-                 sprintf("print(plot_series(attr(ev, 'labels'), unique(cells[['%s']]$scenario), claims[['%s']]$test$series))", id, id), "```")
+                 sprintf("print(plot_series(lb, claim_scenarios(claims[['%s']]$test, ev_grid), claims[['%s']]$test$series))", id, id), "```")
       cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
     }
-    if (claims[[id]]$test$type == "equivalence" && !is.null(cells[[id]])) {
+    if (t$type == "equivalence" && !is.null(cells[[id]])) {
       nf <- length(unique(paste(cells[[id]]$metric, cells[[id]]$band, sub("^eir[0-9.]+", "", cells[[id]]$scenario))))
       h <- 1.5 + 1.8 * ceiling(nf / 4)
       chunk <- c(sprintf("```{r val-%s, fig.height = %.1f}", id, h),
-                 sprintf("print(plot_values(attr(ev, 'labels'), claims[['%s']]$test))", id), "```",
+                 sprintf("print(plot_values(lb, claims[['%s']]$test))", id), "```",
                  sprintf("```{r fig-%s, fig.height = %.1f}", id, h),
-                 sprintf("print(plot_cells(cells[['%s']], claims[['%s']]$test$tol))", id, id), "```")
+                 sprintf("print(plot_cells(cells[['%s']], claims[['%s']]$test$tol, cells_al[['%s']]))", id, id, id), "```")
       cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
     }
   }

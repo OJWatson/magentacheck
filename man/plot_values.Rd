@@ -2,24 +2,20 @@
 % Please edit documentation in R/report.R
 \name{plot_values}
 \alias{plot_values}
-\title{Plot the values behind a claim in both models}
+\title{Plot the values behind a claim in the four runs}
 \usage{
 plot_values(
   labels,
   test,
-  grid = utils::read.csv(file.path(mc_root(), "grid.csv")),
-  configs = labels[["config"]]
+  grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
 )
 }
 \arguments{
-\item{labels}{\code{attr(ev, "labels")}.}
+\item{labels}{Output of \code{\link[=site_labels]{site_labels()}}.}
 
 \item{test}{The claim's \code{test}.}
-
-\item{configs}{malariasimulation configurations to draw.}
 }
 \description{
-The value of each metric against EIR in magenta and in each malariasimulation
-configuration: one point per replicate and a line through the means, so the size
-of a relative difference can be read against the level and the trend.
+The value of each metric against EIR: one point per replicate and a line through
+the means (fleet is deterministic, so a line only).
 }

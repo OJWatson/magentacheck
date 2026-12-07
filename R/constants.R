@@ -31,5 +31,5 @@ CONFIGS <- c(parity = "mosquito ODE", parity_imos = "individual mosquitoes")
 
 #' @rdname constants
 #' @export
-MODEL_COLOURS <- c(magenta = "#c51b7d", "malariasimulation, mosquito ODE" = "#08306b",
-                   "malariasimulation, individual mosquitoes" = "#6baed6")
+MODEL_COLOURS <- c(magenta = "#c51b7d", "magenta aligned" = "#e08214",
+                   malariasimulation = "#08306b", fleet = "#238b45")

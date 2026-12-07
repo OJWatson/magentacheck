@@ -7,15 +7,19 @@
 scoreboard_md(
   ev,
   claims = read_claims(),
-  link_prefix = "articles/evidence.html"
+  link_prefix = "articles/evidence.html",
+  aligned = NULL
 )
 }
 \arguments{
-\item{ev}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}}.}
+\item{ev}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}} for magenta as it is.}
 
 \item{claims}{The register, from \code{\link[=read_claims]{read_claims()}}.}
 
 \item{link_prefix}{Prefix for links to each claim's evidence section.}
+
+\item{aligned}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}} for magenta aligned with
+malariasimulation, or NULL.}
 }
 \description{
 Render the scoreboard
