@@ -16,6 +16,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="articles/evidence.html">Evidence</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/mosquitoes.html">Individual mosquitoes</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
@@ -72,7 +73,7 @@
 <li>Adult mosquitoes follow malariasimulation’s default ODE.</li>
 </ul></li>
 <li>
-<strong>parity_imos</strong>: the same with adult mosquitoes as individuals (<code>individual_mosquitoes = TRUE</code>), as in magenta. The scoreboard gives a second verdict against it. It is not the reference because malariasimulation’s individual mosquitoes do not hold its own equilibrium: an infected mosquito becomes infectious after an exponential delay with mean <code>dem</code> (<code>log_uniform(n, dem)</code>), where the equilibrium and the ODE use a fixed delay of <code>dem</code> days. More mosquitoes survive an exponential delay (1 / (1 + mu dem), about 0.43, against exp(-mu dem), about 0.27), so the sporozoite rate sits 37 to 80% above the ODE’s from the first year, with the same mosquito density, and the realised EIR is 11.6 at a target of 8. magenta’s individual mosquitoes match the ODE.</li>
+<strong>parity_imos</strong>: the same with adult mosquitoes as individuals (<code>individual_mosquitoes = TRUE</code>), as in magenta. It has its own page and is the comparison for the speed claim, since both then have individual mosquitoes. It is not the reference because malariasimulation’s individual mosquitoes do not hold its own equilibrium: an infected mosquito becomes infectious after an exponential delay with mean <code>dem</code> (<code>log_uniform(n, dem)</code>), where the equilibrium and the ODE use a fixed delay of <code>dem</code> days. More mosquitoes survive an exponential delay (1 / (1 + mu dem), about 0.43, against exp(-mu dem), about 0.27), so the sporozoite rate sits 37 to 80% above the ODE’s from the first year, with the same mosquito density, and the realised EIR is 11.6 at a target of 8. magenta’s individual mosquitoes match the ODE.</li>
 <li>
 <strong>default</strong>: malariasimulation’s AL prophylaxis, no age limit, mosquito ODE. Banked for the transmission group only, to show how much of any gap is these choices.</li>
 </ul><p>NMF is off in magenta (the default, <code>nmf_list_create(nmf_flag = FALSE)</code>).</p>

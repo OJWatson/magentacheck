@@ -11,7 +11,8 @@ against the level and the trend.
 plot_values(
   labels,
   test,
-  grid = utils::read.csv(file.path(mc_root(), "grid.csv"))
+  grid = utils::read.csv(file.path(mc_root(), "grid.csv")),
+  configs = labels[["config"]]
 )
 ```
 
@@ -24,3 +25,7 @@ plot_values(
   - test:
     
     The claim's `test`.
+
+  - configs:
+    
+    malariasimulation configurations to draw.

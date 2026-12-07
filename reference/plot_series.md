@@ -6,7 +6,7 @@ list `series` in their test.
 ## Usage
 
 ``` r
-plot_series(labels, scenarios, metrics)
+plot_series(labels, scenarios, metrics, configs = labels[["config"]])
 ```
 
 ## Arguments
@@ -18,3 +18,7 @@ plot_series(labels, scenarios, metrics)
   - scenarios, metrics:
     
     Scenarios and whole-population metrics to draw.
+
+  - configs:
+    
+    malariasimulation configurations to draw.

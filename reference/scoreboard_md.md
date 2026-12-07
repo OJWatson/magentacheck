@@ -8,8 +8,7 @@ Render the scoreboard
 scoreboard_md(
   ev,
   claims = read_claims(),
-  link_prefix = "articles/evidence.html",
-  ev_alt = NULL
+  link_prefix = "articles/evidence.html"
 )
 ```
 
@@ -17,7 +16,7 @@ scoreboard_md(
 
   - ev:
     
-    Output of `evaluate_claims()` against the primary configuration.
+    Output of `evaluate_claims()`.
 
   - claims:
     
@@ -26,8 +25,3 @@ scoreboard_md(
   - link\_prefix:
     
     Prefix for links to each claim's evidence section.
-
-  - ev\_alt:
-    
-    Optional `evaluate_claims()` against the other configuration, shown
-    as a second verdict column.

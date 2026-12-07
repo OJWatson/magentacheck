@@ -40,5 +40,6 @@
   - `write_label()` `read_label()` : Write and read the stored tables
     for one label
   - `mc_root()` : Repository root
-  - `CHUNK_DAYS` `WINDOW` `BANDS` `BAND_METRICS` `REFERENCE` `CONFIGS` :
-    Constants shared by the run, collect and compare code
+  - `CHUNK_DAYS` `WINDOW` `BANDS` `BAND_METRICS` `REFERENCE` `CONFIGS`
+    `MODEL_COLOURS` : Constants shared by the run, collect and compare
+    code
