@@ -57,7 +57,7 @@
 <h2 id="scoreboard">Scoreboard<a class="anchor" aria-label="anchor" href="#scoreboard"></a>
 </h2>
 <p>Each claim links to its figures on the <a href="https://ojwatson.github.io/magentacheck/articles/evidence.html">evidence page</a>.</p>
-<!-- BEGIN scoreboard --><p>magenta <strong>1466b16</strong> against malariasimulation <strong>3.0.0</strong> (parity configuration, mosquito ODE), 37 claims: 12 pass, 23 fail. Aligned with malariasimulation (magenta <strong>feaf9f6</strong> with five biting groups and one infection draw per bitten person-day): 16 pass, 19 fail.</p>
+<!-- BEGIN scoreboard --><p>magenta <strong>1466b16</strong> against malariasimulation <strong>3.0.0</strong> (parity configuration, mosquito ODE), 36 claims: 12 pass, 23 fail. Aligned with malariasimulation (magenta <strong>feaf9f6</strong> with five biting groups and one infection draw per bitten person-day): 16 pass, 19 fail.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -299,34 +299,27 @@
 <td>equivalent within 3% in 1 of 2 cells, different in 0; median difference 1.2%, largest +1.6% at clin_all, eir8_n1e4; a magenta run is outside malariasimulation’s replicate band in 60% of cells, a malariasimulation run in 30% (eir64_n1e4 left out, EIR off target)</td>
 </tr>
 <tr class="odd">
-<td>reported</td>
-<td>reported</td>
-<td><a href="https://ojwatson.github.io/magentacheck/articles/evidence.html#intervention-impact">intervention-impact</a></td>
-<td>none, the reductions are reported, not tested</td>
-<td>reductions in magenta are -58 to -6 percentage points from malariasimulation’s over 24 cells; furthest for sev_all at eir64_itn_irs, 27% against 85%</td>
-</tr>
-<tr class="even">
 <td>pass</td>
 <td>pass</td>
 <td><a href="https://ojwatson.github.io/magentacheck/articles/evidence.html#replicate-spread">replicate-spread</a></td>
 <td>ratio of between-replicate SDs inside its 95% F interval in at least 90% of cells (realised EIR, PfPR2-10, clinical and severe incidence at every EIR)</td>
 <td>SD ratio 0.51 to 1.98; outside the 95% interval in 0 of 32 cells (eir0.5 left out, EIR off target)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>FAIL</strong></td>
 <td><strong>FAIL</strong></td>
 <td><a href="https://ojwatson.github.io/magentacheck/articles/evidence.html#burn-in">burn-in</a></td>
 <td>slope over years 4-10 no more than 0.5% per year (plus noise) for realised EIR, PfPR2-10, clinical and severe incidence at every EIR</td>
 <td>magenta flat in 31 of 32 cells, largest +1.09%/yr (sev_all, eir4); malariasimulation flat in 32, largest +1.33%/yr (sev_all, eir1) (eir0.5 left out, EIR off target)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>untested</td>
 <td>untested</td>
 <td><a href="https://ojwatson.github.io/magentacheck/articles/evidence.html#seed-reproducible">seed-reproducible</a></td>
 <td>identical outputs from two runs with the same seed</td>
 <td>needs a repeat run of one scenario with the same seed</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>pass</td>
 <td>pass</td>
 <td><a href="https://ojwatson.github.io/magentacheck/articles/evidence.html#speed">speed</a></td>

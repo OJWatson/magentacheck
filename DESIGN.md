@@ -66,8 +66,9 @@ way. malariasimulation gives each person a net and sprays houses.
 magenta runs its deterministic model with the coverage to get mosquito
 death and feeding rates over time, and drives the individual model with
 those, so there is no personal protection. The insecticide sprayed is
-not matched either. The reductions are shown for both models and no
-equivalence is claimed.
+not matched either. The intervention scenarios are run but left off the
+register for now: magenta’s nets and spraying need a closer comparison
+first.
 
 SMC is left out. magenta has no SMC.
 

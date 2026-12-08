@@ -70,7 +70,7 @@
 <strong>fleet</strong> (green), Pete Winskill’s deterministic twin of malariasimulation.</li>
 </ul>
 <p>For each claim the first figure has the values, one point per replicate and a line through the means. The second has magenta’s and magenta aligned’s difference from malariasimulation with its 90% confidence interval. A point is filled when the interval is inside the claim’s tolerance (the dashed lines), a cross when it is wholly outside and open when the runs cannot tell. A claim passes when at least 90% of its cells are filled and none is a cross. Scenarios where a run misses its requested EIR by more than 2% are left out of the comparisons for that run.</p>
-<p>magenta <strong>1466b16</strong> against malariasimulation <strong>3.0.0</strong> (parity configuration, mosquito ODE), 37 claims: 12 pass, 23 fail. Aligned with malariasimulation (magenta <strong>feaf9f6</strong> with five biting groups and one infection draw per bitten person-day): 16 pass, 19 fail.</p>
+<p>magenta <strong>1466b16</strong> against malariasimulation <strong>3.0.0</strong> (parity configuration, mosquito ODE), 36 claims: 12 pass, 23 fail. Aligned with malariasimulation (magenta <strong>feaf9f6</strong> with five biting groups and one infection draw per bitten person-day): 16 pass, 19 fail.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -312,34 +312,27 @@
 <td>equivalent within 3% in 1 of 2 cells, different in 0; median difference 1.2%, largest +1.6% at clin_all, eir8_n1e4; a magenta run is outside malariasimulation’s replicate band in 60% of cells, a malariasimulation run in 30% (eir64_n1e4 left out, EIR off target)</td>
 </tr>
 <tr class="odd">
-<td>reported</td>
-<td>reported</td>
-<td><a href="#intervention-impact">intervention-impact</a></td>
-<td>none, the reductions are reported, not tested</td>
-<td>reductions in magenta are -58 to -6 percentage points from malariasimulation’s over 24 cells; furthest for sev_all at eir64_itn_irs, 27% against 85%</td>
-</tr>
-<tr class="even">
 <td>pass</td>
 <td>pass</td>
 <td><a href="#replicate-spread">replicate-spread</a></td>
 <td>ratio of between-replicate SDs inside its 95% F interval in at least 90% of cells (realised EIR, PfPR2-10, clinical and severe incidence at every EIR)</td>
 <td>SD ratio 0.51 to 1.98; outside the 95% interval in 0 of 32 cells (eir0.5 left out, EIR off target)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>FAIL</strong></td>
 <td><strong>FAIL</strong></td>
 <td><a href="#burn-in">burn-in</a></td>
 <td>slope over years 4-10 no more than 0.5% per year (plus noise) for realised EIR, PfPR2-10, clinical and severe incidence at every EIR</td>
 <td>magenta flat in 31 of 32 cells, largest +1.09%/yr (sev_all, eir4); malariasimulation flat in 32, largest +1.33%/yr (sev_all, eir1) (eir0.5 left out, EIR off target)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>untested</td>
 <td>untested</td>
 <td><a href="#seed-reproducible">seed-reproducible</a></td>
 <td>identical outputs from two runs with the same seed</td>
 <td>needs a repeat run of one scenario with the same seed</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>pass</td>
 <td>pass</td>
 <td><a href="#speed">speed</a></td>
@@ -608,222 +601,6 @@
 <p>Results hold at 10,000 people as at 100,000.</p>
 <p><em>Criterion:</em> PfPR2-10 and clinical incidence equivalent within 3% at EIR 8 and 64 with 10,000 people.<br><em>magenta:</em> <strong>FAIL</strong>. equivalent within 3% in 1 of 2 cells, different in 0; median difference 1.2%, largest +1.6% at clin_all, eir8_n1e4; a magenta run is outside malariasimulation’s replicate band in 60% of cells, a malariasimulation run in 30% (eir64_n1e4 left out, EIR off target).<br><em>magenta aligned:</em> pass. equivalent within 3% in 2 of 2 cells, different in 0; median difference 0.8%, largest +1.0% at clin_all, eir8_n1e4; a magenta run is outside malariasimulation’s replicate band in 31% of cells, a malariasimulation run in 30% (eir64_n1e4 left out, EIR off target).</p>
 <p><img src="evidence_files/figure-html/val-population-size-1.png" class="r-plt" alt="" width="768"><img src="evidence_files/figure-html/fig-population-size-1.png" class="r-plt" alt="" width="768"></p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="interventions">Interventions<a class="anchor" aria-label="anchor" href="#interventions"></a>
-</h2>
-<div class="section level3">
-<h3 id="intervention-impact">intervention-impact<a class="anchor" aria-label="anchor" href="#intervention-impact"></a>
-</h3>
-<p>ITNs and IRS lower PfPR, clinical and severe incidence by a similar amount in both models.</p>
-<p><em>Criterion:</em> none, the reductions are reported, not tested.<br><em>magenta:</em> reported. reductions in magenta are -58 to -6 percentage points from malariasimulation’s over 24 cells; furthest for sev_all at eir64_itn_irs, 27% against 85%.<br><em>magenta aligned:</em> reported. reductions in magenta are -59 to -7 percentage points from malariasimulation’s over 24 cells; furthest for sev_all at eir64_itn_irs, 26% against 85%.</p>
-<p>The two models do not implement nets and spraying the same way, so no equivalence is claimed. malariasimulation gives each person a net that ages and is lost, and sprays houses in rounds. magenta runs its deterministic model with the coverage to get the mosquito death and feeding rates over time and drives the individual model with those. Both are set up as magenta’s <code>site_to_pipeline()</code> and a malariasimulation site run would be: 60% net use held steady by yearly distributions and 60% spraying each year from year 5, with the same net and vector parameters, and net efficacy in magenta held at its mean over a net’s life. The insecticide sprayed is not matched: each model has its own killing, repellency and decay parameters. The reduction is 1 - (mean of years 7 to 10) / (mean of years 2 to 5).</p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Scenario</th>
-<th align="left">Metric</th>
-<th align="right">magenta</th>
-<th align="right">magenta aligned</th>
-<th align="right">malariasimulation</th>
-<th align="right">fleet</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">eir64_irs</td>
-<td align="left">clin_all</td>
-<td align="right">40%</td>
-<td align="right">38%</td>
-<td align="right">87%</td>
-<td align="right">87%</td>
-</tr>
-<tr class="even">
-<td align="left">eir64_irs</td>
-<td align="left">clin_u5</td>
-<td align="right">41%</td>
-<td align="right">40%</td>
-<td align="right">87%</td>
-<td align="right">87%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir64_irs</td>
-<td align="left">pfpr_2_10</td>
-<td align="right">28%</td>
-<td align="right">28%</td>
-<td align="right">75%</td>
-<td align="right">75%</td>
-</tr>
-<tr class="even">
-<td align="left">eir64_irs</td>
-<td align="left">sev_all</td>
-<td align="right">15%</td>
-<td align="right">15%</td>
-<td align="right">64%</td>
-<td align="right">65%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir64_itn</td>
-<td align="left">clin_all</td>
-<td align="right">24%</td>
-<td align="right">23%</td>
-<td align="right">45%</td>
-<td align="right">43%</td>
-</tr>
-<tr class="even">
-<td align="left">eir64_itn</td>
-<td align="left">clin_u5</td>
-<td align="right">25%</td>
-<td align="right">25%</td>
-<td align="right">47%</td>
-<td align="right">45%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir64_itn</td>
-<td align="left">pfpr_2_10</td>
-<td align="right">16%</td>
-<td align="right">16%</td>
-<td align="right">37%</td>
-<td align="right">34%</td>
-</tr>
-<tr class="even">
-<td align="left">eir64_itn</td>
-<td align="left">sev_all</td>
-<td align="right">7%</td>
-<td align="right">6%</td>
-<td align="right">14%</td>
-<td align="right">11%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir64_itn_irs</td>
-<td align="left">clin_all</td>
-<td align="right">56%</td>
-<td align="right">55%</td>
-<td align="right">95%</td>
-<td align="right">95%</td>
-</tr>
-<tr class="even">
-<td align="left">eir64_itn_irs</td>
-<td align="left">clin_u5</td>
-<td align="right">56%</td>
-<td align="right">56%</td>
-<td align="right">96%</td>
-<td align="right">95%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir64_itn_irs</td>
-<td align="left">pfpr_2_10</td>
-<td align="right">40%</td>
-<td align="right">40%</td>
-<td align="right">89%</td>
-<td align="right">89%</td>
-</tr>
-<tr class="even">
-<td align="left">eir64_itn_irs</td>
-<td align="left">sev_all</td>
-<td align="right">27%</td>
-<td align="right">26%</td>
-<td align="right">85%</td>
-<td align="right">84%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir8_irs</td>
-<td align="left">clin_all</td>
-<td align="right">69%</td>
-<td align="right">68%</td>
-<td align="right">99%</td>
-<td align="right">99%</td>
-</tr>
-<tr class="even">
-<td align="left">eir8_irs</td>
-<td align="left">clin_u5</td>
-<td align="right">70%</td>
-<td align="right">70%</td>
-<td align="right">99%</td>
-<td align="right">99%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir8_irs</td>
-<td align="left">pfpr_2_10</td>
-<td align="right">57%</td>
-<td align="right">57%</td>
-<td align="right">97%</td>
-<td align="right">97%</td>
-</tr>
-<tr class="even">
-<td align="left">eir8_irs</td>
-<td align="left">sev_all</td>
-<td align="right">53%</td>
-<td align="right">52%</td>
-<td align="right">98%</td>
-<td align="right">99%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir8_itn</td>
-<td align="left">clin_all</td>
-<td align="right">47%</td>
-<td align="right">46%</td>
-<td align="right">78%</td>
-<td align="right">77%</td>
-</tr>
-<tr class="even">
-<td align="left">eir8_itn</td>
-<td align="left">clin_u5</td>
-<td align="right">48%</td>
-<td align="right">48%</td>
-<td align="right">80%</td>
-<td align="right">79%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir8_itn</td>
-<td align="left">pfpr_2_10</td>
-<td align="right">36%</td>
-<td align="right">36%</td>
-<td align="right">70%</td>
-<td align="right">68%</td>
-</tr>
-<tr class="even">
-<td align="left">eir8_itn</td>
-<td align="left">sev_all</td>
-<td align="right">31%</td>
-<td align="right">32%</td>
-<td align="right">64%</td>
-<td align="right">62%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir8_itn_irs</td>
-<td align="left">clin_all</td>
-<td align="right">85%</td>
-<td align="right">84%</td>
-<td align="right">100%</td>
-<td align="right">100%</td>
-</tr>
-<tr class="even">
-<td align="left">eir8_itn_irs</td>
-<td align="left">clin_u5</td>
-<td align="right">86%</td>
-<td align="right">85%</td>
-<td align="right">100%</td>
-<td align="right">100%</td>
-</tr>
-<tr class="odd">
-<td align="left">eir8_itn_irs</td>
-<td align="left">pfpr_2_10</td>
-<td align="right">75%</td>
-<td align="right">75%</td>
-<td align="right">99%</td>
-<td align="right">99%</td>
-</tr>
-<tr class="even">
-<td align="left">eir8_itn_irs</td>
-<td align="left">sev_all</td>
-<td align="right">74%</td>
-<td align="right">73%</td>
-<td align="right">100%</td>
-<td align="right">100%</td>
-</tr>
-</tbody>
-</table>
-<p><img src="evidence_files/figure-html/series-intervention-impact-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 </div>
 <div class="section level2">
