@@ -1,5 +1,6 @@
 model: magenta
 sha: 1466b16f9bb023c5e49da537a7d9535271f24114
+configs: default
 installed: OJWatson/magenta@1466b16f9bb023c5e49da537a7d9535271f24114
 scenarios:
 - eir0.5

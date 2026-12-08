@@ -51,7 +51,7 @@ summarise_run <- function(r, window = WINDOW) {
   omega <- vapply(sn, `[[`, numeric(1), "omega")
   if (mc[1] == "magenta") {
     g <- data.frame(realised_eir = 365 * pr$inf_bites / (pr$days * N) / omega,
-      m = r$snaps[[1]]$mos_n / N,
+      m = vapply(sn, function(x) x$mos_n %||% NA_real_, numeric(1)) / N,
       kappa = vapply(sn, function(x) if (is.null(x$kappa_lag)) NA_real_ else x$kappa_lag, numeric(1)),
       z = pr$inf_bites / pr$bites,
       clin_all = 365 * pr$inc_all, clin_u5 = 365 * pr$inc_05,
