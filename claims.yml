@@ -302,26 +302,6 @@
   criterion: PfPR2-10 and clinical incidence equivalent within 3% at EIR 8 and 64 with 10,000 people
   test: {type: equivalence, metric: [pfpr_2_10, clin_all], group: size, tol: 0.03}
 
-# -------------------------------------------------------------- interventions
-
-- id: intervention-impact
-  section: Interventions
-  claim: ITNs and IRS lower PfPR, clinical and severe incidence by a similar amount in both models.
-  criterion: none, the reductions are reported, not tested
-  test: {type: report, metric: [pfpr_2_10, clin_all, clin_u5, sev_all], group: interventions, pre: [2, 5], post: [7, 10],
-         series: [realised_eir, pfpr_2_10]}
-  note: >
-    The two models do not implement nets and spraying the same way, so no equivalence
-    is claimed. malariasimulation gives each person a net that ages and is lost, and
-    sprays houses in rounds. magenta runs its deterministic model with the coverage
-    to get the mosquito death and feeding rates over time and drives the individual
-    model with those. Both are set up as magenta's `site_to_pipeline()` and a
-    malariasimulation site run would be: 60% net use held steady by yearly
-    distributions and 60% spraying each year from year 5, with the same net and
-    vector parameters, and net efficacy in magenta held at its mean over a net's
-    life. The insecticide sprayed is not matched: each model has its own killing,
-    repellency and decay parameters. The reduction is 1 - (mean of years 7 to 10) / (mean of years 2 to 5).
-
 # ------------------------------------------------------------- stochastic behaviour
 
 - id: replicate-spread
