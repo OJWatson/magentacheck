@@ -20,8 +20,6 @@ outside_band(x, ref, tol = 0, k = BAND_K)
 replicate_band(ref, tol = 0, k = BAND_K)
 
 BAND_K
-
-SE_K
 ```
 
 ## Arguments

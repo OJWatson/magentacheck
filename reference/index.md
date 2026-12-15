@@ -28,13 +28,16 @@
 
   - `compare_cells()` : Compare magenta replicates with the bank, cell
     by cell
-  - `equivalence()` `EQ_K` `EQ_SHARE` : Equivalence of magenta and
-    malariasimulation in each cell
-  - `outside_rates()` `outside_band()` `replicate_band()` `BAND_K`
-    `SE_K` : Replicate band and held-out replicate rate
+  - `equivalence()` : Equivalence of magenta and malariasimulation in
+    each cell
+  - `pool_cells()` `claim_verdict()` : Pool a claim's cells into one
+    verdict
+  - `outside_rates()` `outside_band()` `replicate_band()` `BAND_K` :
+    Replicate band and held-out replicate rate
   - `rep_matrix()` : Replicates as a matrix
-  - `spread_ratio()` : Between-replicate spread check
-  - `window_drift()` : Drift over the comparison window
+  - `spread_ratio()` `spread_pool()` : Between-replicate spread check
+  - `window_halves()` : Means over the two halves of the comparison
+    window
 
 ## Stored runs
 

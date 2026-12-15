@@ -9,7 +9,8 @@ scoreboard_md(
   ev,
   claims = read_claims(),
   link_prefix = "articles/evidence.html",
-  aligned = NULL
+  aligned = NULL,
+  self = NULL
 )
 ```
 
@@ -31,3 +32,8 @@ scoreboard_md(
     
     Output of `evaluate_claims()` for magenta aligned with
     malariasimulation, or NULL.
+
+  - self:
+    
+    Output of `evaluate_claims()` for malariasimulation against itself
+    (ms v ms), or NULL.

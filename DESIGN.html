@@ -106,22 +106,24 @@
 <div class="section level2">
 <h2 id="claims-and-criteria-claimsyml">Claims and criteria (<code>claims.yml</code>)<a class="anchor" aria-label="anchor" href="#claims-and-criteria-claimsyml"></a></h2>
 <p>Each claim names a test. The verdict is computed.</p>
+<ul><li><p><strong>target</strong>: realised EIR against the requested EIR, in the perennial scenarios without interventions (transmission, treatment and size groups). Each scenario is a cell with <code>d = realised / requested - 1</code>, judged by the equivalence rule below with a 2% tolerance, and the verdict is magenta’s. Scenarios where malariasimulation, over all its replicates, is different from the request are left out of the equivalence, spread and drift claims, so magenta, magenta aligned and ms v ms are scored on the same cells. A magenta run that misses its target shows here and in the claims that follow. Seasonality, nets, spraying and a change in treatment move the EIR away from the request by design, so those scenarios are compared as run.</p></li>
+<li>
+<p><strong>equivalence</strong>: a cell is one scenario × metric × age band. In each cell magenta’s relative difference from malariasimulation, <code>d = mean_magenta / mean_ms - 1</code>, has a delta-method standard error from the two sets of 10 replicates and a 90% confidence interval from the t distribution with Welch-Satterthwaite degrees of freedom. The cell’s tolerance is the claim’s, widened to <code>noise_margin</code> (1) times malariasimulation’s replicate SD over its mean where that is larger: a difference smaller than one run’s spread is within malariasimulation’s own run-to-run variation. A claim with an absolute tolerance would use the SD itself. The cell is equivalent when the interval is inside its tolerance (the two one-sided tests at 5%), different when it is wholly outside, and undecided otherwise. The level and margin are in <code>params.yml</code>.</p>
+<p>A claim pools its cells: the Paule-Mandel random-effects mean of <code>d</code>, its 90% interval, and τ, the SD of <code>d</code> between cells beyond what their standard errors explain. The claim</p>
 <ul><li>
-<strong>target</strong>: realised EIR against the requested EIR in each model, in the perennial scenarios without interventions (transmission, treatment and size groups). A model is on target in a scenario when the 90% CI of realised / requested - 1 is inside 2%. This claim is evaluated first, and scenarios where either model is not shown to be on target are left out of the equivalence, spread and drift claims: the models are only compared when they deliver the same transmission. Seasonality, nets, spraying and a change in treatment move the EIR away from the request by design, so those scenarios are compared as run.</li>
+<strong>fails</strong> when the pooled interval is wholly outside the claim’s tolerance, or a cell is different with a Bonferroni interval over the claim’s k cells (<code>qt(1 - 0.1 / (2k), df)</code>);</li>
 <li>
-<strong>equivalence</strong>: a cell is one scenario × metric × age band. In each cell magenta’s relative difference from malariasimulation, <code>d = mean_magenta / mean_ms - 1</code>, has a 90% confidence interval from the two sets of 10 replicates. The cell is equivalent when the interval is inside the claim’s tolerance (the two one-sided tests at 5%), different when it is wholly outside, and undecided otherwise. A claim passes when at least 90% of its cells are equivalent and none is different.</li>
-<li>
-<strong>spread</strong>: ratio of the between-replicate SDs, against its 95% F interval. A claim passes when no more than 10% of cells fall outside.</li>
-<li>
-<strong>drift</strong>: per-replicate slope over years 4 to 10, in both models. A cell is flat within 0.5% per year plus noise. A claim passes when magenta is flat in every cell where malariasimulation is.</li>
-<li>
-<strong>runtime</strong>: mean minutes per run, magenta over malariasimulation.</li>
-<li>
-<strong>report</strong>: the relative reduction after an intervention in each model. Shown, not tested.</li>
-<li>
-<strong>pending</strong>: not measurable yet.</li>
+<strong>passes</strong> when the pooled interval is inside the tolerance, τ is at most half the tolerance (no pattern left across cells) and no cell is different;</li>
+<li>is <strong>inconclusive</strong> otherwise, and underpowered when the median cell interval half-width is wider than the median cell tolerance.</li>
+</ul></li>
+<li><p><strong>ms v ms</strong>: every claim is also scored for malariasimulation against itself, its odd replicates against its even ones, by the same rule. It shows what noise alone gives. With 5 replicates against 5 its intervals are wider than magenta’s, so it is a conservative yardstick.</p></li>
+<li><p><strong>spread</strong>: ratio of the between-replicate SDs in each cell, with its 95% F interval. The claim pools them: the geometric mean ratio with its 90% interval from the F distribution, with the degrees of freedom of all the scenarios’ replicates (metrics of one scenario share runs, so add none). It passes when the interval is inside the claim’s bounds, fails when it is wholly outside and is inconclusive otherwise.</p></li>
+<li><p><strong>drift</strong>: whether magenta’s difference from malariasimulation is the same in the two halves of the window (years 4 to 7 and 7 to 10). In each replicate the mean over the second half is divided by the mean over the first, and a cell is the relative difference of that ratio between the models, <code>(1 + d_second) / (1 + d_first) - 1</code>. Cells and the claim are judged by the equivalence rule with the claim’s tolerance.</p></li>
+<li><p><strong>runtime</strong>: mean minutes per run, magenta over malariasimulation.</p></li>
+<li><p><strong>report</strong>: the relative reduction after an intervention in each model. Shown, not tested.</p></li>
+<li><p><strong>pending</strong>: not measurable yet.</p></li>
 </ul><p>Why not fleetcheck’s rule as it stands. fleetcheck scores a run against the band of the reference replicates (median ± 1.28 SD) and asks whether it falls outside no more often than a reference run does. Its replicates are 10,000 people, so the band is wide. These are 100,000: the replicate SD is about 0.5% of the mean, so a 1% difference puts a magenta run outside the band in half the cells, against about a quarter for a malariasimulation run, although a 1% difference does not matter in use. Scoring magenta’s mean over replicates against that band widened by a tolerance (the first version here) is the other way wrong: the mean of 10 runs is far less noisy than the band allows for, so almost anything passes. The equivalence test asks the question directly, is the difference smaller than the tolerance, and says when the runs cannot tell. fleetcheck’s rate is still given in each claim’s measured value, as a description of how detectable the difference is.</p>
-<p>Statuses are pass, fail, reported and untested, plus open, set by hand with a note when a claim passes but something material is unresolved. A claim whose group is only partly run is judged on the cells that exist, and the measured text says “k of n scenarios run”.</p>
+<p>Statuses are pass, fail, inconclusive, reported and untested, plus open, set by hand with a note when a claim passes but something material is unresolved. A claim whose group is only partly run is judged on the cells that exist, and the measured text says “k of n scenarios run”.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr class="header"><th>Claims</th>
 <th>Tolerance</th>
 </tr></thead><tbody><tr class="odd"><td>realised against requested EIR, realised EIR, kappa, PfPR2-10</td>
@@ -136,6 +138,10 @@
 <td>5%</td>
 </tr><tr class="even"><td>severe by age band</td>
 <td>10%</td>
+</tr><tr class="odd"><td>drift between the halves of the window</td>
+<td>2%</td>
+</tr><tr class="even"><td>replicate spread (pooled SD ratio)</td>
+<td>0.8 to 1.25</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="still-to-decide">Still to decide<a class="anchor" aria-label="anchor" href="#still-to-decide"></a></h2>

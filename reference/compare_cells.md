@@ -4,7 +4,7 @@ A cell is one scenario, metric and age band. Each side is summarised by
 the mean and standard error over its replicates (each replicate is
 already a window mean). The difference is relative, `d = magenta /
 reference - 1`, with a delta-method standard error from both sides'
-between-replicate spread.
+between-replicate spread and Welch-Satterthwaite degrees of freedom.
 
 ## Usage
 
@@ -22,4 +22,5 @@ compare_cells(cand, ref)
 ## Value
 
 One row per cell: `scenario, metric, band, n_cand, n_ref, mean_cand,
-mean_ref, sd_cand, sd_ref, d, se`.
+mean_ref, sd_cand, sd_ref, d, se, df, noise`. `noise` is the reference's
+replicate SD on the scale of `d` (its coefficient of variation).
