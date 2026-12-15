@@ -57,18 +57,31 @@ the adult mosquito population by the curve directly, so its EIR rises
 and falls earlier. The seasonal claim is therefore on whole-year means,
 and the evidence page shows both models through time.
 
-**Interventions.** Nets and spraying are set up as magenta’s
-`site_to_pipeline()` and a malariasimulation site run would be: 60% net
-use held steady by yearly distributions, 60% spraying each year, the
-same net parameters (fleetcheck’s), and net efficacy in magenta held at
-its mean over a net’s life. The models do not implement them the same
-way. malariasimulation gives each person a net and sprays houses.
-magenta runs its deterministic model with the coverage to get mosquito
-death and feeding rates over time, and drives the individual model with
-those, so there is no personal protection. The insecticide sprayed is
-not matched either. The intervention scenarios are run but left off the
-register for now: magenta’s nets and spraying need a closer comparison
-first.
+**Interventions.** Nets and spraying are set up in malariasimulation as
+magenta models them. magenta runs its deterministic model with the
+coverage to get the mosquito death and feeding rates, mosquito density
+and the share of bites on humans over time, and drives the individual
+model with those, so there is no personal protection. Its deterministic
+model keeps a fixed share of people covered. So in malariasimulation:
+
+  - nets (fleetcheck’s dn0, rn, rnm and half-life in both) are given
+    once, at year 5, to 60% of people and kept, with no decay, at the
+    efficacy magenta holds them at: its mean over a 5-year net life
+    (`itn_decay_clock = "constant"`);
+  - spraying covers the same 60% every year (inter-round correlation 1),
+    with malariasimulation’s logistic ls, ks and ms fitted to magenta’s
+    own IRS curves (repelling 0.6 and killing 0.86, half-life 6 months).
+    The fit is within 0.02 (repelling) and 0.05 (surviving) on every day
+    of the year, and the yearly mean chance a mosquito feeds and
+    survives is within 0.001;
+  - nets and spraying go to people independently, as magenta’s four
+    coverage groups.
+
+The bites taken in bed and indoors are malariasimulation’s An. gambiae
+values in both. What is left is how the models work: personal protection
+in malariasimulation and none in magenta’s individual model. The claim
+is on the reduction each model gives, from the years before the
+intervention to the years after it.
 
 SMC is left out. magenta has no SMC.
 
@@ -171,6 +184,12 @@ Metrics:
     S/D/A/U/T, `prev_micro`, IB, ICA, ICM, ID, IVA, IVM, and `b_inf`,
     `phi_clin`, `theta_sev`, `q_det` (from each person’s immunity).
 
+A label that holds only some grid groups lists them in `meta.yml`
+(`groups`), and its rows replace those groups’ in the most recent full
+label when it is newer (`latest_label()`), so a group can be rerun on
+its own: the intervention claims use `ms-3.0.0-interventions` and
+magenta `e182b77`, named on the scoreboard and above the claim.
+
 One label is about 1 to 2 MB, so the summaries are committed. The raw
 rds (about 125 kB per run) stay on the share.
 
@@ -241,6 +260,15 @@ Each claim names a test. The verdict is computed.
     Cells and the claim are judged by the equivalence rule with the
     claim’s tolerance.
 
+  - **reduction**: in each replicate, the relative reduction from the
+    years before an intervention to the years after it, 1 - mean after /
+    mean before. A cell is magenta’s mean reduction minus
+    malariasimulation’s, in percentage points, judged and pooled by the
+    equivalence rule with the tolerance in points (widened to
+    malariasimulation’s replicate SD of the reduction). A difference of
+    3 points is a difference in the level after the intervention of 3%
+    of the level before it.
+
   - **runtime**: mean minutes per run, magenta over malariasimulation.
 
   - **report**: the relative reduction after an intervention in each
@@ -268,16 +296,17 @@ set by hand with a note when a claim passes but something material is
 unresolved. A claim whose group is only partly run is judged on the
 cells that exist, and the measured text says “k of n scenarios run”.
 
-| Claims                                                                                                       | Tolerance   |
-| ------------------------------------------------------------------------------------------------------------ | ----------- |
-| realised against requested EIR, realised EIR, kappa, PfPR2-10                                                | 2%          |
-| m, age structure                                                                                             | 1%          |
-| sporozoite rate, clinical, infections, treated (all, under 5), treatment, seasonal, dynamics and size groups | 3%          |
-| severe (all, under 5)                                                                                        | 5%          |
-| prevalence, infections, clinical, states, immunity, b/phi/theta/q by age band                                | 5%          |
-| severe by age band                                                                                           | 10%         |
-| drift between the halves of the window                                                                       | 2%          |
-| replicate spread (pooled SD ratio)                                                                           | 0.8 to 1.25 |
+| Claims                                                                                                       | Tolerance           |
+| ------------------------------------------------------------------------------------------------------------ | ------------------- |
+| realised against requested EIR, realised EIR, kappa, PfPR2-10                                                | 2%                  |
+| m, age structure                                                                                             | 1%                  |
+| sporozoite rate, clinical, infections, treated (all, under 5), treatment, seasonal, dynamics and size groups | 3%                  |
+| severe (all, under 5)                                                                                        | 5%                  |
+| prevalence, infections, clinical, states, immunity, b/phi/theta/q by age band                                | 5%                  |
+| severe by age band                                                                                           | 10%                 |
+| drift between the halves of the window                                                                       | 2%                  |
+| reduction after nets and spraying (EIR, PfPR2-10, clinical)                                                  | 3 percentage points |
+| replicate spread (pooled SD ratio)                                                                           | 0.8 to 1.25         |
 
 ## Still to decide
 

@@ -10,14 +10,15 @@ the tolerance and fails when it is clearly outside;
 [Methods](https://ojwatson.github.io/magentacheck/articles/methods.md)
 has the rule.
 
-36 claims against malariasimulation 3.0.0 (parity configuration,
-mosquito ODE):
+37 claims against malariasimulation 3.0.0 (parity configuration,
+mosquito ODE; interventions from ms-3.0.0-interventions):
 
-  - **magenta** 1466b16: 14 pass, 12 fail, 9 inconclusive, 1 untested
-  - **magenta aligned** feaf9f6: 26 pass (2 open), 6 fail, 3
+  - **magenta** 1466b16, interventions e182b77: 15 pass, 12 fail, 9
     inconclusive, 1 untested
+  - **magenta aligned** feaf9f6, interventions e182b77: 27 pass (2
+    open), 6 fail, 3 inconclusive, 1 untested
   - **ms v ms**, malariasimulation’s odd replicates against its even
-    ones: 32 pass, 1 fail, 2 inconclusive, 1 untested
+    ones: 33 pass, 1 fail, 2 inconclusive, 1 untested
 
 <table>
 <colgroup>
@@ -407,6 +408,23 @@ mosquito ODE):
 <span class="pooled">−0.4%</span></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;"><strong>Interventions</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#intervention-reduction">intervention-reduction</a></td>
+<td style="text-align: left;">reduction within 3 points, 18 cells</td>
+<td style="text-align: left;"><span class="verdict pass">pass</span><br />
+<span class="pooled">−0.2 pts</span></td>
+<td style="text-align: left;"><span class="verdict pass">pass</span><br />
+<span class="pooled">−0.4 pts</span></td>
+<td style="text-align: left;"><span class="verdict pass">pass</span><br />
+<span class="pooled">−0.1 pts</span></td>
+</tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Stochastic behaviour</strong></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
@@ -477,7 +495,7 @@ EIR 1, 80% treated; aligned −0.1% (−0.4% to +0.2%), τ 0.8%, largest
 target · within 2% of the request, 17 cells · ms v ms +0.8%
 
 [![magenta delivers the EIR it is asked for, as malariasimulation
-does.](evidence_files/figure-html/eir-on-target.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//eir-on-target.png)
+does.](evidence_files/figure-html/eir-on-target.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//eir-on-target.png)
 
 **Note.** Both models are started at the equilibrium for the requested
 EIR. Scenarios where either model is not shown to be within 2% of it are
@@ -513,7 +531,7 @@ equivalence · within 2%, 9 cells · ms v ms −0.3%
 
 [![Realised EIR (adult equivalent) matches malariasimulation across
 transmission
-intensity.](evidence_files/figure-html/realised-eir.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//realised-eir.png)
+intensity.](evidence_files/figure-html/realised-eir.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//realised-eir.png)
 
 Cell counts
 
@@ -537,7 +555,7 @@ EIR 0.5; aligned −0.9% (−1.2% to −0.7%), τ 0.3%, largest −2.3% at EIR
 equivalence · within 2%, 9 cells · ms v ms −0.3%
 
 [![Human-to-mosquito infectivity (kappa) matches
-malariasimulation.](evidence_files/figure-html/kappa.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//kappa.png)
+malariasimulation.](evidence_files/figure-html/kappa.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//kappa.png)
 
 Cell counts
 
@@ -562,7 +580,7 @@ equivalence · within 1%, 9 cells · ms v ms +0.0%
 
 [![Mosquito density per adult-equivalent human (m) at equilibrium
 matches
-malariasimulation.](evidence_files/figure-html/mosquito-density.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//mosquito-density.png)
+malariasimulation.](evidence_files/figure-html/mosquito-density.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//mosquito-density.png)
 
 Cell counts
 
@@ -586,7 +604,7 @@ EIR 0.5; aligned −0.6% (−0.9% to −0.3%), τ 0.4%, largest −2.1% at EIR
 equivalence · within 3%, 9 cells · ms v ms −0.3%
 
 [![The sporozoite rate in biting mosquitoes matches
-malariasimulation.](evidence_files/figure-html/sporozoite-rate.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//sporozoite-rate.png)
+malariasimulation.](evidence_files/figure-html/sporozoite-rate.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//sporozoite-rate.png)
 
 Cell counts
 
@@ -613,7 +631,7 @@ equivalence · within 2%, 9 cells · ms v ms −0.1%
 
 [![Microscopy PfPR in 2-10 year olds matches malariasimulation across
 transmission
-intensity.](evidence_files/figure-html/pfpr-eir.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//pfpr-eir.png)
+intensity.](evidence_files/figure-html/pfpr-eir.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//pfpr-eir.png)
 
 Cell counts
 
@@ -637,7 +655,7 @@ EIR 128; aligned +0.5% (−0.2% to +1.2%), τ 1.2%, largest +2.6% at EIR
 equivalence · within 3%, 9 cells · ms v ms −0.3%
 
 [![Clinical incidence, all ages, matches
-malariasimulation.](evidence_files/figure-html/clinical-all.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//clinical-all.png)
+malariasimulation.](evidence_files/figure-html/clinical-all.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//clinical-all.png)
 
 Cell counts
 
@@ -661,7 +679,7 @@ EIR 128; aligned −0.5% (−1.3% to +0.4%), τ 1.5%, largest +2.4% at EIR
 equivalence · within 3%, 9 cells · ms v ms −0.1%
 
 [![Clinical incidence in under-fives matches
-malariasimulation.](evidence_files/figure-html/clinical-u5.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//clinical-u5.png)
+malariasimulation.](evidence_files/figure-html/clinical-u5.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//clinical-u5.png)
 
 Cell counts
 
@@ -685,7 +703,7 @@ EIR 128; aligned +1.1% (+0.1% to +2.1%), τ 1.7%, largest +4.6% at EIR
 equivalence · within 5%, 9 cells · ms v ms −0.3%
 
 [![Severe incidence, all ages, matches
-malariasimulation.](evidence_files/figure-html/severe-all.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//severe-all.png)
+malariasimulation.](evidence_files/figure-html/severe-all.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//severe-all.png)
 
 Cell counts
 
@@ -709,7 +727,7 @@ EIR 128; aligned −0.5% (−0.8% to −0.2%), τ 0.4%, largest −1.9% at EIR
 equivalence · within 3%, 9 cells · ms v ms −0.2%
 
 [![The incidence of new infections, all ages, matches
-malariasimulation.](evidence_files/figure-html/infections-all.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//infections-all.png)
+malariasimulation.](evidence_files/figure-html/infections-all.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//infections-all.png)
 
 Cell counts
 
@@ -733,7 +751,7 @@ EIR 128; aligned +0.5% (−0.2% to +1.2%), τ 1.2%, largest +2.4% at EIR
 equivalence · within 3%, 9 cells · ms v ms −0.3%
 
 [![The rate of treatment, all ages, matches
-malariasimulation.](evidence_files/figure-html/treated-all.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//treated-all.png)
+malariasimulation.](evidence_files/figure-html/treated-all.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//treated-all.png)
 
 Cell counts
 
@@ -757,7 +775,7 @@ EIR 128; aligned +0.7% (−0.7% to +2.0%), τ 2.3%, largest +4.9% at EIR
 equivalence · within 5%, 9 cells · ms v ms −0.5%
 
 [![Severe incidence in under-fives matches
-malariasimulation.](evidence_files/figure-html/severe-u5.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//severe-u5.png)
+malariasimulation.](evidence_files/figure-html/severe-u5.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//severe-u5.png)
 
 Cell counts
 
@@ -783,7 +801,7 @@ at age 1-2, EIR 128.
 equivalence · within 5%, 72 cells · ms v ms −0.1%
 
 [![Microscopy prevalence by age band matches
-malariasimulation.](evidence_files/figure-html/prevalence-age.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//prevalence-age.png)
+malariasimulation.](evidence_files/figure-html/prevalence-age.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//prevalence-age.png)
 
 Cell counts
 
@@ -807,7 +825,7 @@ at age 0-1, EIR 4.
 equivalence · within 5%, 72 cells · ms v ms −0.3%
 
 [![The incidence of new infections by age band matches
-malariasimulation.](evidence_files/figure-html/infections-age.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//infections-age.png)
+malariasimulation.](evidence_files/figure-html/infections-age.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//infections-age.png)
 
 Cell counts
 
@@ -831,7 +849,7 @@ at age 0-1, EIR 4.
 equivalence · within 5%, 72 cells · ms v ms −0.2%
 
 [![Clinical incidence by age band matches
-malariasimulation.](evidence_files/figure-html/clinical-age.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//clinical-age.png)
+malariasimulation.](evidence_files/figure-html/clinical-age.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//clinical-age.png)
 
 Cell counts
 
@@ -855,7 +873,7 @@ at age 40+, EIR 8.
 equivalence · within 10%, 72 cells · ms v ms −0.3%
 
 [![Severe incidence by age band matches
-malariasimulation.](evidence_files/figure-html/severe-age.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//severe-age.png)
+malariasimulation.](evidence_files/figure-html/severe-age.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//severe-age.png)
 
 **Note.** Severe cases are rare outside young children, so the counts in
 older bands are small and their intervals wide; the wider tolerance
@@ -885,7 +903,7 @@ S, age 1-2, EIR 128; aligned −0.6% (−0.9% to −0.3%), τ 2.4%, largest
 equivalence · within 5%, 233 cells · ms v ms +0.0%
 
 [![The share of each age band in S, D, A, U and T matches
-malariasimulation.](evidence_files/figure-html/states-age.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//states-age.png)
+malariasimulation.](evidence_files/figure-html/states-age.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//states-age.png)
 
 **Note.** malariasimulation has no prophylaxis state: a treated person
 returns to S and is protected there. magenta holds them in P, so
@@ -914,7 +932,7 @@ at age 40+, EIR 1.
 equivalence · within 1%, 72 cells · ms v ms −0.0%
 
 [![The population age structure matches
-malariasimulation.](evidence_files/figure-html/age-structure.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//age-structure.png)
+malariasimulation.](evidence_files/figure-html/age-structure.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//age-structure.png)
 
 **Note.** Both models have exponential lifetimes with a mean of 21
 years. magenta removes people at 100 years, so its ages are an
@@ -947,7 +965,7 @@ age 20-40, EIR 128; aligned −2.4% (−2.8% to −2.1%), τ 1.5%, largest
 equivalence · within 5%, 72 cells · ms v ms −0.0%
 
 [![Pre-erythrocytic immunity (IB) by age matches
-malariasimulation.](evidence_files/figure-html/immunity-ib.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//immunity-ib.png)
+malariasimulation.](evidence_files/figure-html/immunity-ib.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//immunity-ib.png)
 
 Cell counts
 
@@ -971,7 +989,7 @@ age 0-1, EIR 4.
 equivalence · within 5%, 72 cells · ms v ms −0.0%
 
 [![Acquired clinical immunity (ICA) by age matches
-malariasimulation.](evidence_files/figure-html/immunity-ica.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//immunity-ica.png)
+malariasimulation.](evidence_files/figure-html/immunity-ica.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//immunity-ica.png)
 
 Cell counts
 
@@ -996,7 +1014,7 @@ at age 0-1, EIR 0.5.
 equivalence · within 5%, 18 cells · ms v ms −0.2%
 
 [![Maternal clinical immunity (ICM) in infants matches
-malariasimulation.](evidence_files/figure-html/immunity-icm.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//immunity-icm.png)
+malariasimulation.](evidence_files/figure-html/immunity-icm.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//immunity-icm.png)
 
 Cell counts
 
@@ -1020,7 +1038,7 @@ age 0-1, EIR 128.
 equivalence · within 5%, 72 cells · ms v ms −0.0%
 
 [![Detection immunity (ID) by age matches
-malariasimulation.](evidence_files/figure-html/immunity-id.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//immunity-id.png)
+malariasimulation.](evidence_files/figure-html/immunity-id.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//immunity-id.png)
 
 Cell counts
 
@@ -1044,7 +1062,7 @@ age 0-1, EIR 128.
 equivalence · within 5%, 72 cells · ms v ms +0.0%
 
 [![Acquired severe-disease immunity (IVA) by age matches
-malariasimulation.](evidence_files/figure-html/immunity-iva.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//immunity-iva.png)
+malariasimulation.](evidence_files/figure-html/immunity-iva.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//immunity-iva.png)
 
 Cell counts
 
@@ -1070,7 +1088,7 @@ at age 0-1, EIR 0.5.
 equivalence · within 5%, 18 cells · ms v ms −0.1%
 
 [![Maternal severe-disease immunity (IVM) in infants matches
-malariasimulation.](evidence_files/figure-html/immunity-ivm.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//immunity-ivm.png)
+malariasimulation.](evidence_files/figure-html/immunity-ivm.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//immunity-ivm.png)
 
 Cell counts
 
@@ -1097,7 +1115,7 @@ at age 5-10, EIR 128.
 equivalence · within 5%, 72 cells · ms v ms +0.0%
 
 [![The probability an infectious bite infects (b) by age matches
-malariasimulation.](evidence_files/figure-html/prob-infection.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//prob-infection.png)
+malariasimulation.](evidence_files/figure-html/prob-infection.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//prob-infection.png)
 
 Cell counts
 
@@ -1122,7 +1140,7 @@ at age 40+, EIR 32.
 equivalence · within 5%, 72 cells · ms v ms +0.0%
 
 [![The probability an infection is clinical (phi) by age matches
-malariasimulation.](evidence_files/figure-html/prob-clinical.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//prob-clinical.png)
+malariasimulation.](evidence_files/figure-html/prob-clinical.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//prob-clinical.png)
 
 **Note.** Open because phi is 6 to 7% lower in magenta in 15 to 40 year
 olds at EIR 32 and 64, outside the band. malariasimulation puts people
@@ -1153,7 +1171,7 @@ at age 15-20, EIR 64.
 equivalence · within 5%, 72 cells · ms v ms +0.1%
 
 [![The probability an infection is severe (theta) by age matches
-malariasimulation.](evidence_files/figure-html/prob-severe.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//prob-severe.png)
+malariasimulation.](evidence_files/figure-html/prob-severe.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//prob-severe.png)
 
 **Note.** Open because theta is 12 to 17% lower in magenta in 15 to 40
 year olds at EIR 32 and 64, outside the band. This is the biting
@@ -1186,7 +1204,7 @@ equivalence · within 5%, 72 cells · ms v ms +0.0%
 
 [![The probability an asymptomatic infection is detected by microscopy
 (q) by age matches
-malariasimulation.](evidence_files/figure-html/prob-detect.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//prob-detect.png)
+malariasimulation.](evidence_files/figure-html/prob-detect.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//prob-detect.png)
 
 Cell counts
 
@@ -1215,7 +1233,7 @@ equivalence · within 3%, 12 cells · ms v ms −0.2%
 
 [![PfPR and clinical incidence match malariasimulation with no treatment
 and with 80%
-treatment.](evidence_files/figure-html/treatment-coverage.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//treatment-coverage.png)
+treatment.](evidence_files/figure-html/treatment-coverage.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//treatment-coverage.png)
 
 Cell counts
 
@@ -1241,7 +1259,7 @@ PfPR 2–10, EIR 64, Sahelian season; aligned −2.3% (−3.9% to −0.7%), τ
 equivalence · within 3%, 12 cells · ms v ms +0.0%
 
 [![PfPR and clinical incidence match malariasimulation under seasonal
-transmission.](evidence_files/figure-html/seasonal.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//seasonal.png)
+transmission.](evidence_files/figure-html/seasonal.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//seasonal.png)
 
 **Note.** The claim is on means over whole years. Within the year the
 two differ: malariasimulation’s rainfall sets the larval carrying
@@ -1274,7 +1292,7 @@ equivalence · within 3%, 4 cells · ms v ms −0.0%
 
 [![PfPR and clinical incidence follow malariasimulation when treatment
 coverage rises
-mid-run.](evidence_files/figure-html/treatment-change.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//treatment-change.png)
+mid-run.](evidence_files/figure-html/treatment-change.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//treatment-change.png)
 
 **Note.** The comparison window (years 4 to 10) spans the change, so
 this tests the response as well as the new level. The evidence page
@@ -1304,7 +1322,7 @@ people.
 equivalence · within 3%, 4 cells · ms v ms −0.4%
 
 [![Results hold at 10,000 people as
-at 100,000.](evidence_files/figure-html/population-size.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//population-size.png)
+at 100,000.](evidence_files/figure-html/population-size.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//population-size.png)
 
 Cell counts
 
@@ -1313,6 +1331,52 @@ Cell counts
 | magenta | 4     | 2          | 2         | 0 (0)                  | 0                 | 58% (42%)                           |
 | aligned | 4     | 3          | 1         | 0 (0)                  | 0                 | 33% (42%)                           |
 | ms v ms | 4     | 3          | 1         | 0 (0)                  | 1                 | 21% (45%)                           |
+
+## Interventions
+
+### `intervention-reduction`
+
+magenta pass aligned pass ms v ms pass
+
+Nets, spraying and both lower the EIR, PfPR and clinical incidence by as
+much as in malariasimulation.
+
+**Criterion:** the reduction in realised EIR, PfPR2-10 and clinical
+incidence from years 2-5 to years 7-10 within 3 percentage points of
+malariasimulation’s at EIR 8 and 64 with 60% nets, 60% spraying and both
+from year 5.  
+**Measured:** magenta −0.2 pts (−0.6 pts to +0.2 pts), τ 1.0 pts,
+largest −2.2 pts at PfPR 2–10, EIR 64, nets; aligned −0.4 pts (−0.8 pts
+to −0.1 pts), τ 0.8 pts, largest −2.1 pts at PfPR 2–10, EIR 64, nets.
+
+reduction · reduction within 3 points, 18 cells · ms v ms −0.1 pts ·
+runs: magenta e182b77, aligned e182b77, malariasimulation
+ms-3.0.0-interventions
+
+[![Nets, spraying and both lower the EIR, PfPR and clinical incidence by
+as much as in
+malariasimulation.](evidence_files/figure-html/intervention-reduction.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//intervention-reduction.png)
+
+**Note.** Nets and spraying are set up in malariasimulation as magenta
+models them (DESIGN.md): nets given once at year 5 and kept at the
+efficacy magenta holds them at, spraying fitted to magenta’s own curves
+and given to the same people each year. What is left is how the models
+work: malariasimulation protects each covered person, and magenta’s
+individual model takes the mosquito numbers, death and feeding rates
+from its deterministic model, with no personal protection. The reduction
+is 1 - (mean of years 7 to 10) / (mean of years 2 to 5) in each run, so
+a difference of 3 points is a difference in the level after the
+intervention of 3% of the level before it. These scenarios were rerun
+after the set-up changed, so their runs come from their own labels,
+named above the figure.
+
+Cell counts
+
+|         | cells | equivalent | undecided | different (Bonferroni) | tolerance widened | a run outside ms’s band (an ms run) |
+| ------- | ----- | ---------- | --------- | ---------------------- | ----------------- | ----------------------------------- |
+| magenta | 18    | 18         | 0         | 0 (0)                  | 0                 |                                     |
+| aligned | 18    | 18         | 0         | 0 (0)                  | 0                 |                                     |
+| ms v ms | 18    | 18         | 0         | 0 (0)                  | 0                 |                                     |
 
 ## Stochastic behaviour
 
@@ -1332,7 +1396,7 @@ PfPR2-10, clinical and severe incidence at every EIR, between 0.8 and
 spread · SD ratio 0.8 to 1.25, 36 cells · ms v ms SD ×0.90
 
 [![magenta's run-to-run spread is the same as
-malariasimulation's.](evidence_files/figure-html/replicate-spread.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//replicate-spread.png)
+malariasimulation's.](evidence_files/figure-html/replicate-spread.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//replicate-spread.png)
 
 **Note.** magenta’s adult mosquitoes are individuals, so its spread
 includes the noise of the mosquito population, which the mosquito ODE
@@ -1357,7 +1421,7 @@ drift · change within 2%, 36 cells · ms v ms −0.1%
 
 [![magenta is settled by year 4, so the comparison window holds steady
 state, wherever malariasimulation
-is.](evidence_files/figure-html/burn-in.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//burn-in.png)
+is.](evidence_files/figure-html/burn-in.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//burn-in.png)
 
 Cell counts
 
@@ -1396,7 +1460,7 @@ a run).
 runtime · at most 1× malariasimulation’s time · ms v ms 0.98–1.02×
 
 [![magenta takes no longer than malariasimulation for the same
-run.](evidence_files/figure-html/speed.png)](https://ojwatson.github.io/tmp/Rtmp9V5zKk/file2ab5e545a09612/articles/evidence_files/figure-html//speed.png)
+run.](evidence_files/figure-html/speed.png)](https://ojwatson.github.io/tmp/RtmpCoDr5I/file2d3c484d45449a/articles/evidence_files/figure-html//speed.png)
 
 **Note.** Against malariasimulation with individual mosquitoes, since
 magenta’s mosquitoes are individuals too. Runs share cluster nodes of

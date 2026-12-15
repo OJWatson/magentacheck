@@ -35,14 +35,15 @@ page](https://ojwatson.github.io/magentacheck/articles/evidence.html);
 [methods](https://ojwatson.github.io/magentacheck/articles/methods.html)
 says how verdicts are decided.
 
-36 claims against malariasimulation 3.0.0 (parity configuration,
-mosquito ODE):
+37 claims against malariasimulation 3.0.0 (parity configuration,
+mosquito ODE; interventions from ms-3.0.0-interventions):
 
-  - **magenta** 1466b16: 14 pass, 12 fail, 9 inconclusive, 1 untested
-  - **magenta aligned** feaf9f6: 26 pass (2 open), 6 fail, 3
+  - **magenta** 1466b16, interventions e182b77: 15 pass, 12 fail, 9
     inconclusive, 1 untested
+  - **magenta aligned** feaf9f6, interventions e182b77: 27 pass (2
+    open), 6 fail, 3 inconclusive, 1 untested
   - **ms v ms**, malariasimulation’s odd replicates against its even
-    ones: 32 pass, 1 fail, 2 inconclusive, 1 untested
+    ones: 33 pass, 1 fail, 2 inconclusive, 1 untested
 
 <table>
 <colgroup>
@@ -389,6 +390,21 @@ mosquito ODE):
 <span class="pooled">+0.4%</span></td>
 <td style="text-align: left;"><span class="verdict pass">pass</span><br />
 <span class="pooled">−0.4%</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Interventions</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://ojwatson.github.io/magentacheck/articles/evidence.html#intervention-reduction">intervention-reduction</a></td>
+<td style="text-align: left;"><span class="verdict pass">pass</span><br />
+<span class="pooled">−0.2 pts</span></td>
+<td style="text-align: left;"><span class="verdict pass">pass</span><br />
+<span class="pooled">−0.4 pts</span></td>
+<td style="text-align: left;"><span class="verdict pass">pass</span><br />
+<span class="pooled">−0.1 pts</span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Stochastic behaviour</strong></td>

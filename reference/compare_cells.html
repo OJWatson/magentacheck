@@ -3,11 +3,13 @@
 and standard error over its replicates (each replicate is already a window mean).
 The difference is relative, d = magenta / reference - 1, with a delta-method
 standard error from both sides' between-replicate spread and Welch-Satterthwaite
-degrees of freedom."><meta property="og:description" content="A cell is one scenario, metric and age band. Each side is summarised by the mean
+degrees of freedom. With absolute = TRUE it is the plain difference,
+d = magenta - reference, for values that are already relative (a reduction)."><meta property="og:description" content="A cell is one scenario, metric and age band. Each side is summarised by the mean
 and standard error over its replicates (each replicate is already a window mean).
 The difference is relative, d = magenta / reference - 1, with a delta-method
 standard error from both sides' between-replicate spread and Welch-Satterthwaite
-degrees of freedom."></head><body>
+degrees of freedom. With absolute = TRUE it is the plain difference,
+d = magenta - reference, for values that are already relative (a reduction)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -48,12 +50,13 @@ degrees of freedom."></head><body>
 and standard error over its replicates (each replicate is already a window mean).
 The difference is relative, <code>d = magenta / reference - 1</code>, with a delta-method
 standard error from both sides' between-replicate spread and Welch-Satterthwaite
-degrees of freedom.</p>
+degrees of freedom. With <code>absolute = TRUE</code> it is the plain difference,
+<code>d = magenta - reference</code>, for values that are already relative (a reduction).</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">compare_cells</span><span class="op">(</span><span class="va">cand</span>, <span class="va">ref</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">compare_cells</span><span class="op">(</span><span class="va">cand</span>, <span class="va">ref</span>, absolute <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -64,11 +67,16 @@ degrees of freedom.</p>
 <dd><p>Rows of a <code>reps</code> table (see <code><a href="write_label.html">read_label()</a></code>) for magenta and the
 reference (malariasimulation, parity config).</p></dd>
 
+
+<dt id="arg-absolute">absolute<a class="anchor" aria-label="anchor" href="#arg-absolute"></a></dt>
+<dd><p>If TRUE, <code>d</code> is the difference of the means, not their ratio - 1.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>One row per cell: <code>scenario, metric, band, n_cand, n_ref, mean_cand, mean_ref, sd_cand, sd_ref, d, se, df, noise</code>. <code>noise</code> is the reference's
-replicate SD on the scale of <code>d</code> (its coefficient of variation).</p>
+replicate SD on the scale of <code>d</code> (its coefficient of variation, or the SD itself
+when absolute).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

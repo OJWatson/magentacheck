@@ -62,7 +62,11 @@
 <td>EIR 8, 64 with 10,000 people</td>
 </tr></tbody></table><p>Seeds are <code>seed_base + rep</code> plus an offset per model and configuration (<code>params.yml</code>), so no two runs share a seed. A magenta pass is 310 tasks. The bank is 310 tasks in each parity configuration and 90 in the default one.</p>
 <p><strong>Seasonal.</strong> Two rainfall curves: fleetcheck’s (60% of the rain in the wettest three months) and Biltine, Chad, from magenta’s <code>admin_units_seasonal</code> (85%). They are given to malariasimulation with <code>model_seasonality</code> and to magenta through <code>pipeline(seasonality = )</code>, and the EIR is the annual mean in both. The two models use the curve differently. In malariasimulation it sets the larval carrying capacity, so adult mosquitoes follow the rain by a month or two. magenta scales the adult mosquito population by the curve directly, so its EIR rises and falls earlier. The seasonal claim is therefore on whole-year means, and the evidence page shows both models through time.</p>
-<p><strong>Interventions.</strong> Nets and spraying are set up as magenta’s <code>site_to_pipeline()</code> and a malariasimulation site run would be: 60% net use held steady by yearly distributions, 60% spraying each year, the same net parameters (fleetcheck’s), and net efficacy in magenta held at its mean over a net’s life. The models do not implement them the same way. malariasimulation gives each person a net and sprays houses. magenta runs its deterministic model with the coverage to get mosquito death and feeding rates over time, and drives the individual model with those, so there is no personal protection. The insecticide sprayed is not matched either. The intervention scenarios are run but left off the register for now: magenta’s nets and spraying need a closer comparison first.</p>
+<p><strong>Interventions.</strong> Nets and spraying are set up in malariasimulation as magenta models them. magenta runs its deterministic model with the coverage to get the mosquito death and feeding rates, mosquito density and the share of bites on humans over time, and drives the individual model with those, so there is no personal protection. Its deterministic model keeps a fixed share of people covered. So in malariasimulation:</p>
+<ul><li>nets (fleetcheck’s dn0, rn, rnm and half-life in both) are given once, at year 5, to 60% of people and kept, with no decay, at the efficacy magenta holds them at: its mean over a 5-year net life (<code>itn_decay_clock = "constant"</code>);</li>
+<li>spraying covers the same 60% every year (inter-round correlation 1), with malariasimulation’s logistic ls, ks and ms fitted to magenta’s own IRS curves (repelling 0.6 and killing 0.86, half-life 6 months). The fit is within 0.02 (repelling) and 0.05 (surviving) on every day of the year, and the yearly mean chance a mosquito feeds and survives is within 0.001;</li>
+<li>nets and spraying go to people independently, as magenta’s four coverage groups.</li>
+</ul><p>The bites taken in bed and indoors are malariasimulation’s An. gambiae values in both. What is left is how the models work: personal protection in malariasimulation and none in magenta’s individual model. The claim is on the reduction each model gives, from the years before the intervention to the years after it.</p>
 <p>SMC is left out. magenta has no SMC.</p>
 </div>
 <div class="section level2">
@@ -103,7 +107,8 @@
 </tr></tbody></table><p>Metrics:</p>
 <ul><li>Whole population, per period: <code>realised_eir</code> (adult equivalent), <code>m</code>, <code>kappa</code> (with the gametocyte lag), <code>z</code> (sporozoite rate), <code>pfpr_2_10</code> (microscopy), <code>clin_all</code>, <code>clin_u5</code>, <code>sev_all</code>, <code>sev_u5</code>, <code>inf_all</code> (new infections), <code>treated_all</code> (all per person-year), and the S/D/A/U/T shares.</li>
 <li>By age band (0-1, 1-2, 2-5, 5-10, 10-15, 15-20, 20-40, 40+): <code>inf_age</code>, <code>clin_age</code>, <code>sev_age</code>, counted over each period (malariasimulation’s incidence renderers, magenta’s by-age loggers); and from snapshots at the end of each period, <code>age_share</code>, S/D/A/U/T, <code>prev_micro</code>, IB, ICA, ICM, ID, IVA, IVM, and <code>b_inf</code>, <code>phi_clin</code>, <code>theta_sev</code>, <code>q_det</code> (from each person’s immunity).</li>
-</ul><p>One label is about 1 to 2 MB, so the summaries are committed. The raw rds (about 125 kB per run) stay on the share.</p>
+</ul><p>A label that holds only some grid groups lists them in <code>meta.yml</code> (<code>groups</code>), and its rows replace those groups’ in the most recent full label when it is newer (<code><a href="reference/latest_label.html">latest_label()</a></code>), so a group can be rerun on its own: the intervention claims use <code>ms-3.0.0-interventions</code> and magenta <code>e182b77</code>, named on the scoreboard and above the claim.</p>
+<p>One label is about 1 to 2 MB, so the summaries are committed. The raw rds (about 125 kB per run) stay on the share.</p>
 </div>
 <div class="section level2">
 <h2 id="claims-and-criteria-claimsyml">Claims and criteria (<code>claims.yml</code>)<a class="anchor" aria-label="anchor" href="#claims-and-criteria-claimsyml"></a></h2>
@@ -121,6 +126,7 @@
 <li><p><strong>ms v ms</strong>: every claim is also scored for malariasimulation against itself, its odd replicates against its even ones, by the same rule. It shows what noise alone gives. With 5 replicates against 5 its intervals are wider than magenta’s, so it is a conservative yardstick.</p></li>
 <li><p><strong>spread</strong>: ratio of the between-replicate SDs in each cell, with its 95% F interval. The claim pools them: the geometric mean ratio with its 90% interval from the F distribution, with the degrees of freedom of all the scenarios’ replicates (metrics of one scenario share runs, so add none). It passes when the interval is inside the claim’s bounds, fails when it is wholly outside and is inconclusive otherwise.</p></li>
 <li><p><strong>drift</strong>: whether magenta’s difference from malariasimulation is the same in the two halves of the window (years 4 to 7 and 7 to 10). In each replicate the mean over the second half is divided by the mean over the first, and a cell is the relative difference of that ratio between the models, <code>(1 + d_second) / (1 + d_first) - 1</code>. Cells and the claim are judged by the equivalence rule with the claim’s tolerance.</p></li>
+<li><p><strong>reduction</strong>: in each replicate, the relative reduction from the years before an intervention to the years after it, 1 - mean after / mean before. A cell is magenta’s mean reduction minus malariasimulation’s, in percentage points, judged and pooled by the equivalence rule with the tolerance in points (widened to malariasimulation’s replicate SD of the reduction). A difference of 3 points is a difference in the level after the intervention of 3% of the level before it.</p></li>
 <li><p><strong>runtime</strong>: mean minutes per run, magenta over malariasimulation.</p></li>
 <li><p><strong>report</strong>: the relative reduction after an intervention in each model. Shown, not tested.</p></li>
 <li><p><strong>pending</strong>: not measurable yet.</p></li>
@@ -142,7 +148,9 @@
 <td>10%</td>
 </tr><tr class="odd"><td>drift between the halves of the window</td>
 <td>2%</td>
-</tr><tr class="even"><td>replicate spread (pooled SD ratio)</td>
+</tr><tr class="even"><td>reduction after nets and spraying (EIR, PfPR2-10, clinical)</td>
+<td>3 percentage points</td>
+</tr><tr class="odd"><td>replicate spread (pooled SD ratio)</td>
 <td>0.8 to 1.25</td>
 </tr></tbody></table></div>
 <div class="section level2">

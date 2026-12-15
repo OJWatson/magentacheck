@@ -8,7 +8,7 @@
   - `evaluate_claims()` `evaluate_claim()` : Evaluate every claim for
     one magenta label against the bank
   - `write_scoreboard()` : Write the scoreboard
-  - `latest_label()` : Most recent label of a model under data/
+  - `latest_label()` : Most recent labels of a model under data/
   - `scoreboard_md()` : Render the scoreboard
   - `claim_md()` : Evidence section for one claim
   - `replace_block()` : Replace a generated block in a file

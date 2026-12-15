@@ -27,3 +27,9 @@ read_label(label, what = "reps", root = mc_root())
   - what:
     
     One of `reps`, `timeseries`, `runs`.
+
+## Details
+
+`label` may be several labels, as `latest_label()` gives them: the first
+holds the whole grid and each later one, holding only some groups
+(`groups` in its `meta.yml`), replaces those groups' scenarios.
