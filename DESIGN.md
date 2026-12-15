@@ -174,7 +174,7 @@ Each claim names a test. The verdict is computed.
   5%), different when it is wholly outside, and undecided otherwise. The level and
   margin are in `params.yml`.
 
-  A claim pools its cells: the DerSimonian-Laird random-effects mean of `d`, its 90%
+  A claim pools its cells: the Paule-Mandel random-effects mean of `d`, its 90%
   interval, and τ, the SD of `d` between cells beyond what their standard errors
   explain. The claim
   - **fails** when the pooled interval is wholly outside the claim's tolerance, or a

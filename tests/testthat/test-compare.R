@@ -58,13 +58,13 @@ test_that("a cell's tolerance widens to the reference's replicate SD", {
   expect_equal(equivalence(x, 0.05, noise_margin = 0.2)$tol_cell, c(0.05, 0.05))
 })
 
-test_that("DerSimonian-Laird pooling on a toy example", {
-  p <- pool_dl(c(0, 0.1), c(0.01, 0.01))
+test_that("Paule-Mandel pooling on a toy example", {
+  p <- pool_cells(c(0, 0.1), c(0.01, 0.01))
   # Q = 50 on 1 df, so tau^2 = (50 - 1) / (20000 - 10000)
   expect_equal(p$tau, sqrt(49 / 10000))
   expect_equal(p$d, 0.05)
   expect_equal(p$se, sqrt((0.01^2 + 0.0049) / 2))
-  h <- pool_dl(rep(0.01, 4), rep(0.02, 4))
+  h <- pool_cells(rep(0.01, 4), rep(0.02, 4))
   expect_equal(h$tau, 0)
   expect_equal(h$se, 0.01)
   expect_equal(h$hi - h$d, qnorm(0.95) * 0.01)

@@ -67,7 +67,7 @@ equivalence <- function(x, tol, level = 0.9, noise_margin = 1) {
 
 #' Pool a claim's cells into one verdict
 #'
-#' `pool_dl()` is the DerSimonian-Laird random-effects mean of the cells' `d`, with
+#' `pool_cells()` is the Paule-Mandel random-effects mean of the cells' `d`, with
 #' its standard error, `level` normal interval and `tau`, the SD of `d` between cells
 #' beyond what their own standard errors explain.
 #'
@@ -86,12 +86,14 @@ equivalence <- function(x, tol, level = 0.9, noise_margin = 1) {
 #' @return A list: `d, se, lo, hi, tau`, and from `claim_verdict()` also `status`,
 #'   `n_diff_adj` (cells different after Bonferroni) and `underpowered`.
 #' @export
-pool_dl <- function(d, se, level = 0.9) {
-  w <- 1 / se^2
+pool_cells <- function(d, se, level = 0.9) {
   k <- length(d)
-  fe <- sum(w * d) / sum(w)
-  q <- sum(w * (d - fe)^2)
-  tau2 <- if (k > 1) max(0, (q - (k - 1)) / (sum(w) - sum(w^2) / sum(w))) else 0
+  wmean <- function(tau2) { w <- 1 / (se^2 + tau2); sum(w * d) / sum(w) }
+  # Paule-Mandel: tau^2 where the weighted residual sum of squares equals k - 1.
+  # Unlike DerSimonian-Laird it isn't pulled to 0 when a few cells are near exact
+  gap <- function(tau2) sum((d - wmean(tau2))^2 / (se^2 + tau2)) - (k - 1)
+  # the gap falls with tau^2 and is below 0 by tau^2 = var(d)
+  tau2 <- if (k > 1 && gap(0) > 0) stats::uniroot(gap, c(0, stats::var(d)), tol = 1e-12)$root else 0
   ws <- 1 / (se^2 + tau2)
   est <- sum(ws * d) / sum(ws)
   s <- sqrt(1 / sum(ws))
@@ -99,10 +101,10 @@ pool_dl <- function(d, se, level = 0.9) {
   list(d = est, se = s, lo = est - z * s, hi = est + z * s, tau = sqrt(tau2))
 }
 
-#' @rdname pool_dl
+#' @rdname pool_cells
 #' @export
 claim_verdict <- function(x, tol, level = 0.9) {
-  p <- pool_dl(x$d, x$se, level)
+  p <- pool_cells(x$d, x$se, level)
   kb <- stats::qt(1 - (1 - level) / (2 * nrow(x)), x$df %||% Inf)
   diff_adj <- x$d - kb * x$se > x$tol_cell | x$d + kb * x$se < -x$tol_cell
   status <- if (p$lo > tol || p$hi < -tol || any(diff_adj)) "fail" else
