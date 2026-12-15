@@ -4,15 +4,18 @@
 #' and standard error over its replicates (each replicate is already a window mean).
 #' The difference is relative, `d = magenta / reference - 1`, with a delta-method
 #' standard error from both sides' between-replicate spread and Welch-Satterthwaite
-#' degrees of freedom.
+#' degrees of freedom. With `absolute = TRUE` it is the plain difference,
+#' `d = magenta - reference`, for values that are already relative (a reduction).
 #'
 #' @param cand,ref Rows of a `reps` table (see [read_label()]) for magenta and the
 #'   reference (malariasimulation, parity config).
+#' @param absolute If TRUE, `d` is the difference of the means, not their ratio - 1.
 #' @return One row per cell: `scenario, metric, band, n_cand, n_ref, mean_cand,
 #'   mean_ref, sd_cand, sd_ref, d, se, df, noise`. `noise` is the reference's
-#'   replicate SD on the scale of `d` (its coefficient of variation).
+#'   replicate SD on the scale of `d` (its coefficient of variation, or the SD itself
+#'   when absolute).
 #' @export
-compare_cells <- function(cand, ref) {
+compare_cells <- function(cand, ref, absolute = FALSE) {
   key <- c("scenario", "metric", "band")
   s <- function(x) {
     a <- stats::aggregate(x["value"], x[key], function(v) c(n = sum(!is.na(v)), mean = mean(v, na.rm = TRUE),
@@ -21,15 +24,22 @@ compare_cells <- function(cand, ref) {
   }
   x <- merge(s(cand), s(ref), by = key, suffixes = c("_cand", "_ref"))
   names(x) <- sub("^(n|mean|sd)_(cand|ref)$", "\\1_\\2", names(x))
-  R <- x$mean_cand / x$mean_ref
-  x$d <- R - 1
-  a <- (x$sd_cand / x$mean_cand)^2 / x$n_cand
-  b <- (x$sd_ref / x$mean_ref)^2 / x$n_ref
-  x$se <- abs(R) * sqrt(a + b)
+  if (absolute) {
+    x$d <- x$mean_cand - x$mean_ref
+    a <- x$sd_cand^2 / x$n_cand
+    b <- x$sd_ref^2 / x$n_ref
+    x$se <- sqrt(a + b)
+  } else {
+    R <- x$mean_cand / x$mean_ref
+    x$d <- R - 1
+    a <- (x$sd_cand / x$mean_cand)^2 / x$n_cand
+    b <- (x$sd_ref / x$mean_ref)^2 / x$n_ref
+    x$se <- abs(R) * sqrt(a + b)
+  }
   # Welch-Satterthwaite df for that SE: a and b are each side's relative s^2 / n, and
   # the common factor R^2 cancels, so df = (a + b)^2 / (a^2 / (n_c - 1) + b^2 / (n_r - 1))
   x$df <- ifelse(a + b > 0, (a + b)^2 / (a^2 / (x$n_cand - 1) + b^2 / (x$n_ref - 1)), Inf)
-  x$noise <- x$sd_ref / abs(x$mean_ref)
+  x$noise <- if (absolute) x$sd_ref else x$sd_ref / abs(x$mean_ref)
   x
 }
 

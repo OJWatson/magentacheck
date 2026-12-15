@@ -21,3 +21,8 @@ read_label(label, what = "reps", root = mc_root())
 \description{
 Write and read the stored tables for one label
 }
+\details{
+\code{label} may be several labels, as \code{\link[=latest_label]{latest_label()}} gives them: the first
+holds the whole grid and each later one, holding only some groups (\code{groups} in
+its \code{meta.yml}), replaces those groups' scenarios.
+}

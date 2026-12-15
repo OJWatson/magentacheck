@@ -56,7 +56,8 @@ table(hipercow_bundle_status(b))
 # runs with no result file.
 
 ## 4. Collect --------------------------------------------------------------------
-# Summaries of every run into data/<label>/ (the raw rds stay on the share).
+# Summaries of every run into data/<label>/ (the raw rds stay on the share). A label of
+# some groups lists them in meta.yml, and replaces those groups in the latest full label.
 setwd(repo)
 files <- list.files(file.path(root, "results"), "^magenta_.*\\.rds$", full.names = TRUE)
 tabs <- collect_runs(files)
@@ -66,4 +67,5 @@ write_label(tabs, label, list(
   configs = sort(unique(ifelse(is.na(ru$config), "default", ru$config))),
   installed = readLines(file.path(root, "pkgdepends.txt"))[2],
   scenarios = sort(unique(ru$scenario)), runs = nrow(ru), N = sort(unique(ru$N)),
-  years = unique(ru$years), window = WINDOW, source = root, date = substr(max(ru$finished), 1, 10)))
+  years = unique(ru$years), window = WINDOW, source = root, date = substr(max(ru$finished), 1, 10),
+  groups = groups))

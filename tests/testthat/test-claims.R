@@ -28,3 +28,14 @@ test_that("ms v ms splits the bank into odd and even replicates", {
   expect_equal(unique(x$n_ref), floor(n / 2))
   expect_true(ev$status %in% c("pass", "fail", "inconclusive"))
 })
+
+test_that("a label of some groups replaces those groups in the latest full label", {
+  root <- test_path("../..")
+  skip_if_not(dir.exists(file.path(root, "data")))
+  l <- latest_label("ms")
+  skip_if(length(l) < 2)
+  sc <- label_scenarios(l[2], root)
+  x <- read_label(l, "runs", root)
+  expect_setequal(unique(x$label[x$scenario %in% sc]), l[2])
+  expect_setequal(unique(x$label[!x$scenario %in% sc]), l[1])
+})

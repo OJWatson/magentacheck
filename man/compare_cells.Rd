@@ -4,20 +4,24 @@
 \alias{compare_cells}
 \title{Compare magenta replicates with the bank, cell by cell}
 \usage{
-compare_cells(cand, ref)
+compare_cells(cand, ref, absolute = FALSE)
 }
 \arguments{
 \item{cand, ref}{Rows of a \code{reps} table (see \code{\link[=read_label]{read_label()}}) for magenta and the
 reference (malariasimulation, parity config).}
+
+\item{absolute}{If TRUE, \code{d} is the difference of the means, not their ratio - 1.}
 }
 \value{
 One row per cell: \verb{scenario, metric, band, n_cand, n_ref, mean_cand, mean_ref, sd_cand, sd_ref, d, se, df, noise}. \code{noise} is the reference's
-replicate SD on the scale of \code{d} (its coefficient of variation).
+replicate SD on the scale of \code{d} (its coefficient of variation, or the SD itself
+when absolute).
 }
 \description{
 A cell is one scenario, metric and age band. Each side is summarised by the mean
 and standard error over its replicates (each replicate is already a window mean).
 The difference is relative, \code{d = magenta / reference - 1}, with a delta-method
 standard error from both sides' between-replicate spread and Welch-Satterthwaite
-degrees of freedom.
+degrees of freedom. With \code{absolute = TRUE} it is the plain difference,
+\code{d = magenta - reference}, for values that are already relative (a reduction).
 }

@@ -68,8 +68,8 @@ deterministic model keeps a fixed share of people covered. So in malariasimulati
 
 The bites taken in bed and indoors are malariasimulation's An. gambiae values in both.
 What is left is how the models work: personal protection in malariasimulation and none
-in magenta's individual model. The intervention scenarios are banked under their own
-label (`ms-3.0.0-interventions`) and left off the register until they are compared.
+in magenta's individual model. The claim is on the reduction each model gives, from
+the years before the intervention to the years after it.
 
 SMC is left out. magenta has no SMC.
 
@@ -157,6 +157,8 @@ Metrics:
   `age_share`, S/D/A/U/T, `prev_micro`, IB, ICA, ICM, ID, IVA, IVM, and `b_inf`,
   `phi_clin`, `theta_sev`, `q_det` (from each person's immunity).
 
+A label that holds only some grid groups lists them in `meta.yml` (`groups`), and its rows replace those groups' in the most recent full label when it is newer (`latest_label()`), so a group can be rerun on its own: the intervention claims use `ms-3.0.0-interventions` and magenta `e182b77`, named on the scoreboard and above the claim.
+
 One label is about 1 to 2 MB, so the summaries are committed. The raw rds (about
 125 kB per run) stay on the share.
 
@@ -210,6 +212,12 @@ Each claim names a test. The verdict is computed.
   the second half is divided by the mean over the first, and a cell is the relative
   difference of that ratio between the models, `(1 + d_second) / (1 + d_first) - 1`.
   Cells and the claim are judged by the equivalence rule with the claim's tolerance.
+- **reduction**: in each replicate, the relative reduction from the years before an
+  intervention to the years after it, 1 - mean after / mean before. A cell is
+  magenta's mean reduction minus malariasimulation's, in percentage points, judged and
+  pooled by the equivalence rule with the tolerance in points (widened to
+  malariasimulation's replicate SD of the reduction). A difference of 3 points is a
+  difference in the level after the intervention of 3% of the level before it.
 - **runtime**: mean minutes per run, magenta over malariasimulation.
 - **report**: the relative reduction after an intervention in each model. Shown, not
   tested.
@@ -242,6 +250,7 @@ group is only partly run is judged on the cells that exist, and the measured tex
 | prevalence, infections, clinical, states, immunity, b/phi/theta/q by age band | 5% |
 | severe by age band | 10% |
 | drift between the halves of the window | 2% |
+| reduction after nets and spraying (EIR, PfPR2-10, clinical) | 3 percentage points |
 | replicate spread (pooled SD ratio) | 0.8 to 1.25 |
 
 ## Still to decide

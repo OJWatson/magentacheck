@@ -1,0 +1,21 @@
+model: magenta
+sha: e182b772387bcd7d1d407b3dcec05e9766b48ca1
+configs: aligned
+installed: OJWatson/magenta@e182b772387bcd7d1d407b3dcec05e9766b48ca1
+scenarios:
+- eir64_irs
+- eir64_itn
+- eir64_itn_irs
+- eir8_irs
+- eir8_itn
+- eir8_itn_irs
+runs: 60
+'N': 100000
+years: 10.0
+window:
+- 4.0
+- 10.0
+source: /mnt/dide/Malaria/nas5_malaria/OJ/magentacheck/magenta-e182b77-aligned
+date: '2026-12-15'
+groups:
+- interventions

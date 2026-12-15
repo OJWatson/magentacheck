@@ -10,6 +10,13 @@ test_that("compare_cells gives the relative difference and its SE", {
   expect_equal(x$se, se)
 })
 
+test_that("compare_cells gives the plain difference when absolute", {
+  x <- compare_cells(reps("magenta", c(0.51, 0.53)), reps("ms", c(0.49, 0.51)), absolute = TRUE)
+  expect_equal(x$d, 0.02)
+  expect_equal(x$se, sqrt(2 * sd(c(0.51, 0.53))^2 / 2))
+  expect_equal(x$noise, sd(c(0.49, 0.51)))
+})
+
 test_that("the band is the median +/- 1.28 SD, widened by the tolerance", {
   ref <- cbind(c(0.9, 1, 1.1), c(1, 1, 1))
   expect_equal(replicate_band(ref)$lower, c(1 - 1.28 * 0.1, 1))

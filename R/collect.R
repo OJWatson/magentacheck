@@ -136,8 +136,20 @@ write_label <- function(tabs, label, meta, root = mc_root()) {
 
 #' @rdname write_label
 #' @param what One of `reps`, `timeseries`, `runs`.
+#' @details `label` may be several labels, as [latest_label()] gives them: the first
+#'   holds the whole grid and each later one, holding only some groups (`groups` in
+#'   its `meta.yml`), replaces those groups' scenarios.
 #' @export
 read_label <- function(label, what = "reps", root = mc_root()) {
+  if (length(label) > 1) {
+    x <- read_label(label[1], what, root)
+    for (l in label[-1]) {
+      y <- read_label(l, what, root)
+      x <- rbind(x[!x$scenario %in% label_scenarios(l, root), intersect(names(x), names(y))],
+                 y[intersect(names(x), names(y))])
+    }
+    return(x)
+  }
   d <- file.path(root, "data", label)
   f <- switch(what, reps = "reps.csv.gz", timeseries = "timeseries.csv.gz", runs = "runs.csv")
   # fleet is deterministic: one values.csv in place of replicates
@@ -147,6 +159,17 @@ read_label <- function(label, what = "reps", root = mc_root()) {
   x$label <- label
   attr(x, "meta") <- yaml::read_yaml(file.path(d, "meta.yml"))
   x
+}
+
+# grid groups a label holds: those in its meta.yml, or the whole grid
+label_groups <- function(label, root = mc_root()) {
+  g <- yaml::read_yaml(file.path(root, "data", label, "meta.yml"))$groups
+  if (is.null(g)) unique(utils::read.csv(file.path(root, "grid.csv"))$group) else unlist(g)
+}
+
+label_scenarios <- function(label, root = mc_root()) {
+  grid <- utils::read.csv(file.path(root, "grid.csv"), stringsAsFactors = FALSE)
+  grid$scenario[grid$group %in% label_groups(label, root)]
 }
 
 #' Repository root

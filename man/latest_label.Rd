@@ -2,7 +2,7 @@
 % Please edit documentation in R/claims.R
 \name{latest_label}
 \alias{latest_label}
-\title{Most recent label of a model under data/}
+\title{Most recent labels of a model under data/}
 \usage{
 latest_label(
   model = c("magenta", "ms", "fleet"),
@@ -18,6 +18,9 @@ latest_label(
 \item{must}{If FALSE, NA when there is none.}
 }
 \description{
-For magenta, the most recent label holding runs in \code{config}: "default" for magenta
-as it is, or a configuration in \code{params.yml} magenta_configs.
+The most recent label holding the whole grid, followed by any more recent label
+that holds only some grid groups (\code{groups} in its \code{meta.yml}), oldest first, whose
+rows replace those groups' (see \code{\link[=read_label]{read_label()}}). For magenta, only labels holding
+runs in \code{config}: "default" for magenta as it is, or a configuration in
+\code{params.yml} magenta_configs.
 }

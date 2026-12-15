@@ -8,5 +8,6 @@ site_labels()
 }
 \description{
 magenta as it is, magenta aligned with malariasimulation, the malariasimulation
-bank in the reference configuration, and fleet. Missing runs are NA.
+bank in the reference configuration, and fleet, each as \code{\link[=latest_label]{latest_label()}} gives
+them. Missing runs are NA.
 }

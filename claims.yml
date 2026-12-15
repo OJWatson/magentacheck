@@ -30,6 +30,11 @@
 #            fleetcheck's held-out replicate rate is reported alongside: how often a
 #            single magenta run falls outside malariasimulation's replicate band
 #            (median +/- 1.28 SD), against how often a malariasimulation run does.
+#   reduction  per replicate, the reduction 1 - mean over the years in `post` / mean
+#            over the years in `pre`; a cell is magenta's mean reduction minus
+#            malariasimulation's, in percentage points, judged as for equivalence with
+#            tol in points (widened to malariasimulation's replicate SD of the
+#            reduction).
 #   spread   ratio of between-replicate SDs in each cell. The claim pools them (the
 #            geometric mean, with its F interval); pass = interval inside bounds,
 #            fail = wholly outside, inconclusive otherwise.
@@ -313,6 +318,26 @@
   claim: Results hold at 10,000 people as at 100,000.
   criterion: PfPR2-10 and clinical incidence equivalent within 3% at EIR 8 and 64 with 10,000 people
   test: {type: equivalence, metric: [pfpr_2_10, clin_all], group: size, tol: 0.03}
+
+# -------------------------------------------------------------- interventions
+
+- id: intervention-reduction
+  section: Interventions
+  claim: Nets, spraying and both lower the EIR, PfPR and clinical incidence by as much as in malariasimulation.
+  criterion: the reduction in realised EIR, PfPR2-10 and clinical incidence from years 2-5 to years 7-10 within 3 percentage points of malariasimulation's at EIR 8 and 64 with 60% nets, 60% spraying and both from year 5
+  test: {type: reduction, metric: [realised_eir, pfpr_2_10, clin_all], group: interventions, pre: [2, 5], post: [7, 10],
+         tol: 0.03, series: [realised_eir, pfpr_2_10, clin_all]}
+  note: >
+    Nets and spraying are set up in malariasimulation as magenta models them
+    (DESIGN.md): nets given once at year 5 and kept at the efficacy magenta holds
+    them at, spraying fitted to magenta's own curves and given to the same people
+    each year. What is left is how the models work: malariasimulation protects each
+    covered person, and magenta's individual model takes the mosquito numbers, death
+    and feeding rates from its deterministic model, with no personal protection. The
+    reduction is 1 - (mean of years 7 to 10) / (mean of years 2 to 5) in each run, so
+    a difference of 3 points is a difference in the level after the intervention of
+    3% of the level before it. These scenarios were rerun after the set-up changed,
+    so their runs come from their own labels, named above the figure.
 
 # ------------------------------------------------------------- stochastic behaviour
 

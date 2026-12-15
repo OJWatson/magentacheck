@@ -45,9 +45,14 @@ save_claim_figure <- function(path, id, claims, ev, aligned = NULL, labels = sit
 # equivalence and drift claims: values (or series) above or beside the difference
 fig_cells <- function(t, cells, aligned, labels, grid) {
   d <- dep_data(cells, aligned, grid)
-  tol <- sprintf("±%g%%", 100 * t$tol)
+  red <- t$type == "reduction"
+  tol <- sprintf(if (red) "±%g points" else "±%g%%", 100 * t$tol)
   what <- if (t$type == "drift") {
     "Difference: the change in magenta's and magenta aligned's difference from malariasimulation between years 4–7 and 7–10, in %, with its 90% CI."
+  } else if (red) {
+    sprintf(paste("Difference: magenta's and magenta aligned's reduction, 1 − mean over years %g–%g / mean over years %g–%g,",
+                  "minus malariasimulation's, in percentage points, with its 90%% CI (Welch t)."),
+            t$post[[1]], t$post[[2]], t$pre[[1]], t$pre[[2]])
   } else {
     "Difference: magenta's and magenta aligned's mean against malariasimulation's, in %, with its 90% CI (Welch t)."
   }
@@ -77,12 +82,30 @@ fig_cells <- function(t, cells, aligned, labels, grid) {
   }
   d$x <- d$EIR
   d$facet <- cell_facet(d, t$metric)
-  bottom <- dep_panel(d, eir_axis(d$EIR), 0.12, 10^0.07, log_x = TRUE) + ggplot2::facet_wrap(~facet, nrow = 1)
+  ylab <- if (red) "reduction minus malariasimulation's (points)" else "difference from malariasimulation (%)"
+  bottom <- dep_panel(d, eir_axis(d$EIR), 0.12, 10^0.07, log_x = TRUE, ylab = ylab)
+  # many metrics and settings: a row per metric, a column per setting
+  nr <- 1
+  if (length(unique(d$facet)) > 6) {
+    nr <- length(unique(d$metric))
+    d$mrow <- metric_factor(d$metric, t$metric)
+    d$scol <- factor(SETTING_LABELS[d$setting], unique(SETTING_LABELS[d$setting[order(match(d$scenario, grid$scenario))]]))
+    bottom <- dep_panel(d, eir_axis(d$EIR), 0.12, 10^0.07, log_x = TRUE, ylab = ylab) +
+      ggplot2::facet_grid(mrow ~ scol, scales = "free_y")
+  } else {
+    bottom <- bottom + ggplot2::facet_wrap(~facet, nrow = 1)
+  }
   if (!is.null(t$series)) {
-    top <- series_panel(labels, unique(d$scenario), t$series, grid)
-    return(list(plot = patchwork::wrap_plots(top, bottom, ncol = 1, heights = c(1.9 * length(t$series), 2.4)),
-                height = 2.2 + 1.9 * length(t$series) + 2.4,
-                caption = c(SERIES_CAP, dep_cap)))
+    from <- min(WINDOW[1], t$pre[[1]])
+    top <- series_panel(labels, unique(d$scenario), t$series, grid, from)
+    cap <- if (red) {
+      c(sprintf("Top: each 73-day period from year %g: the mean of magenta's and magenta aligned's 10 replicates,", from),
+        "malariasimulation's median (dashed) with its replicate band shaded. Nets and spraying start at the dotted line.",
+        "fleet is left out: it was run with the earlier set-up of nets and spraying.")
+    } else SERIES_CAP
+    return(list(plot = patchwork::wrap_plots(top, bottom, ncol = 1, heights = c(1.9 * length(t$series), 2.4 * nr^0.8)),
+                height = 2.2 + 1.9 * length(t$series) + 2.4 * nr^0.8,
+                caption = c(cap, dep_cap)))
   }
   v <- values_data(labels, t, unique(d$scenario), grid)
   v$x <- v$EIR
@@ -251,7 +274,8 @@ dep_data <- function(cells, aligned, grid) {
 
 # difference from malariasimulation in each cell: its tolerance as a grey bar, the
 # difference with its CI, filled, open or a cross by the cell's verdict
-dep_panel <- function(d, xscale, dodge, half, log_x = FALSE, colour_guide = FALSE, xlab = "age band") {
+dep_panel <- function(d, xscale, dodge, half, log_x = FALSE, colour_guide = FALSE, xlab = "age band",
+                      ylab = "difference from malariasimulation (%)") {
   tl <- unique(d[intersect(c("facet", "EIRf", "mrow", "x", "tol_cell"), names(d))])
   tl <- stats::aggregate(tl["tol_cell"], tl[setdiff(names(tl), "tol_cell")], max)
   tl$lo <- if (log_x) tl$x / half else tl$x - half
@@ -270,22 +294,30 @@ dep_panel <- function(d, xscale, dodge, half, log_x = FALSE, colour_guide = FALS
     ggplot2::scale_colour_manual(values = MODEL_COLOURS, guide = if (colour_guide) "legend" else "none") +
     ggplot2::scale_y_continuous(labels = function(b) gsub("-", "−", format(b, trim = TRUE))) +
     theme_mc() + xscale +
-    ggplot2::labs(x = if (log_x) "EIR (log scale)" else xlab, y = "difference from malariasimulation (%)") +
+    ggplot2::labs(x = if (log_x) "EIR (log scale)" else xlab, y = ylab) +
     ggplot2::guides(shape = ggplot2::guide_legend(order = 2), fill = ggplot2::guide_legend(order = 1))
 }
 
-series_panel <- function(labels, scenarios, metrics, grid) {
+series_panel <- function(labels, scenarios, metrics, grid, from = WINDOW[1]) {
   x <- model_rows(labels, "timeseries")
-  x <- x[x$scenario %in% scenarios & x$metric %in% metrics & x$year > WINDOW[1], ]
+  x <- x[x$scenario %in% scenarios & x$metric %in% metrics & x$year > from, ]
   x$x <- x$year
   sc <- grid$scenario[grid$scenario %in% scenarios]
   lab <- vapply(sc, function(s) sub(", ", "\n", cell_label(data.frame(scenario = s, band = "all"), grid = grid)), "")
   x$col <- factor(lab[match(x$scenario, sc)], lab)
   x$row <- metric_factor(x$metric, metrics)
   s <- run_summary(x, c("row", "col", "x"))
-  values_panel(s, ggplot2::scale_x_continuous(breaks = seq(WINDOW[1], WINDOW[2], 2)), "year", points = FALSE) +
+  at <- unique(grid$int_year[grid$scenario %in% scenarios])
+  values_panel(s, ggplot2::scale_x_continuous(breaks = seq(from, WINDOW[2], 2)), "year", points = FALSE) +
+    (if (from < WINDOW[1] && length(at) == 1 && !is.na(at)) {
+      ggplot2::geom_vline(xintercept = at, colour = AXIS_COL, linetype = "11", linewidth = 0.4)
+    }) +
     ggplot2::facet_wrap(~ row + col, nrow = length(metrics), scales = "free_y",
-                        labeller = function(l) ggplot2::label_value(l, multi_line = FALSE))
+                        # many columns: the metric on a line of its own, so the strips fit
+                        labeller = function(l) {
+                          if (length(sc) > 4) list(paste(l[[1]], l[[2]], sep = "\n"))
+                          else ggplot2::label_value(l, multi_line = FALSE)
+                        })
 }
 
 cell_facet <- function(x, metrics) {

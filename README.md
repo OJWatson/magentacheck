@@ -26,11 +26,11 @@ against data.
 Each verdict has the pooled difference from malariasimulation under it. Each claim links to its criterion, measurement and figure on the [evidence page](https://ojwatson.github.io/magentacheck/articles/evidence.html); [methods](https://ojwatson.github.io/magentacheck/articles/methods.html) says how verdicts are decided.
 
 <!-- BEGIN scoreboard -->
-36 claims against malariasimulation 3.0.0 (parity configuration, mosquito ODE):
+37 claims against malariasimulation 3.0.0 (parity configuration, mosquito ODE; interventions from ms-3.0.0-interventions):
 
-- **magenta** 1466b16: 14 pass, 12 fail, 9 inconclusive, 1 untested
-- **magenta aligned** feaf9f6: 26 pass (2 open), 6 fail, 3 inconclusive, 1 untested
-- **ms v ms**, malariasimulation's odd replicates against its even ones: 32 pass, 1 fail, 2 inconclusive, 1 untested
+- **magenta** 1466b16, interventions e182b77: 15 pass, 12 fail, 9 inconclusive, 1 untested
+- **magenta aligned** feaf9f6, interventions e182b77: 27 pass (2 open), 6 fail, 3 inconclusive, 1 untested
+- **ms v ms**, malariasimulation's odd replicates against its even ones: 33 pass, 1 fail, 2 inconclusive, 1 untested
 
 | Claim | magenta | aligned | ms v ms |
 | :-- | :-- | :-- | :-- |
@@ -73,6 +73,8 @@ Each verdict has the pooled difference from malariasimulation under it. Each cla
 | [seasonal](https://ojwatson.github.io/magentacheck/articles/evidence.html#seasonal) | <span class="verdict fail">fail</span><br><span class="pooled">−0.9%</span> | <span class="verdict fail">fail</span><br><span class="pooled">−2.3%</span> | <span class="verdict pass">pass</span><br><span class="pooled">+0.0%</span> |
 | [treatment-change](https://ojwatson.github.io/magentacheck/articles/evidence.html#treatment-change) | <span class="verdict inconclusive">inconclusive</span><br><span class="pooled">−0.3%</span> | <span class="verdict inconclusive">inconclusive</span><br><span class="pooled">−0.9%</span> | <span class="verdict pass">pass</span><br><span class="pooled">−0.0%</span> |
 | [population-size](https://ojwatson.github.io/magentacheck/articles/evidence.html#population-size) | <span class="verdict inconclusive">inconclusive</span><br><span class="pooled">+0.6%</span> | <span class="verdict pass">pass</span><br><span class="pooled">+0.4%</span> | <span class="verdict pass">pass</span><br><span class="pooled">−0.4%</span> |
+| **Interventions** |  |  |  |
+| [intervention-reduction](https://ojwatson.github.io/magentacheck/articles/evidence.html#intervention-reduction) | <span class="verdict pass">pass</span><br><span class="pooled">−0.2 pts</span> | <span class="verdict pass">pass</span><br><span class="pooled">−0.4 pts</span> | <span class="verdict pass">pass</span><br><span class="pooled">−0.1 pts</span> |
 | **Stochastic behaviour** |  |  |  |
 | [replicate-spread](https://ojwatson.github.io/magentacheck/articles/evidence.html#replicate-spread) | <span class="verdict inconclusive">inconclusive</span><br><span class="pooled">SD ×1.10</span> | <span class="verdict pass">pass</span><br><span class="pooled">SD ×0.98</span> | <span class="verdict inconclusive">inconclusive</span><br><span class="pooled">SD ×0.90 underpowered</span> |
 | [burn-in](https://ojwatson.github.io/magentacheck/articles/evidence.html#burn-in) | <span class="verdict pass">pass</span><br><span class="pooled">−0.3%</span> | <span class="verdict pass">pass</span><br><span class="pooled">−0.0%</span> | <span class="verdict pass">pass</span><br><span class="pooled">−0.1%</span> |

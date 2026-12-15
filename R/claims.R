@@ -24,7 +24,7 @@ read_claims <- function(path = file.path(mc_root(), "claims.yml")) {
   cl
 }
 
-TEST_TYPES <- c("target", "equivalence", "spread", "drift", "runtime", "report", "pending")
+TEST_TYPES <- c("target", "equivalence", "reduction", "spread", "drift", "runtime", "report", "pending")
 
 #' Evaluate every claim for one magenta label against the bank
 #'
@@ -81,8 +81,8 @@ evaluate_claims <- function(candidate = latest_label("magenta"), reference = lat
                     underpowered = vapply(res, function(r) isTRUE(r$pool$underpowered), TRUE),
                     row.names = NULL)
   attr(out, "cells") <- lapply(res, `[[`, "cells")
-  attr(out, "labels") <- c(candidate = candidate, reference = reference, config = config,
-                           candidate_config = candidate_config)
+  attr(out, "labels") <- list(candidate = candidate, reference = reference, config = config,
+                              candidate_config = candidate_config)
   out
 }
 
@@ -101,10 +101,13 @@ on_target <- function(x, ref, grid, scenarios, tol, eq, model = "malariasimulati
                          noise = sr$sd[match(s$scenario, sr$scenario)]), tol, eq$level, eq$noise_margin)
 }
 
-#' Most recent label of a model under data/
+#' Most recent labels of a model under data/
 #'
-#' For magenta, the most recent label holding runs in `config`: "default" for magenta
-#' as it is, or a configuration in `params.yml` magenta_configs.
+#' The most recent label holding the whole grid, followed by any more recent label
+#' that holds only some grid groups (`groups` in its `meta.yml`), oldest first, whose
+#' rows replace those groups' (see [read_label()]). For magenta, only labels holding
+#' runs in `config`: "default" for magenta as it is, or a configuration in
+#' `params.yml` magenta_configs.
 #' @param model magenta, ms (malariasimulation) or fleet.
 #' @param config magenta configuration.
 #' @param must If FALSE, NA when there is none.
@@ -118,9 +121,20 @@ latest_label <- function(model = c("magenta", "ms", "fleet"), config = "default"
     keep <- vapply(meta, function(m) config %in% (m$configs %||% "default"), TRUE)
     d <- d[keep]; meta <- meta[keep]
   }
-  if (!length(d)) if (must) stop("no ", model, " runs under data/") else return(NA_character_)
+  full <- vapply(meta, function(m) is.null(m$groups), TRUE)
+  if (!any(full)) if (must) stop("no ", model, " runs under data/") else return(NA_character_)
   dates <- vapply(meta, function(m) as.character(m$date), "")
-  basename(d[order(dates, decreasing = TRUE)][1])
+  o <- order(dates, decreasing = TRUE)
+  base <- o[full[o]][1]
+  # newer labels of some groups, the most recent for each group
+  part <- o[!full[o] & dates[o] >= dates[base]]
+  held <- character()
+  for (i in part) {
+    g <- unlist(meta[[i]]$groups)
+    if (all(g %in% held)) part <- setdiff(part, i)
+    held <- union(held, g)
+  }
+  basename(d[c(base, rev(part))])
 }
 
 claim_scenarios <- function(test, grid) {
@@ -155,6 +169,7 @@ evaluate_claim <- function(cl, dat) {
   }
   eq <- dat$eq
   pooled <- function(v) sprintf("pooled %s (%s to %s), tau %.1f%%", pct(v$d), pct(v$lo), pct(v$hi), 100 * v$tau)
+  pts <- function(x) sprintf("%+.1f points", 100 * x)
   r <- switch(t$type,
     target = {
       x <- rbind(on_target(dat$cand, dat$ref, dat$grid, have, t$tol, eq, "magenta"),
@@ -196,6 +211,21 @@ evaluate_claim <- function(cl, dat) {
                               pooled(v), sum(x$verdict == "equivalent"), nrow(x), sum(x$widened),
                               sum(x$verdict == "different"), v$n_diff_adj, pct(x$d[w]), where, dat$name,
                               100 * mean(r$candidate), 100 * mean(r$held_out)))
+    },
+    reduction = {
+      # each replicate's reduction from the years in pre to the years in post; a cell is
+      # magenta's mean reduction minus malariasimulation's, in points
+      rd <- function(ts) reduction(ts[ts$scenario %in% have & ts$metric %in% t$metric, ], t$pre, t$post, by_rep = TRUE)
+      x <- equivalence(compare_cells(rd(dat$ts), rd(dat$ts_ref), absolute = TRUE), t$tol, eq$level, eq$noise_margin)
+      x$points <- TRUE
+      v <- claim_verdict(x, t$tol, eq$level)
+      w <- which.max(abs(x$d))
+      list(status = v$status, pool = v, cells = x,
+           measured = sprintf(paste("pooled %s (%s to %s), tau %.1f points; equivalent in %d of %d cells, different in %d",
+                                    "(%d with Bonferroni intervals); largest %s, %s at %s: %.1f%% against %.1f%%"),
+                              pts(v$d), pts(v$lo), pts(v$hi), 100 * v$tau, sum(x$verdict == "equivalent"), nrow(x),
+                              sum(x$verdict == "different"), v$n_diff_adj, pts(x$d[w]), x$metric[w], x$scenario[w],
+                              100 * x$mean_cand[w], 100 * x$mean_ref[w]))
     },
     spread = {
       x <- spread_ratio(compare_cells(sel(dat$cand), sel(dat$ref)))
@@ -255,13 +285,14 @@ evaluate_claim <- function(cl, dat) {
 }
 
 # mean over replicates of the relative reduction from the years in `pre` to the
-# years in `post`, per scenario and metric
-reduction <- function(ts, pre, post) {
+# years in `post`, per scenario and metric (by_rep: per replicate, as reps rows)
+reduction <- function(ts, pre, post, by_rep = FALSE) {
   m <- function(w) {
     x <- ts[ts$year > w[1] & ts$year < w[2], ]
     stats::aggregate(x["value"], x[c("scenario", "metric", "rep")], mean)
   }
   x <- merge(m(pre), m(post), by = c("scenario", "metric", "rep"), suffixes = c("_pre", "_post"))
   x$reduction <- 1 - x$value_post / x$value_pre
+  if (by_rep) return(data.frame(x[c("scenario", "metric", "rep")], band = "all", value = x$reduction))
   stats::aggregate(x["reduction"], x[c("scenario", "metric")], mean)
 }

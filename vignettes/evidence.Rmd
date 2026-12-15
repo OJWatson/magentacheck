@@ -13,7 +13,7 @@ devtools::load_all(rprojroot::find_root("claims.yml"), quiet = TRUE)
 claims <- read_claims()
 lb <- site_labels()
 ev <- evaluate_claims(candidate = lb[["candidate"]], claims = claims)
-al <- if (!is.na(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], claims = claims, candidate_config = "aligned")
+al <- if (!anyNA(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], claims = claims, candidate_config = "aligned")
 ss <- evaluate_claims(candidate = lb[["reference"]], claims = claims)
 fig_dir <- file.path(knitr::opts_chunk$get("fig.path"))
 ```

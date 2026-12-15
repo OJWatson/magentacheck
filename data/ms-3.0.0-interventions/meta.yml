@@ -1,0 +1,21 @@
+model: malariasimulation
+version: 3.0.0
+installed: mrc-ide/malariasimulation@v3.0.0
+configs: parity
+scenarios:
+- eir64_irs
+- eir64_itn
+- eir64_itn_irs
+- eir8_irs
+- eir8_itn
+- eir8_itn_irs
+runs: 60
+'N': 100000
+years: 10.0
+window:
+- 4.0
+- 10.0
+source: /mnt/dide/Malaria/nas5_malaria/OJ/magentacheck/ms-3.0.0-interventions
+date: '2026-12-15'
+groups:
+- interventions

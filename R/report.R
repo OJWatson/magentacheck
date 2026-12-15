@@ -16,9 +16,11 @@
 scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/evidence.html", aligned = NULL,
                           self = NULL, criterion = TRUE) {
   lb <- attr(ev, "labels")
-  sha <- function(e) sub("-aligned$", "", sub("^magenta-", "", attr(e, "labels")[["candidate"]]))
-  head <- sprintf("%d claims against malariasimulation %s (%s configuration, %s):", nrow(ev),
-                  sub("^ms-", "", lb[["reference"]]), lb[["config"]], CONFIGS[[lb[["config"]]]])
+  sha <- function(e) label_words(attr(e, "labels")[["candidate"]], function(x) sub("-aligned$", "", sub("^magenta-", "", x)))
+  ref <- lb[["reference"]]
+  head <- sprintf("%d claims against malariasimulation %s (%s configuration, %s%s):", nrow(ev),
+                  sub("^ms-", "", ref[1]), lb[["config"]], CONFIGS[[lb[["config"]]]],
+                  paste(vapply(ref[-1], function(x) sprintf("; %s from %s", label_groups_text(x), x), ""), collapse = ""))
   tot <- c(sprintf("- **magenta** %s: %s", sha(ev), count_md(ev)),
            if (!is.null(aligned)) sprintf("- **magenta aligned** %s: %s", sha(aligned), count_md(aligned)),
            if (!is.null(self)) sprintf("- **ms v ms**, malariasimulation's odd replicates against its even ones: %s",
@@ -37,6 +39,20 @@ scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/ev
   }
   c(head, "", tot, "", row("Claim", if (criterion) "Criterion", "magenta", "aligned", "ms v ms"),
     row(rep(":--", 4 + criterion)), rows)
+}
+
+# a label set in words: the first label, then each later one with the groups it holds
+label_words <- function(l, short = identity) {
+  paste(c(short(l[1]), vapply(l[-1], function(x) sprintf("%s %s", label_groups_text(x), short(x)), "")),
+        collapse = ", ")
+}
+
+label_groups_text <- function(l) paste(label_groups(l), collapse = " and ")
+
+# the label of a set a claim's scenarios come from: the last one holding any of them
+claim_label <- function(l, scenarios) {
+  for (x in rev(l[-1])) if (any(scenarios %in% label_scenarios(x))) return(x)
+  l[1]
 }
 
 count_md <- function(e) {
@@ -63,17 +79,21 @@ pooled_short <- function(e, i) {
   if (!is.null(x$ok)) return(sprintf("%.2f–%.2f×", min(x$ratio), max(x$ratio)))
   if (!is.finite(e$d[i])) return("")
   if (!is.null(x$inside)) return(sprintf("SD ×%.2f", 1 + e$d[i]))
+  if (isTRUE(x$points[1])) return(fmt_pts(e$d[i]))
   fmt_pct(e$d[i])
 }
 
 # a percentage with its sign and a true minus
 fmt_pct <- function(x, digits = 1) gsub("-", "−", sprintf(paste0("%+.", digits, "f%%"), 100 * x))
+# a difference of two percentages, in percentage points
+fmt_pts <- function(x, digits = 1) gsub("-", "−", sprintf(paste0("%+.", digits, "f pts"), 100 * x))
 
 criterion_short <- function(t, cells = NULL) {
   n <- if (!is.null(cells)) sprintf(", %d cells", if (is.null(cells$model)) nrow(cells) else sum(cells$model == "magenta")) else ""
   switch(t$type,
          target = sprintf("within %g%% of the request%s", 100 * t$tol, n),
          equivalence = sprintf("within %g%%%s", 100 * t$tol, n),
+         reduction = sprintf("reduction within %g points%s", 100 * t$tol, n),
          drift = sprintf("change within %g%%%s", 100 * t$tol, n),
          spread = sprintf("SD ratio %g to %g%s", t$bounds[[1]], t$bounds[[2]], n),
          runtime = sprintf("at most %g× malariasimulation's time", t$max_ratio),
@@ -121,7 +141,7 @@ claim_md <- function(ev, claims, id, aligned = NULL, self = NULL, figure = NULL)
   meta <- c(cl$test$type, criterion_short(cl$test, attr(ev, "cells")[[id]]),
             if (!is.null(self) && nzchar(pooled_short(self, match(id, self$id)))) {
               paste("ms v ms", pooled_short(self, match(id, self$id)))
-            })
+            }, runs_text(list(magenta = ev, aligned = aligned), cl))
   alt <- gsub('"', "&quot;", cl$claim, fixed = TRUE)
   c("", sprintf("### `%s` {#%s}", id, id), "",
     sprintf('<p class="verdicts">%s</p>', paste(c(pill(ev, "magenta"), pill(aligned, "aligned"),
@@ -133,6 +153,17 @@ claim_md <- function(ev, claims, id, aligned = NULL, self = NULL, figure = NULL)
     if (!is.null(figure)) c(sprintf('<a href="%s"><img src="%s" class="claim-fig" alt="%s"></a>', figure, figure, alt), ""),
     if (!is.null(cl$note)) c(paste("**Note.**", trimws(cl$note)), ""),
     cells_html(runs, id, cl$test$tol))
+}
+
+# the runs a claim uses, when some come from a label holding only some groups
+runs_text <- function(runs, cl) {
+  sc <- claim_scenarios(cl$test, utils::read.csv(file.path(mc_root(), "grid.csv")))
+  runs <- runs[!vapply(runs, is.null, TRUE)]
+  lb <- c(lapply(runs, function(e) attr(e, "labels")[["candidate"]]),
+          list(malariasimulation = attr(runs[[1]], "labels")[["reference"]]))
+  used <- vapply(lb, claim_label, "", scenarios = sc)
+  if (identical(unname(used), unname(vapply(lb, `[`, "", 1)))) return(NULL)
+  paste("runs:", paste(names(used), sub("-aligned$", "", sub("^magenta-", "", used)), collapse = ", "))
 }
 
 # the cell counts behind each run's verdict, folded away
@@ -175,8 +206,9 @@ measured_short <- function(e, id, who) {
   }
   if (!is.null(x$model)) x <- x[x$model == "magenta", ]
   w <- which.max(abs(x$d))
-  sprintf("%s %s (%s to %s), τ %.1f%%, largest %s at %s", who, fmt_pct(e$d[i]), fmt_pct(e$d_lo[i]),
-          fmt_pct(e$d_hi[i]), 100 * e$tau[i], fmt_pct(x$d[w]), cell_label(x[w, ], length(unique(x$metric)) > 1))
+  f <- if (isTRUE(x$points[1])) fmt_pts else fmt_pct
+  sprintf("%s %s (%s to %s), τ %s, largest %s at %s", who, f(e$d[i]), f(e$d_lo[i]), f(e$d_hi[i]),
+          sub("^\\+", "", f(e$tau[i])), f(x$d[w]), cell_label(x[w, ], length(unique(x$metric)) > 1))
 }
 
 # where a cell is: metric (when a claim has several), age band, EIR and setting
@@ -199,16 +231,18 @@ METRIC_LABELS <- c(realised_eir = "realised EIR", kappa = "infectivity to mosqui
                    b_inf = "b", phi_clin = "φ", theta_sev = "θ", q_det = "q")
 
 SETTING_LABELS <- c(ft0 = "no treatment", ft80 = "80% treated", fleetcheck = "fleetcheck season",
-                    sahel = "Sahelian season", ftstep = "treatment 40% to 80%", n1e4 = "10,000 people")
+                    sahel = "Sahelian season", ftstep = "treatment 40% to 80%", n1e4 = "10,000 people",
+                    itn = "nets", irs = "spraying", itn_irs = "nets and spraying")
 
 #' Labels of the four runs on the site
 #'
 #' magenta as it is, magenta aligned with malariasimulation, the malariasimulation
-#' bank in the reference configuration, and fleet. Missing runs are NA.
+#' bank in the reference configuration, and fleet, each as [latest_label()] gives
+#' them. Missing runs are NA.
 #' @export
 site_labels <- function() {
-  c(candidate = latest_label("magenta"), aligned = latest_label("magenta", "aligned", FALSE),
-    reference = latest_label("ms"), config = REFERENCE[["config"]], fleet = latest_label("fleet", must = FALSE))
+  list(candidate = latest_label("magenta"), aligned = latest_label("magenta", "aligned", FALSE),
+       reference = latest_label("ms"), config = REFERENCE[["config"]], fleet = latest_label("fleet", must = FALSE))
 }
 
 #' Stored values of the four runs
@@ -219,16 +253,17 @@ site_labels <- function() {
 #'   malariasimulation or fleet.
 #' @export
 model_rows <- function(labels = site_labels(), what = "reps") {
-  key <- paste(c(labels, what), collapse = " ")
+  key <- paste(c(unlist(labels), what), collapse = " ")
   if (!is.null(ROWS_CACHE[[key]])) return(ROWS_CACHE[[key]])
-  rd <- function(l) if (!is.na(l)) tryCatch(read_label(l, what), warning = function(e) NULL)
+  rd <- function(l) if (!anyNA(l)) tryCatch(read_label(l, what), warning = function(e) NULL)
   keep <- c("scenario", "rep", "year", "metric", "band", "value")
   one <- function(x, who) if (!is.null(x) && nrow(x)) data.frame(x[intersect(keep, names(x))], who = who)
-  m <- rd(labels[["candidate"]]); a <- rd(labels[["aligned"]]); r <- rd(labels[["reference"]])
+  m <- rd(labels[["candidate"]]); a <- rd(labels[["aligned"]]); r <- rd(labels[["reference"]]); fl <- rd(labels[["fleet"]])
   x <- rbind(one(m[magenta_config(m) == "default", ], "magenta"),
         if (!is.null(a)) one(a[magenta_config(a) == "aligned", ], "magenta aligned"),
         one(r[r$config %in% labels[["config"]], ], "malariasimulation"),
-        one(rd(labels[["fleet"]]), "fleet"))
+        # fleet was run from the bank's set-up; groups the bank has rerun since are left out
+        if (!is.null(fl)) one(fl[!fl$scenario %in% unlist(lapply(labels[["reference"]][-1], label_scenarios)), ], "fleet"))
   ROWS_CACHE[[key]] <- x
   x
 }
@@ -262,7 +297,7 @@ reduction_table <- function(labels, test, grid = utils::read.csv(file.path(mc_ro
 write_scoreboard <- function(check = FALSE, root = mc_root()) {
   lb <- site_labels()
   ev <- evaluate_claims(candidate = lb[["candidate"]])
-  al <- if (!is.na(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], candidate_config = "aligned")
+  al <- if (!anyNA(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], candidate_config = "aligned")
   ss <- evaluate_claims(candidate = lb[["reference"]])
   cols <- function(e, prefix) {
     x <- e[c("status", "d", "d_lo", "d_hi", "tau", "underpowered", "measured")]
@@ -270,9 +305,10 @@ write_scoreboard <- function(check = FALSE, root = mc_root()) {
     names(x) <- paste0(prefix, names(x))
     x
   }
-  sb <- cbind(candidate = lb[["candidate"]], reference = lb[["reference"]], config = lb[["config"]],
+  one <- function(l) paste(l, collapse = " + ")
+  sb <- cbind(candidate = one(lb[["candidate"]]), reference = one(lb[["reference"]]), config = lb[["config"]],
               ev[c("id", "section")], cols(ev, ""))
-  if (!is.null(al)) sb <- cbind(sb, aligned = lb[["aligned"]], cols(al, "aligned_"))
+  if (!is.null(al)) sb <- cbind(sb, aligned = one(lb[["aligned"]]), cols(al, "aligned_"))
   sb <- cbind(sb, cols(ss, "msms_"))
   f <- file.path(root, "report", "scoreboard.csv")
   old <- if (file.exists(f)) utils::read.csv(f, stringsAsFactors = FALSE) else NULL
