@@ -2,27 +2,32 @@
 % Please edit documentation in R/compare.R
 \name{equivalence}
 \alias{equivalence}
-\alias{EQ_K}
-\alias{EQ_SHARE}
 \title{Equivalence of magenta and malariasimulation in each cell}
 \usage{
-equivalence(x, tol)
-
-EQ_K
-
-EQ_SHARE
+equivalence(x, tol, level = 0.9, noise_margin = 1)
 }
 \arguments{
-\item{x}{Output of \code{\link[=compare_cells]{compare_cells()}}.}
+\item{x}{Output of \code{\link[=compare_cells]{compare_cells()}}: \code{d}, \code{se}, and optionally \code{df} (Inf if
+absent) and \code{noise} (no widening if absent).}
 
 \item{tol}{Relative tolerance (0.02 = 2\%).}
+
+\item{level}{Confidence level of the interval.}
+
+\item{noise_margin}{Multiple of the reference's replicate SD the tolerance is
+widened to.}
 }
 \value{
-\code{x} with \code{ci_lo}, \code{ci_hi} and \code{verdict} (equivalent, different, undecided).
+\code{x} with \code{tol_cell}, \code{widened}, \code{ci_lo}, \code{ci_hi} and \code{verdict}
+(equivalent, different, undecided).
 }
 \description{
-A cell is equivalent when the 90\% confidence interval of magenta's relative
-difference from malariasimulation (from \code{\link[=compare_cells]{compare_cells()}}) lies inside +/- \code{tol},
-the two one-sided tests at 5\%. It differs when the interval lies wholly outside,
-and is undecided otherwise.
+A cell's tolerance is the claim's \code{tol}, widened to \code{noise_margin} times the
+reference's replicate SD on the scale of \code{d} where that is larger (\code{noise}; the
+coefficient of variation for a relative \code{d}, the SD itself for an absolute one): a
+difference smaller than one malariasimulation run's spread is within its own
+run-to-run variation. The cell is equivalent when the \code{level} confidence interval
+of \code{d} (Welch t, \code{df}) lies inside +/- \code{tol_cell}, the two one-sided tests at
+(1 - \code{level}) / 2. It differs when the interval lies wholly outside, and is
+undecided otherwise.
 }

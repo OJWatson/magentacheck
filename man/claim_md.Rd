@@ -4,7 +4,7 @@
 \alias{claim_md}
 \title{Evidence section for one claim}
 \usage{
-claim_md(ev, claims, id, aligned = NULL)
+claim_md(ev, claims, id, aligned = NULL, self = NULL)
 }
 \arguments{
 \item{id}{Claim id.}

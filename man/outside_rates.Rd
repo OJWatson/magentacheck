@@ -5,7 +5,6 @@
 \alias{outside_band}
 \alias{replicate_band}
 \alias{BAND_K}
-\alias{SE_K}
 \title{Replicate band and held-out replicate rate}
 \usage{
 outside_rates(ref, cand, tol = 0, k = BAND_K)
@@ -15,8 +14,6 @@ outside_band(x, ref, tol = 0, k = BAND_K)
 replicate_band(ref, tol = 0, k = BAND_K)
 
 BAND_K
-
-SE_K
 }
 \arguments{
 \item{ref}{Matrix of bank replicates, one row per replicate, one column per cell.}

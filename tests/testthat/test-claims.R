@@ -15,3 +15,16 @@ test_that("read_claims rejects duplicates and open claims without notes", {
   yaml::write_yaml(list(c(one, status = "open")), f)
   expect_error(read_claims(f), "without a note")
 })
+
+test_that("ms v ms splits the bank into odd and even replicates", {
+  root <- test_path("../..")
+  skip_if_not(dir.exists(file.path(root, "data")))
+  ref <- latest_label("ms")
+  cl <- read_claims(file.path(root, "claims.yml"))["realised-eir"]
+  ev <- evaluate_claims(candidate = ref, reference = ref, claims = cl)
+  x <- attr(ev, "cells")[["realised-eir"]]
+  n <- max(read_label(ref)$rep)
+  expect_equal(unique(x$n_cand), ceiling(n / 2))
+  expect_equal(unique(x$n_ref), floor(n / 2))
+  expect_true(ev$status %in% c("pass", "fail", "inconclusive"))
+})

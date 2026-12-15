@@ -21,6 +21,12 @@ output:
   age_bands: [0, 1, 2, 5, 10, 15, 20, 40]   # lower edges in years
   max_age: 100                               # magenta's age limit
 
+# The equivalence rule (R/compare.R). Confidence intervals are at `level`, and a cell's
+# tolerance is widened to noise_margin times malariasimulation's replicate SD / mean
+# where that is larger: a difference smaller than one run's spread is within
+# malariasimulation's own run-to-run variation.
+equivalence: {noise_margin: 1, level: 0.90}
+
 # Added to each scenario's seed_base + replicate, so no two runs share a seed.
 seed_offset:
   magenta: 0

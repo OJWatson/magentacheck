@@ -2,15 +2,34 @@
 % Please edit documentation in R/compare.R
 \name{spread_ratio}
 \alias{spread_ratio}
+\alias{spread_pool}
 \title{Between-replicate spread check}
 \usage{
 spread_ratio(x)
+
+spread_pool(x, bounds, level = 0.9)
 }
 \arguments{
-\item{x}{Output of \code{\link[=compare_cells]{compare_cells()}}.}
+\item{x}{Output of \code{\link[=compare_cells]{compare_cells()}}; for \code{spread_pool()}, of \code{spread_ratio()}.}
+
+\item{bounds}{Lower and upper bounds on the SD ratio.}
+
+\item{level}{Confidence level of the interval.}
+}
+\value{
+\code{spread_pool()}: a list with \code{ratio}, \code{lo}, \code{hi}, \code{status} and
+\code{underpowered}.
 }
 \description{
-Ratio of magenta's between-replicate SD to the reference's, with the two-sided
-95\% interval for that ratio when both come from the same normal spread
-(square root of an F quantile).
+\code{spread_ratio()} is the ratio of magenta's between-replicate SD to the reference's
+in each cell, with the two-sided 95\% interval for that ratio when both come from
+the same normal spread (square root of an F quantile).
+}
+\details{
+\code{spread_pool()} is the claim's verdict: the geometric mean of the cells' ratios,
+with its \code{level} interval from the F distribution with the degrees of freedom of
+all the scenarios' replicates. Metrics of one scenario come from the same runs, so
+they add no degrees of freedom. The claim passes when the interval is inside
+\code{bounds}, fails when it is wholly outside and is inconclusive otherwise
+(underpowered when the interval is wider than the bounds).
 }

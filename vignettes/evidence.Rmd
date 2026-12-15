@@ -14,6 +14,7 @@ claims <- read_claims()
 lb <- site_labels()
 ev <- evaluate_claims(candidate = lb[["candidate"]], claims = claims)
 al <- if (!is.na(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], claims = claims, candidate_config = "aligned")
+ss <- evaluate_claims(candidate = lb[["reference"]], claims = claims)
 cells <- attr(ev, "cells")
 cells_al <- if (!is.null(al)) attr(al, "cells")
 ev_grid <- utils::read.csv(file.path(mc_root(), "grid.csv"))
@@ -32,21 +33,31 @@ Every figure shows four runs:
 
 For each claim the first figure has the values, one point per replicate and a line
 through the means. The second has magenta's and magenta aligned's difference from
-malariasimulation with its 90% confidence interval. A point is filled when the
-interval is inside the claim's tolerance (the dashed lines), a cross when it is wholly
-outside and open when the runs cannot tell. A claim passes when at least 90% of its
-cells are filled and none is a cross. Scenarios where a run misses its requested EIR
-by more than 2% are left out of the comparisons for that run.
+malariasimulation with its 90% confidence interval (Welch t). Each cell's tolerance is
+the claim's (the dashed lines), widened to one malariasimulation replicate SD where
+that is larger (the short grey ticks): a difference smaller than that is within
+malariasimulation's own run-to-run variation. A point is filled when the interval is
+inside the cell's tolerance, a cross when it is wholly outside and open when the runs
+cannot tell. A claim pools its cells into one difference with its interval and τ, the
+spread of the difference between cells beyond noise. It fails when the pooled interval
+is wholly outside the tolerance or a cell is a cross even with a Bonferroni interval
+over the claim's cells. It passes when the pooled interval is inside the tolerance, τ
+is at most half of it and no cell is a cross. Otherwise it is inconclusive, and
+underpowered when the cells' intervals are typically wider than their tolerances.
+ms v ms scores malariasimulation's odd replicates against its even ones by the same
+rule, to show what noise alone gives; with 5 replicates against 5 it is a conservative
+yardstick. Scenarios where malariasimulation misses its requested EIR are left out of
+the comparisons for every run.
 
 ```{r scoreboard, results = "asis"}
-cat(scoreboard_md(ev, claims, link_prefix = "", aligned = al), sep = "\n")
+cat(scoreboard_md(ev, claims, link_prefix = "", aligned = al, self = ss), sep = "\n")
 ```
 
 ```{r claims, results = "asis"}
 for (s in unique(ev$section)) {
   cat("\n\n##", s, "\n")
   for (id in ev$id[ev$section == s]) {
-    cat(claim_md(ev, claims, id, aligned = al), sep = "\n")
+    cat(claim_md(ev, claims, id, aligned = al, self = ss), sep = "\n")
     t <- claims[[id]]$test
     if (t$type == "target" && !is.null(cells[[id]])) {
       chunk <- c(sprintf("```{r target-%s, fig.height = 3.5}", id),

@@ -16,7 +16,10 @@ evaluate_claims(
 evaluate_claim(cl, dat)
 }
 \arguments{
-\item{candidate}{Label under \verb{data/} of the magenta runs, e.g. \verb{magenta-8a3e5ed}.}
+\item{candidate}{Label under \verb{data/} of the magenta runs, e.g. \verb{magenta-8a3e5ed}.
+The reference label scores malariasimulation against itself, its odd replicates
+against its even ones (5 against 5, so a conservative yardstick of what noise
+alone gives).}
 
 \item{reference}{Label of the malariasimulation bank.}
 
@@ -30,9 +33,12 @@ evaluate_claim(cl, dat)
 \item{dat}{Data list built by \code{\link[=evaluate_claims]{evaluate_claims()}}.}
 }
 \value{
-A data frame with one row per claim (\verb{id, section, status, measured}), with
-the per-cell results for each claim in attribute \code{cells}.
+A data frame with one row per claim (\verb{id, section, status, measured}, and
+the pooled difference \verb{d, d_lo, d_hi, tau} with \code{underpowered}), with the
+per-cell results for each claim in attribute \code{cells}.
 }
 \description{
-Evaluate every claim for one magenta label against the bank
+Scenarios where malariasimulation, over all its replicates, is different from the
+requested EIR (the target test) are left out of the equivalence, spread and drift
+claims, so every run is scored on the same cells.
 }

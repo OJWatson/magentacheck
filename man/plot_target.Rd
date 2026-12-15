@@ -20,6 +20,8 @@ plot_target(
 }
 \description{
 Each run's realised EIR as a percentage above or below the requested EIR, with its
-90\% confidence interval, in the transmission scenarios. The dashed lines are the
-claim's tolerance; open points are not shown to be on target.
+confidence interval, in the transmission scenarios. The dashed lines are the
+claim's tolerance, and short grey ticks a scenario's own tolerance where it is
+widened to malariasimulation's replicate SD; open points are not shown to be on
+target.
 }

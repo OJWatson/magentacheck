@@ -7,24 +7,36 @@
 # claim names its own configuration). They are not typed here.
 #
 # test types
-#   target   realised EIR against the requested EIR in each model: on target when the
-#            90% CI of realised / requested - 1 is inside +/- tol. Pass = magenta on
-#            target in every scenario. Scenarios where either model is not shown to be
-#            on target are left out of the equivalence, spread and drift claims, so the
-#            models are only compared where both deliver the EIR asked for.
+#   target   realised EIR against the requested EIR in each model: a scenario is on
+#            target when the CI of realised / requested - 1 is inside +/- tol (widened
+#            as for equivalence), off target when wholly outside. The verdict is
+#            magenta's, by the claim rule below. Scenarios where malariasimulation is
+#            off target are left out of the equivalence, spread and drift claims, so
+#            every run is scored on the same cells and a magenta run that misses its
+#            target shows here and in the claims that follow.
 #   equivalence  A cell is one scenario x metric x age band. In each cell the
 #            relative difference d = magenta mean / malariasimulation mean - 1 has a
-#            90% CI from the two sets of replicates. The cell is equivalent when the
-#            CI is inside +/- tol, different when it is wholly outside, undecided
-#            otherwise. Pass = at least 90% of cells equivalent and none different.
+#            CI from the two sets of replicates (Welch t, level and noise_margin in
+#            params.yml). The cell's tolerance is tol, widened to noise_margin times
+#            malariasimulation's replicate SD / mean where that is larger. The cell is
+#            equivalent when the CI is inside it, different when wholly outside,
+#            undecided otherwise. The claim pools its cells (random-effects mean of d,
+#            and tau, the SD of d between cells beyond noise):
+#              fail  pooled CI wholly outside +/- tol, or a cell different with a
+#                    Bonferroni CI over the claim's cells;
+#              pass  pooled CI inside +/- tol, tau <= tol / 2 and no cell different;
+#              inconclusive otherwise (underpowered when the median cell CI is wider
+#                    than the median cell tolerance).
 #            fleetcheck's held-out replicate rate is reported alongside: how often a
 #            single magenta run falls outside malariasimulation's replicate band
 #            (median +/- 1.28 SD), against how often a malariasimulation run does.
-#   spread   ratio of between-replicate SDs inside its 95% F interval; pass = share of
-#            cells outside <= max_outside.
-#   drift    per-replicate slope over the window (% of mean per year), in each model;
-#            a cell is flat when |slope| <= tol + 1.96 SE. Pass = every cell flat in
-#            magenta where it is flat in malariasimulation.
+#   spread   ratio of between-replicate SDs in each cell. The claim pools them (the
+#            geometric mean, with its F interval); pass = interval inside bounds,
+#            fail = wholly outside, inconclusive otherwise.
+#   drift    per replicate, the mean over the second half of the window over the
+#            first; a cell is the relative difference of that ratio between the
+#            models, how much d changes between the halves. Cells and the claim are
+#            judged as for equivalence with tol.
 #   runtime  mean minutes per run, magenta / malariasimulation; pass = <= max_ratio.
 #            config, if given, is the malariasimulation configuration timed against.
 #   report   relative reduction from the years in `pre` to the years in `post` in
@@ -34,8 +46,8 @@
 #   pending  not measurable yet; reason says why.
 # Cells are scenarios from grid.csv, chosen by `group` or listed in `scenarios`;
 # metrics without `band` are whole-population values, with `band` age bands.
-# status: computed pass | fail | reported | untested; set `status: open` by hand (with
-# a note) when the criterion is met but something material is unresolved.
+# status: computed pass | fail | inconclusive | reported | untested; set `status: open`
+# by hand (with a note) when the criterion is met but something material is unresolved.
 #
 # In the criteria below "equivalent within x%" is short for the equivalence rule
 # with tol = x%.
@@ -307,8 +319,8 @@
 - id: replicate-spread
   section: Stochastic behaviour
   claim: magenta's run-to-run spread is the same as malariasimulation's.
-  criterion: ratio of between-replicate SDs inside its 95% F interval in at least 90% of cells (realised EIR, PfPR2-10, clinical and severe incidence at every EIR)
-  test: {type: spread, metric: [realised_eir, pfpr_2_10, clin_all, sev_all], group: transmission, max_outside: 0.10}
+  criterion: ratio of between-replicate SDs, pooled over realised EIR, PfPR2-10, clinical and severe incidence at every EIR, between 0.8 and 1.25
+  test: {type: spread, metric: [realised_eir, pfpr_2_10, clin_all, sev_all], group: transmission, bounds: [0.8, 1.25]}
   note: >
     magenta's adult mosquitoes are individuals, so its spread includes the noise of
     the mosquito population, which the mosquito ODE does not have. At 100,000 people
@@ -317,8 +329,8 @@
 - id: burn-in
   section: Stochastic behaviour
   claim: magenta is settled by year 4, so the comparison window holds steady state, wherever malariasimulation is.
-  criterion: slope over years 4-10 no more than 0.5% per year (plus noise) for realised EIR, PfPR2-10, clinical and severe incidence at every EIR
-  test: {type: drift, metric: [realised_eir, pfpr_2_10, clin_all, sev_all], group: transmission, tol: 0.5}
+  criterion: difference from malariasimulation the same within 2% in years 4-7 and 7-10, for realised EIR, PfPR2-10, clinical and severe incidence at every EIR
+  test: {type: drift, metric: [realised_eir, pfpr_2_10, clin_all, sev_all], group: transmission, tol: 0.02}
 
 - id: seed-reproducible
   section: Stochastic behaviour

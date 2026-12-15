@@ -8,7 +8,8 @@ scoreboard_md(
   ev,
   claims = read_claims(),
   link_prefix = "articles/evidence.html",
-  aligned = NULL
+  aligned = NULL,
+  self = NULL
 )
 }
 \arguments{
@@ -20,6 +21,9 @@ scoreboard_md(
 
 \item{aligned}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}} for magenta aligned with
 malariasimulation, or NULL.}
+
+\item{self}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}} for malariasimulation against itself
+(ms v ms), or NULL.}
 }
 \description{
 Render the scoreboard

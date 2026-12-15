@@ -12,6 +12,6 @@ reference:
 - title: Claims
   contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_target, plot_series, reduction_table, site_labels, model_rows]
 - title: Comparison statistics
-  contents: [compare_cells, equivalence, outside_rates, rep_matrix, spread_ratio, window_drift]
+  contents: [compare_cells, equivalence, pool_dl, outside_rates, rep_matrix, spread_ratio, window_halves]
 - title: Stored runs
   contents: [collect_runs, write_label, mc_root, constants]

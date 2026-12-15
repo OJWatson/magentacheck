@@ -153,25 +153,52 @@ One label is about 1 to 2 MB, so the summaries are committed. The raw rds (about
 
 Each claim names a test. The verdict is computed.
 
-- **target**: realised EIR against the requested EIR in each model, in the perennial
-  scenarios without interventions (transmission, treatment and size groups). A model
-  is on target in a scenario when the 90% CI of realised / requested - 1 is inside
-  2%. This claim is evaluated first, and scenarios where either model is not shown to
-  be on target are left out of the equivalence, spread and drift claims: the models
-  are only compared when they deliver the same transmission. Seasonality, nets,
-  spraying and a change in treatment move the EIR away from the request by design, so
-  those scenarios are compared as run.
+- **target**: realised EIR against the requested EIR, in the perennial scenarios
+  without interventions (transmission, treatment and size groups). Each scenario is a
+  cell with `d = realised / requested - 1`, judged by the equivalence rule below with a
+  2% tolerance, and the verdict is magenta's. Scenarios where malariasimulation, over
+  all its replicates, is different from the request are left out of the equivalence,
+  spread and drift claims, so magenta, magenta aligned and ms v ms are scored on the
+  same cells. A magenta run that misses its target shows here and in the claims that
+  follow. Seasonality, nets, spraying and a change in treatment move the EIR away from
+  the request by design, so those scenarios are compared as run.
 - **equivalence**: a cell is one scenario × metric × age band. In each cell magenta's
   relative difference from malariasimulation, `d = mean_magenta / mean_ms - 1`, has a
-  90% confidence interval from the two sets of 10 replicates. The cell is equivalent
-  when the interval is inside the claim's tolerance (the two one-sided tests at 5%),
-  different when it is wholly outside, and undecided otherwise. A claim passes when at
-  least 90% of its cells are equivalent and none is different.
-- **spread**: ratio of the between-replicate SDs, against its 95% F interval. A claim
-  passes when no more than 10% of cells fall outside.
-- **drift**: per-replicate slope over years 4 to 10, in both models. A cell is flat
-  within 0.5% per year plus noise. A claim passes when magenta is flat in every cell
-  where malariasimulation is.
+  delta-method standard error from the two sets of 10 replicates and a 90% confidence
+  interval from the t distribution with Welch-Satterthwaite degrees of freedom. The
+  cell's tolerance is the claim's, widened to `noise_margin` (1) times
+  malariasimulation's replicate SD over its mean where that is larger: a difference
+  smaller than one run's spread is within malariasimulation's own run-to-run
+  variation. A claim with an absolute tolerance would use the SD itself. The cell is
+  equivalent when the interval is inside its tolerance (the two one-sided tests at
+  5%), different when it is wholly outside, and undecided otherwise. The level and
+  margin are in `params.yml`.
+
+  A claim pools its cells: the DerSimonian-Laird random-effects mean of `d`, its 90%
+  interval, and τ, the SD of `d` between cells beyond what their standard errors
+  explain. The claim
+  - **fails** when the pooled interval is wholly outside the claim's tolerance, or a
+    cell is different with a Bonferroni interval over the claim's k cells
+    (`qt(1 - 0.1 / (2k), df)`);
+  - **passes** when the pooled interval is inside the tolerance, τ is at most half the
+    tolerance (no pattern left across cells) and no cell is different;
+  - is **inconclusive** otherwise, and underpowered when the median cell interval
+    half-width is wider than the median cell tolerance.
+- **ms v ms**: every claim is also scored for malariasimulation against itself, its
+  odd replicates against its even ones, by the same rule. It shows what noise alone
+  gives. With 5 replicates against 5 its intervals are wider than magenta's, so it is
+  a conservative yardstick.
+- **spread**: ratio of the between-replicate SDs in each cell, with its 95% F
+  interval. The claim pools them: the geometric mean ratio with its 90% interval from
+  the F distribution, with the degrees of freedom of all the scenarios' replicates
+  (metrics of one scenario share runs, so add none). It passes when the interval is
+  inside the claim's bounds, fails when it is wholly outside and is inconclusive
+  otherwise.
+- **drift**: whether magenta's difference from malariasimulation is the same in the
+  two halves of the window (years 4 to 7 and 7 to 10). In each replicate the mean over
+  the second half is divided by the mean over the first, and a cell is the relative
+  difference of that ratio between the models, `(1 + d_second) / (1 + d_first) - 1`.
+  Cells and the claim are judged by the equivalence rule with the claim's tolerance.
 - **runtime**: mean minutes per run, magenta over malariasimulation.
 - **report**: the relative reduction after an intervention in each model. Shown, not
   tested.
@@ -190,10 +217,10 @@ directly, is the difference smaller than the tolerance, and says when the runs c
 tell. fleetcheck's rate is still given in each claim's measured value, as a
 description of how detectable the difference is.
 
-Statuses are pass, fail, reported and untested, plus open, set by hand with a note when
-a claim passes but something material is unresolved. A claim whose group is only partly
-run is judged on the cells that exist, and the measured text says "k of n scenarios
-run".
+Statuses are pass, fail, inconclusive, reported and untested, plus open, set by hand
+with a note when a claim passes but something material is unresolved. A claim whose
+group is only partly run is judged on the cells that exist, and the measured text says
+"k of n scenarios run".
 
 | Claims | Tolerance |
 |---|---|
@@ -203,6 +230,8 @@ run".
 | severe (all, under 5) | 5% |
 | prevalence, infections, clinical, states, immunity, b/phi/theta/q by age band | 5% |
 | severe by age band | 10% |
+| drift between the halves of the window | 2% |
+| replicate spread (pooled SD ratio) | 0.8 to 1.25 |
 
 ## Still to decide
 

@@ -5,12 +5,15 @@
 #' @param link_prefix Prefix for links to each claim's evidence section.
 #' @param aligned Output of [evaluate_claims()] for magenta aligned with
 #'   malariasimulation, or NULL.
+#' @param self Output of [evaluate_claims()] for malariasimulation against itself
+#'   (ms v ms), or NULL.
 #' @export
-scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/evidence.html", aligned = NULL) {
+scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/evidence.html", aligned = NULL,
+                          self = NULL) {
   lb <- attr(ev, "labels")
   count <- function(e) {
-    n <- table(factor(e$status, c("pass", "open", "fail", "reported", "untested")))
-    sprintf("%d pass, %d fail", n[["pass"]] + n[["open"]], n[["fail"]])
+    n <- table(factor(e$status, c("pass", "open", "fail", "inconclusive", "reported", "untested")))
+    sprintf("%d pass, %d fail, %d inconclusive", n[["pass"]] + n[["open"]], n[["fail"]], n[["inconclusive"]])
   }
   head <- sprintf("magenta **%s** against malariasimulation **%s** (%s configuration, %s), %d claims: %s.",
                   sub("^magenta-", "", lb[["candidate"]]), sub("^ms-", "", lb[["reference"]]),
@@ -19,17 +22,35 @@ scoreboard_md <- function(ev, claims = read_claims(), link_prefix = "articles/ev
     head <- paste(head, sprintf("Aligned with malariasimulation (magenta **%s** with five biting groups and one infection draw per bitten person-day): %s.",
                                 sub("-aligned$", "", sub("^magenta-", "", attr(aligned, "labels")[["candidate"]])), count(aligned)))
   }
-  al <- if (is.null(aligned)) rep("", nrow(ev)) else vapply(aligned$status[match(ev$id, aligned$id)], verdict_md, "")
+  if (!is.null(self)) {
+    head <- paste(head, sprintf("malariasimulation against itself (ms v ms, its odd replicates against its even ones): %s.", count(self)))
+  }
+  key <- paste("Each verdict has the pooled difference from malariasimulation over the claim's cells with its CI, and",
+               "τ, the SD of the difference between cells beyond noise (for replicate-spread, the SD ratio less one).",
+               "ms v ms is 5 replicates against 5, so it is a conservative yardstick of what noise alone gives.")
+  col <- function(e) if (is.null(e)) rep("", nrow(ev)) else vapply(match(ev$id, e$id), function(j) verdict_cell(e, j), "")
+  m <- col(ev); al <- col(aligned); ss <- col(self)
   rows <- vapply(seq_len(nrow(ev)), function(i) {
     cl <- claims[[ev$id[i]]]
-    sprintf("| %s | %s | [%s](%s#%s) | %s | %s |", verdict_md(ev$status[i]), al[i], ev$id[i], link_prefix, ev$id[i],
+    sprintf("| %s | %s | %s | [%s](%s#%s) | %s | %s |", m[i], al[i], ss[i], ev$id[i], link_prefix, ev$id[i],
             md_cell(cl$criterion), md_cell(ev$measured[i]))
   }, "")
-  c(head, "", "| magenta | aligned | Claim | Criterion | Measured (magenta) |", "|---|---|---|---|---|", rows)
+  c(head, "", key, "", "| magenta | aligned | ms v ms | Claim | Criterion | Measured (magenta) |",
+    "|---|---|---|---|---|---|", rows)
 }
 
-verdict_md <- function(status) {
-  c(pass = "pass", open = "open", fail = "**FAIL**", reported = "reported", untested = "untested")[[status]]
+verdict_md <- function(status, underpowered = FALSE) {
+  v <- c(pass = "pass", open = "open", fail = "**FAIL**", inconclusive = "inconclusive", reported = "reported",
+         untested = "untested")[[status]]
+  if (isTRUE(underpowered)) paste(v, "(underpowered)") else v
+}
+
+# verdict, pooled difference with its CI, and tau of one claim
+verdict_cell <- function(e, i) {
+  v <- verdict_md(e$status[i], e$underpowered[i])
+  if (is.finite(e$d[i])) v <- paste0(v, sprintf("<br>%+.1f%% [%+.1f, %+.1f]", 100 * e$d[i], 100 * e$d_lo[i], 100 * e$d_hi[i]))
+  if (is.finite(e$tau[i])) v <- paste0(v, sprintf(" τ %.1f%%", 100 * e$tau[i]))
+  v
 }
 
 md_cell <- function(x) gsub("\\|", "\\\\|", gsub("\n", " ", trimws(x)))
@@ -55,15 +76,16 @@ replace_block <- function(path, name, lines, write = TRUE) {
 #'
 #' @param id Claim id.
 #' @export
-claim_md <- function(ev, claims, id, aligned = NULL) {
-  cl <- claims[[id]]; i <- match(id, ev$id)
-  out <- c("", sprintf("### %s {#%s}", id, id), "", cl$claim, "",
-           sprintf("*Criterion:* %s.  ", cl$criterion),
-           sprintf("*magenta:* %s. %s.  ", verdict_md(ev$status[i]), ev$measured[i]))
-  if (!is.null(aligned)) {
-    j <- match(id, aligned$id)
-    out <- c(out, sprintf("*magenta aligned:* %s. %s.", verdict_md(aligned$status[j]), aligned$measured[j]))
+claim_md <- function(ev, claims, id, aligned = NULL, self = NULL) {
+  cl <- claims[[id]]
+  line <- function(e, who) {
+    j <- match(id, e$id)
+    sprintf("*%s:* %s. %s.  ", who, verdict_md(e$status[j], e$underpowered[j]), e$measured[j])
   }
+  out <- c("", sprintf("### %s {#%s}", id, id), "", cl$claim, "",
+           sprintf("*Criterion:* %s.  ", cl$criterion), line(ev, "magenta"),
+           if (!is.null(aligned)) line(aligned, "magenta aligned"),
+           if (!is.null(self)) line(self, "ms v ms"))
   if (!is.null(cl$note)) out <- c(out, "", trimws(cl$note))
   c(out, "")
 }
@@ -105,9 +127,11 @@ ROWS_CACHE <- new.env()
 #' Plot the cells behind an equivalence claim
 #'
 #' The relative difference from malariasimulation of magenta, and of magenta aligned
-#' with malariasimulation, against EIR with 90% confidence intervals, faceted by
-#' metric, age band and setting. The dashed lines are the claim's tolerance. Filled
-#' points are equivalent, open points undecided and crosses different.
+#' with malariasimulation, against EIR with their confidence intervals, faceted by
+#' metric, age band and setting. The dashed lines are the claim's tolerance, and short
+#' grey ticks a cell's own tolerance where it is widened to malariasimulation's
+#' replicate SD. Filled points are equivalent, open points undecided and crosses
+#' different.
 #'
 #' @param cells Cells of one claim, from `attr(ev, "cells")[[id]]`.
 #' @param tol The claim's tolerance.
@@ -124,6 +148,7 @@ plot_cells <- function(cells, tol, aligned = NULL, grid = utils::read.csv(file.p
   ggplot2::ggplot(cells, ggplot2::aes(.data$EIR, 100 * .data$d, colour = .data$who, group = .data$who)) +
     ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
     ggplot2::geom_hline(yintercept = c(-100, 100) * tol, colour = "grey40", linetype = "dashed") +
+    tol_ticks(cells) +
     ggplot2::geom_linerange(ggplot2::aes(ymin = 100 * .data$ci_lo, ymax = 100 * .data$ci_hi), position = dodge) +
     ggplot2::geom_point(ggplot2::aes(shape = .data$verdict), fill = "white", size = 1.6, position = dodge) +
     ggplot2::scale_shape_manual(values = c(equivalent = 16, undecided = 21, different = 4), name = NULL) +
@@ -134,11 +159,23 @@ plot_cells <- function(cells, tol, aligned = NULL, grid = utils::read.csv(file.p
     ggplot2::theme_bw(base_size = 10) + ggplot2::theme(legend.position = "bottom")
 }
 
+# short ticks at +/- each widened cell's tolerance, spanning the dodged points
+tol_ticks <- function(cells) {
+  w <- unique(cells[cells$widened, intersect(c("facet", "EIR", "tol_cell"), names(cells)), drop = FALSE])
+  if (!nrow(w)) return(NULL)
+  w <- rbind(cbind(w, y = 100 * w$tol_cell), cbind(w, y = -100 * w$tol_cell))
+  ggplot2::geom_segment(data = w, ggplot2::aes(x = .data$EIR / 10^0.1, xend = .data$EIR * 10^0.1,
+                                               y = .data$y, yend = .data$y),
+                        inherit.aes = FALSE, colour = "grey40", linewidth = 0.6)
+}
+
 #' Plot realised against requested EIR
 #'
 #' Each run's realised EIR as a percentage above or below the requested EIR, with its
-#' 90% confidence interval, in the transmission scenarios. The dashed lines are the
-#' claim's tolerance; open points are not shown to be on target.
+#' confidence interval, in the transmission scenarios. The dashed lines are the
+#' claim's tolerance, and short grey ticks a scenario's own tolerance where it is
+#' widened to malariasimulation's replicate SD; open points are not shown to be on
+#' target.
 #'
 #' @param cells Cells of an EIR target claim.
 #' @param tol The claim's tolerance.
@@ -154,6 +191,7 @@ plot_target <- function(cells, tol, aligned = NULL, grid = utils::read.csv(file.
   ggplot2::ggplot(cells, ggplot2::aes(.data$EIR, 100 * .data$d, colour = .data$who, group = .data$who)) +
     ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
     ggplot2::geom_hline(yintercept = c(-100, 100) * tol, colour = "grey40", linetype = "dashed") +
+    tol_ticks(cells) +
     ggplot2::geom_linerange(ggplot2::aes(ymin = 100 * .data$ci_lo, ymax = 100 * .data$ci_hi), position = dodge) +
     ggplot2::geom_point(ggplot2::aes(shape = .data$on), fill = "white", size = 2, position = dodge) +
     ggplot2::scale_shape_manual(values = c("TRUE" = 16, "FALSE" = 21), labels = c("TRUE" = "on target", "FALSE" = "not shown on target"), name = NULL) +
@@ -230,9 +268,9 @@ reduction_table <- function(labels, test, grid = utils::read.csv(file.path(mc_ro
 
 #' Write the scoreboard
 #'
-#' Evaluates the register for magenta as it is and for magenta aligned with
-#' malariasimulation against the bank, and writes `report/scoreboard.csv` and the
-#' scoreboard block in `README.md`.
+#' Evaluates the register for magenta as it is, for magenta aligned with
+#' malariasimulation and for malariasimulation against itself (ms v ms) against the
+#' bank, and writes `report/scoreboard.csv` and the scoreboard block in `README.md`.
 #'
 #' @param check If TRUE, writes nothing and stops if either file is stale.
 #' @return The evaluated claims, invisibly.
@@ -241,17 +279,26 @@ write_scoreboard <- function(check = FALSE, root = mc_root()) {
   lb <- site_labels()
   ev <- evaluate_claims(candidate = lb[["candidate"]])
   al <- if (!is.na(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], candidate_config = "aligned")
+  ss <- evaluate_claims(candidate = lb[["reference"]])
+  cols <- function(e, prefix) {
+    x <- e[c("status", "d", "d_lo", "d_hi", "tau", "underpowered", "measured")]
+    x[c("d", "d_lo", "d_hi", "tau")] <- lapply(x[c("d", "d_lo", "d_hi", "tau")], round, 5)
+    names(x) <- paste0(prefix, names(x))
+    x
+  }
   sb <- cbind(candidate = lb[["candidate"]], reference = lb[["reference"]], config = lb[["config"]],
-              ev[c("id", "section", "status", "measured")])
-  if (!is.null(al)) sb <- cbind(sb, aligned = lb[["aligned"]], aligned_status = al$status, aligned_measured = al$measured)
+              ev[c("id", "section")], cols(ev, ""))
+  if (!is.null(al)) sb <- cbind(sb, aligned = lb[["aligned"]], cols(al, "aligned_"))
+  sb <- cbind(sb, cols(ss, "msms_"))
   f <- file.path(root, "report", "scoreboard.csv")
   old <- if (file.exists(f)) utils::read.csv(f, stringsAsFactors = FALSE) else NULL
   stale_csv <- !isTRUE(all.equal(old, sb, check.attributes = FALSE))
   stale_readme <- replace_block(file.path(root, "README.md"), "scoreboard",
-                                scoreboard_md(ev, link_prefix = EVIDENCE_URL, aligned = al), write = !check)
+                                scoreboard_md(ev, link_prefix = EVIDENCE_URL, aligned = al, self = ss), write = !check)
   if (!check && stale_csv) utils::write.csv(sb, f, row.names = FALSE)
-  for (i in seq_len(nrow(ev))) cat(sprintf("%-9s %-9s %-20s %s\n", toupper(ev$status[i]),
-                                           if (is.null(al)) "" else toupper(al$status[i]), ev$id[i], ev$measured[i]))
+  for (i in seq_len(nrow(ev))) cat(sprintf("%-13s %-13s %-13s %-20s %s\n", toupper(ev$status[i]),
+                                           if (is.null(al)) "" else toupper(al$status[i]), toupper(ss$status[i]),
+                                           ev$id[i], ev$measured[i]))
   if (check && (stale_csv || stale_readme)) {
     stop("stale: ", paste(c("report/scoreboard.csv", "README.md")[c(stale_csv, stale_readme)], collapse = ", "))
   }

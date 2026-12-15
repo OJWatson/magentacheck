@@ -13,7 +13,7 @@ write_scoreboard(check = FALSE, root = mc_root())
 The evaluated claims, invisibly.
 }
 \description{
-Evaluates the register for magenta as it is and for magenta aligned with
-malariasimulation against the bank, and writes \code{report/scoreboard.csv} and the
-scoreboard block in \code{README.md}.
+Evaluates the register for magenta as it is, for magenta aligned with
+malariasimulation and for malariasimulation against itself (ms v ms) against the
+bank, and writes \code{report/scoreboard.csv} and the scoreboard block in \code{README.md}.
 }
