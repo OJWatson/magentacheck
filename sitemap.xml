@@ -4,6 +4,7 @@
 <url><loc>https://ojwatson.github.io/magentacheck/LICENSE-text.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/articles/evidence.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/articles/index.html</loc></url>
+<url><loc>https://ojwatson.github.io/magentacheck/articles/methods.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/authors.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/index.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/reference/claim_md.html</loc></url>
@@ -17,10 +18,7 @@
 <url><loc>https://ojwatson.github.io/magentacheck/reference/mc_root.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/reference/model_rows.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/reference/outside_rates.html</loc></url>
-<url><loc>https://ojwatson.github.io/magentacheck/reference/plot_cells.html</loc></url>
-<url><loc>https://ojwatson.github.io/magentacheck/reference/plot_series.html</loc></url>
-<url><loc>https://ojwatson.github.io/magentacheck/reference/plot_target.html</loc></url>
-<url><loc>https://ojwatson.github.io/magentacheck/reference/plot_values.html</loc></url>
+<url><loc>https://ojwatson.github.io/magentacheck/reference/plot_claim.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/reference/pool_cells.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/reference/read_claims.html</loc></url>
 <url><loc>https://ojwatson.github.io/magentacheck/reference/reduction_table.html</loc></url>

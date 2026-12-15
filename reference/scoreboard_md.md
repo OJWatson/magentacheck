@@ -1,6 +1,8 @@
 # Render the scoreboard
 
-Render the scoreboard
+The totals for each run, then a table with one row per claim: its
+criterion in short, and for magenta, magenta aligned and ms v ms the
+verdict with the pooled difference from malariasimulation under it.
 
 ## Usage
 
@@ -10,7 +12,8 @@ scoreboard_md(
   claims = read_claims(),
   link_prefix = "articles/evidence.html",
   aligned = NULL,
-  self = NULL
+  self = NULL,
+  criterion = TRUE
 )
 ```
 
@@ -37,3 +40,7 @@ scoreboard_md(
     
     Output of `evaluate_claims()` for malariasimulation against itself
     (ms v ms), or NULL.
+
+  - criterion:
+    
+    If TRUE, a column with each claim's criterion in short.
