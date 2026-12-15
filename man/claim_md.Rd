@@ -4,11 +4,15 @@
 \alias{claim_md}
 \title{Evidence section for one claim}
 \usage{
-claim_md(ev, claims, id, aligned = NULL, self = NULL)
+claim_md(ev, claims, id, aligned = NULL, self = NULL, figure = NULL)
 }
 \arguments{
 \item{id}{Claim id.}
+
+\item{figure}{Path of the claim's figure, or NULL.}
 }
 \description{
-Evidence section for one claim
+The verdicts, the claim, its criterion, a one-line measurement for magenta and
+magenta aligned, the figure, any note, and the cell counts behind each verdict
+folded away.
 }

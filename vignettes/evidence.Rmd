@@ -8,46 +8,22 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 8)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 devtools::load_all(rprojroot::find_root("claims.yml"), quiet = TRUE)
 claims <- read_claims()
 lb <- site_labels()
 ev <- evaluate_claims(candidate = lb[["candidate"]], claims = claims)
 al <- if (!is.na(lb[["aligned"]])) evaluate_claims(candidate = lb[["aligned"]], claims = claims, candidate_config = "aligned")
 ss <- evaluate_claims(candidate = lb[["reference"]], claims = claims)
-cells <- attr(ev, "cells")
-cells_al <- if (!is.null(al)) attr(al, "cells")
-ev_grid <- utils::read.csv(file.path(mc_root(), "grid.csv"))
+fig_dir <- file.path(knitr::opts_chunk$get("fig.path"))
 ```
 
-Every figure shows four runs:
-
-- **magenta** as it is (pink).
-- **magenta aligned** with malariasimulation (orange): the same magenta with
-  malariasimulation's five fixed biting groups in place of its lognormal biting rates,
-  and one infection draw per bitten person-day in place of one per infectious bite.
-  These are the two things the models do differently by design.
-- **malariasimulation** (blue), the reference, with mosquitoes as an ODE and its
-  parameters set to magenta's.
-- **fleet** (green), Pete Winskill's deterministic twin of malariasimulation.
-
-For each claim the first figure has the values, one point per replicate and a line
-through the means. The second has magenta's and magenta aligned's difference from
-malariasimulation with its 90% confidence interval (Welch t). Each cell's tolerance is
-the claim's (the dashed lines), widened to one malariasimulation replicate SD where
-that is larger (the short grey ticks): a difference smaller than that is within
-malariasimulation's own run-to-run variation. A point is filled when the interval is
-inside the cell's tolerance, a cross when it is wholly outside and open when the runs
-cannot tell. A claim pools its cells into one difference with its interval and τ, the
-spread of the difference between cells beyond noise. It fails when the pooled interval
-is wholly outside the tolerance or a cell is a cross even with a Bonferroni interval
-over the claim's cells. It passes when the pooled interval is inside the tolerance, τ
-is at most half of it and no cell is a cross. Otherwise it is inconclusive, and
-underpowered when the cells' intervals are typically wider than their tolerances.
-ms v ms scores malariasimulation's odd replicates against its even ones by the same
-rule, to show what noise alone gives; with 5 replicates against 5 it is a conservative
-yardstick. Scenarios where malariasimulation misses its requested EIR are left out of
-the comparisons for every run.
+Each claim compares magenta with malariasimulation, the reference, over a grid of
+scenarios run 10 times each with 100,000 people. Every figure shows four runs:
+**magenta** as it is, **magenta aligned** with malariasimulation's biting groups and
+infection draw, **malariasimulation**, and **fleet**, its deterministic twin. A claim
+passes when magenta's pooled difference from malariasimulation is inside the
+tolerance and fails when it is clearly outside; [Methods](methods.html) has the rule.
 
 ```{r scoreboard, results = "asis"}
 cat(scoreboard_md(ev, claims, link_prefix = "", aligned = al, self = ss), sep = "\n")
@@ -57,30 +33,8 @@ cat(scoreboard_md(ev, claims, link_prefix = "", aligned = al, self = ss), sep = 
 for (s in unique(ev$section)) {
   cat("\n\n##", s, "\n")
   for (id in ev$id[ev$section == s]) {
-    cat(claim_md(ev, claims, id, aligned = al, self = ss), sep = "\n")
-    t <- claims[[id]]$test
-    if (t$type == "target" && !is.null(cells[[id]])) {
-      chunk <- c(sprintf("```{r target-%s, fig.height = 3.5}", id),
-                 sprintf("print(plot_target(cells[['%s']], claims[['%s']]$test$tol, cells_al[['%s']]))", id, id, id), "```")
-      cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
-    }
-    if (t$type == "report") {
-      cat(knitr::kable(reduction_table(lb, t), align = "llrrrr", row.names = FALSE), sep = "\n")
-    }
-    if (!is.null(t$series)) {
-      chunk <- c(sprintf("```{r series-%s, fig.height = 4}", id),
-                 sprintf("print(plot_series(lb, claim_scenarios(claims[['%s']]$test, ev_grid), claims[['%s']]$test$series))", id, id), "```")
-      cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
-    }
-    if (t$type == "equivalence" && !is.null(cells[[id]])) {
-      nf <- length(unique(paste(cells[[id]]$metric, cells[[id]]$band, sub("^eir[0-9.]+", "", cells[[id]]$scenario))))
-      h <- 1.5 + 1.8 * ceiling(nf / 4)
-      chunk <- c(sprintf("```{r val-%s, fig.height = %.1f}", id, h),
-                 sprintf("print(plot_values(lb, claims[['%s']]$test))", id), "```",
-                 sprintf("```{r fig-%s, fig.height = %.1f}", id, h),
-                 sprintf("print(plot_cells(cells[['%s']], claims[['%s']]$test$tol, cells_al[['%s']]))", id, id, id), "```")
-      cat(knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n")
-    }
+    f <- save_claim_figure(file.path(fig_dir, paste0(id, ".png")), id, claims, ev, al, lb)
+    cat(claim_md(ev, claims, id, aligned = al, self = ss, figure = f), sep = "\n")
   }
 }
 ```

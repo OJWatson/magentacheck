@@ -9,7 +9,8 @@ scoreboard_md(
   claims = read_claims(),
   link_prefix = "articles/evidence.html",
   aligned = NULL,
-  self = NULL
+  self = NULL,
+  criterion = TRUE
 )
 }
 \arguments{
@@ -24,7 +25,11 @@ malariasimulation, or NULL.}
 
 \item{self}{Output of \code{\link[=evaluate_claims]{evaluate_claims()}} for malariasimulation against itself
 (ms v ms), or NULL.}
+
+\item{criterion}{If TRUE, a column with each claim's criterion in short.}
 }
 \description{
-Render the scoreboard
+The totals for each run, then a table with one row per claim: its criterion in
+short, and for magenta, magenta aligned and ms v ms the verdict with the pooled
+difference from malariasimulation under it.
 }

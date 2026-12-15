@@ -1,0 +1,105 @@
+/* magentacheck site: verdict pills, a compact scoreboard and quiet captions,
+   after fleetcheck's evidence pages. */
+
+:root {
+  --mc-accent: #0e7490;
+  --mc-muted: #5b6673;
+  --mc-border: #e2e8f0;
+  --mc-surface: #f1f5f9;
+}
+[data-bs-theme="dark"] {
+  --mc-accent: #67e8f9;
+  --mc-muted: #94a3b8;
+  --mc-border: #334155;
+  --mc-surface: #1e293b;
+}
+
+/* ---- layout and type ---- */
+@media (min-width: 1200px) {
+  .container { max-width: 72rem; }
+  .row > main { flex: 1 1 auto; }
+  .row > aside { max-width: 15rem; margin-left: 3rem; }
+}
+main { font-size: 1.0625rem; line-height: 1.65; }
+main h1, main h2, main h3 { font-weight: 600; letter-spacing: -.011em; }
+main h2 { font-size: 1.45rem; margin-top: 2.6rem; padding-bottom: .3rem; border-bottom: 1px solid var(--mc-border); }
+main h3 { font-size: 1.15rem; margin-top: 2.2rem; }
+main h3 code { font-size: .9em; background: transparent; padding: 0; color: inherit; }
+main a { color: var(--mc-accent); text-underline-offset: .18em; }
+.page-header { border-bottom: 1px solid var(--mc-border); padding-bottom: .8rem; margin-bottom: 1.4rem; }
+
+/* ---- on this page ---- */
+#toc > .nav a.nav-link {
+  color: var(--mc-muted);
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  padding: .12rem .5rem;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+#toc > .nav a.nav-link.active { color: inherit; border-left-color: var(--mc-accent); background: transparent; font-weight: 500; }
+#toc .nav .nav a.nav-link { padding-left: 1.2rem; font-size: .8rem; }
+
+/* ---- tables ---- */
+main table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: .9rem;
+  line-height: 1.4;
+}
+main table col { width: auto !important; }
+main table > thead > tr > th {
+  background: var(--mc-surface);
+  border-bottom: 1px solid var(--mc-border);
+  font-weight: 600;
+  white-space: nowrap;
+}
+main table > tbody > tr > td { vertical-align: top; padding: .35rem .6rem; border-top: 1px solid var(--mc-border); }
+main table:has(.verdict) > tbody > tr > td:first-child { white-space: nowrap; }
+main table:has(.verdict) > tbody > tr > td:nth-child(n+3) { white-space: nowrap; text-align: center; }
+main table:has(.verdict) > thead > tr > th:nth-child(n+3) { text-align: center; }
+main table:has(.verdict) > tbody > tr:has(td:last-child:empty) > td { background: var(--mc-surface); padding-top: .5rem; }
+main .pooled { font-size: .78rem; color: var(--mc-muted); font-variant-numeric: tabular-nums; }
+
+/* ---- verdict pills ---- */
+main .verdict {
+  display: inline-block;
+  padding: .08em .6em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: .78em;
+  font-weight: 600;
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
+main .verdict.pass         { color: #14624a; background: #e8f5ef; border-color: #b7ddcb; }
+main .verdict.fail         { color: #9b1c1c; background: #fdecec; border-color: #f4b8b8; }
+main .verdict.inconclusive { color: #7a5b0c; background: #fdf6e3; border-color: #ecd9a0; }
+main .verdict.untested,
+main .verdict.open,
+main .verdict.reported     { color: #4b5563; background: #f3f4f6; border-color: #d1d5db; }
+[data-bs-theme="dark"] main .verdict.pass         { color: #6ee7b7; background: rgba(110,231,183,.12); border-color: rgba(110,231,183,.3); }
+[data-bs-theme="dark"] main .verdict.fail         { color: #fca5a5; background: rgba(252,165,165,.12); border-color: rgba(252,165,165,.3); }
+[data-bs-theme="dark"] main .verdict.inconclusive { color: #fcd34d; background: rgba(252,211,77,.11); border-color: rgba(252,211,77,.28); }
+[data-bs-theme="dark"] main .verdict.untested,
+[data-bs-theme="dark"] main .verdict.open,
+[data-bs-theme="dark"] main .verdict.reported     { color: #cbd5e1; background: rgba(203,213,225,.1); border-color: rgba(203,213,225,.25); }
+
+/* ---- one claim ---- */
+main .verdicts { margin: .2rem 0 .5rem; font-size: .9rem; }
+main .verdicts .run { margin-right: .9rem; white-space: nowrap; }
+main .verdicts .msms { color: var(--mc-muted); font-size: .85em; }
+main .verdicts .msms .verdict { opacity: .75; }
+main .claim-meta { margin: -.4rem 0 1rem; color: var(--mc-muted); font-size: .85rem; }
+main img.claim-fig { width: 100%; height: auto; margin: .4rem 0 1rem; }
+main details { margin: 0 0 1.4rem; font-size: .85rem; color: var(--mc-muted); }
+main details summary { cursor: pointer; }
+main details p { margin: .3rem 0; }
+[data-bs-theme="dark"] main img.claim-fig { background: #fff; border-radius: .4rem; }
+main table.cells { font-size: .8rem; margin: .4rem 0 0; }
+main table.cells th, main table.cells td { padding: .2rem .5rem; text-align: right; white-space: nowrap; border-top: 1px solid var(--mc-border); }
+main table.cells td:first-child { text-align: left; }
+/* every claim stays listed under its section, so any claim is one click away */
+#toc .nav .nav { display: flex !important; flex-direction: column; }
+#toc { max-height: calc(100vh - 6rem); overflow-y: auto; }

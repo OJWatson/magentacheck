@@ -3,14 +3,23 @@ template:
   bootstrap: 5
 navbar:
   structure:
-    left: [intro, evidence, reference]
+    left: [intro, evidence, methods, reference]
+    right: [search, github]
   components:
+    intro:
+      text: Overview
+      href: index.html
     evidence:
       text: Evidence
       href: articles/evidence.html
+    methods:
+      text: Methods
+      href: articles/methods.html
 reference:
 - title: Claims
-  contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, plot_values, plot_cells, plot_target, plot_series, reduction_table, site_labels, model_rows]
+  contents: [read_claims, evaluate_claims, write_scoreboard, latest_label, scoreboard_md, claim_md, replace_block, site_labels, model_rows, reduction_table]
+- title: Figures
+  contents: [plot_claim]
 - title: Comparison statistics
   contents: [compare_cells, equivalence, pool_cells, outside_rates, rep_matrix, spread_ratio, window_halves]
 - title: Stored runs
