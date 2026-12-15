@@ -60,21 +60,21 @@ season_magenta <- function(name) {
     theta_c = mean(pmax(r, 0.001)))
 }
 
-# Nets and spraying from params.yml, set up in each model as magenta::site_to_pipeline()
-# and a malariasimulation site run do. The two models implement them differently, so
-# these scenarios are reported, not tested.
+# Nets and spraying from params.yml, set up in malariasimulation as magenta models them.
+# magenta's deterministic model, which gives its individual model the mosquito death and
+# feeding rates, density and Q, keeps a fixed share of people covered, with net efficacy
+# at its mean over a net life (constant clock) and spraying renewed yearly.
 NET <- with(PARAMS$nets, list(dn0 = dn0, rn = rn, rnm = rnm, gamman = gamman_years * 365,
-                              retention = retention_years * 365))
+                              life = life_years * 365))
+NET$mean_decay <- with(NET, (1 - exp(-life / gamman)) / (life / gamman))
 SPRAY <- PARAMS$spraying
 PHI <- unlist(PARAMS$phi)
 
-# Share of people given a net each year so that mean use over the year is `use`, when
-# nets go to people at random and are lost at rate 1 / retention (what netz does for
-# a site file). `first` is the first round, which starts from no nets.
-net_distribution <- function(use, retention) {
-  q <- exp(-365 / retention)
-  u0 <- use * (365 / retention) / (1 - q)
-  list(first = u0, yearly = u0 * (1 - q) / (1 - u0 * q))
+# The same people covered in every round, as in magenta.
+malsim_correlations <- function(p) {
+  cr <- get_correlation_parameters(p)
+  for (int in c("bednets", "spraying")) if (isTRUE(p[[int]])) cr$inter_round_rho(int, 1)
+  cr
 }
 
 # Treatment coverage in each year: ft, changing to ft_after from int_year if set.
@@ -185,7 +185,7 @@ run_magenta <- function(sc, seed, N, years, config = NA, chunk = CHUNK) {
     on <- as.numeric(seq_len(years) > sc$int_year)
     args <- c(args, list(itn_cov = sc$itn_cov * on, irs_cov = sc$irs_cov * on,
                          d_ITN0 = NET$dn0, r_ITN0 = NET$rn, r_ITN1 = NET$rnm,
-                         itn_half_life = NET$gamman * log(2), ITN_interval = NET$retention,
+                         itn_half_life = NET$gamman * log(2), ITN_interval = NET$life,
                          itn_decay_clock = "constant",
                          bites_Bed = PHI[["bednets"]], bites_Indoors = PHI[["indoors"]]))
   }
@@ -245,17 +245,16 @@ malsim_params <- function(sc, N, config = "parity") {
   if (cf$age_cap) {
     p <- set_demography(p, agegroups = age_max, timesteps = 0, deathrates = matrix(mp$eta, 1, 1))
   }
-  if (sc$itn_cov > 0 || sc$irs_cov > 0) {     # yearly rounds from the end of int_year
-    rounds <- sc$int_year * 365 + 1 + 365 * (seq_len(sc$years - sc$int_year) - 1)
+  start <- sc$int_year * 365 + 1
+  if (sc$itn_cov > 0) {      # once, kept for good, at magenta's mean efficacy with no decay
+    m <- NET$mean_decay
+    p <- set_bednets(p, timesteps = start, coverages = sc$itn_cov, retention = 1e9,
+                     dn0 = matrix(NET$dn0 * m, 1, 1), rn = matrix(NET$rnm + (NET$rn - NET$rnm) * m, 1, 1),
+                     rnm = matrix(NET$rnm, 1, 1), gamman = 1e9)
+  }
+  if (sc$irs_cov > 0) {      # yearly rounds from the end of int_year
+    rounds <- start + 365 * (seq_len(sc$years - sc$int_year) - 1)
     n <- length(rounds)
-  }
-  if (sc$itn_cov > 0) {
-    d <- net_distribution(sc$itn_cov, NET$retention)
-    p <- set_bednets(p, timesteps = rounds, coverages = c(d$first, rep(d$yearly, n - 1)),
-                     retention = NET$retention, dn0 = matrix(NET$dn0, n, 1), rn = matrix(NET$rn, n, 1),
-                     rnm = matrix(NET$rnm, n, 1), gamman = rep(NET$gamman, n))
-  }
-  if (sc$irs_cov > 0) {
     p <- do.call(set_spraying, c(list(p, timesteps = rounds, coverages = rep(sc$irs_cov, n)),
                                  lapply(SPRAY, matrix, nrow = n, ncol = 1)))
   }
@@ -316,14 +315,15 @@ malsim_period <- function(d, p) {
 run_malsim <- function(sc, seed, N, years, config = "parity", chunk = CHUNK) {
   set.seed(seed)
   p <- malsim_params(sc, N, config)
-  r <- run_resumable_simulation(1, p)
+  r <- run_resumable_simulation(1, p, correlations = malsim_correlations(p))
   snaps <- list(malsim_snapshot(r$state, p))
   per1 <- malsim_period(r$data, p)
   periods <- list(per1$period); bands <- list(cbind(per1$by_band, period = 0L))
   ends <- seq(chunk, years * 365, by = chunk)
   st <- r$state
   for (i in seq_along(ends)) {
-    r <- run_resumable_simulation(ends[i], p, initial_state = st, restore_random_state = TRUE)
+    r <- run_resumable_simulation(ends[i], p, correlations = malsim_correlations(p), initial_state = st,
+                                  restore_random_state = TRUE)
     st <- r$state
     d <- r$data[r$data$timestep > (if (i == 1) 1 else ends[i - 1]), ]
     pp <- malsim_period(d, p)

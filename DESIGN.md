@@ -50,15 +50,26 @@ population by the curve directly, so its EIR rises and falls earlier. The season
 claim is therefore on whole-year means, and the evidence page shows both models
 through time.
 
-**Interventions.** Nets and spraying are set up as magenta's `site_to_pipeline()` and a
-malariasimulation site run would be: 60% net use held steady by yearly distributions,
-60% spraying each year, the same net parameters (fleetcheck's), and net efficacy in
-magenta held at its mean over a net's life. The models do not implement them the same
-way. malariasimulation gives each person a net and sprays houses. magenta runs its
-deterministic model with the coverage to get mosquito death and feeding rates over time,
-and drives the individual model with those, so there is no personal protection. The
-insecticide sprayed is not matched either. The intervention scenarios are run but left
-off the register for now: magenta's nets and spraying need a closer comparison first.
+**Interventions.** Nets and spraying are set up in malariasimulation as magenta models
+them. magenta runs its deterministic model with the coverage to get the mosquito death
+and feeding rates, mosquito density and the share of bites on humans over time, and
+drives the individual model with those, so there is no personal protection. Its
+deterministic model keeps a fixed share of people covered. So in malariasimulation:
+
+- nets (fleetcheck's dn0, rn, rnm and half-life in both) are given once, at year 5, to
+  60% of people and kept, with no decay, at the efficacy magenta holds them at: its
+  mean over a 5-year net life (`itn_decay_clock = "constant"`);
+- spraying covers the same 60% every year (inter-round correlation 1), with
+  malariasimulation's logistic ls, ks and ms fitted to magenta's own IRS curves
+  (repelling 0.6 and killing 0.86, half-life 6 months). The fit is within 0.02
+  (repelling) and 0.05 (surviving) on every day of the year, and the yearly mean
+  chance a mosquito feeds and survives is within 0.001;
+- nets and spraying go to people independently, as magenta's four coverage groups.
+
+The bites taken in bed and indoors are malariasimulation's An. gambiae values in both.
+What is left is how the models work: personal protection in malariasimulation and none
+in magenta's individual model. The intervention scenarios are banked under their own
+label (`ms-3.0.0-interventions`) and left off the register until they are compared.
 
 SMC is left out. magenta has no SMC.
 

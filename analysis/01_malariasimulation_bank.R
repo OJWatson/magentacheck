@@ -9,7 +9,11 @@ devtools::load_all()
 params <- yaml::read_yaml("params.yml")
 grid <- read.csv("grid.csv", stringsAsFactors = FALSE)
 repo <- getwd()
-label <- paste0("ms-", params$versions$malariasimulation)
+# the whole bank (NULL), or some groups and configurations in a label of their own, e.g.
+# after a change to how a group is set up: list(suffix, groups, configs)
+part <- NULL
+# part <- list(suffix = "interventions", groups = "interventions", configs = "parity")
+label <- paste0("ms-", params$versions$malariasimulation, if (!is.null(part)) paste0("-", part$suffix))
 root <- file.path(params$cluster$share, label)
 
 ## 1. hipercow root on the share --------------------------------------------------
@@ -32,8 +36,8 @@ hipercow_provision()
 # One task per scenario, configuration and replicate, with seed seed_base + replicate
 # + the configuration's offset. Runs whose result file is already on the share are
 # skipped. Task ids are saved in the root as ids_<date>.rds.
-jobs <- do.call(rbind, lapply(names(params$malariasimulation_configs), function(cf) {
-  g <- grid[grid$group %in% params$malariasimulation_configs[[cf]]$groups, ]
+jobs <- do.call(rbind, lapply(part$configs %||% names(params$malariasimulation_configs), function(cf) {
+  g <- grid[grid$group %in% intersect(params$malariasimulation_configs[[cf]]$groups, part$groups %||% grid$group), ]
   rep <- sequence(g$reps)
   data.frame(scenario = rep(g$scenario, g$reps), model = "ms", config = cf, rep = rep,
              seed = rep(g$seed_base, g$reps) + rep + params$seed_offset[[cf]])

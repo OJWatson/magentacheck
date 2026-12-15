@@ -81,10 +81,18 @@ seasonality:
   fleetcheck: {g0: 0.285, g: [-0.33, -0.13, 0.052], h: [-0.35, 0.020, 0.10]}
   sahel: {g0: 0.2852, g: [-0.4027, 0.1081, 0.1063], h: [-0.2923, 0.371, -0.2417]}
 
-# Nets and spraying: fleetcheck's values. Nets are distributed yearly so mean use over
-# the year is the grid's itn_cov; spraying covers irs_cov each year.
-nets: {dn0: 0.387, rn: 0.563, rnm: 0.24, gamman_years: 2.64, retention_years: 5}
-spraying: {ls_theta: 2.025, ls_gamma: -0.009, ks_theta: -2.222, ks_gamma: 0.008,
-           ms_theta: -1.232, ms_gamma: -0.009}
+# Nets and spraying, as magenta models them (analysis/functions.R).
+#   nets: fleetcheck's values. magenta holds net efficacy at its mean over a net life of
+#     life_years (itn_decay_clock "constant"); malariasimulation's nets get that mean
+#     efficacy with no decay and are given once, at int_year, and kept.
+#   spraying: magenta's own IRS (r_IRS0 0.6, d_IRS0 1 x chi 0.86, half-life 6 months,
+#     yearly). malariasimulation's logistic ls, ks, ms are fitted to those repel and
+#     survive curves (repel within 0.02 and survive within 0.05 every day of the year;
+#     the yearly mean chance a mosquito feeds and survives within 0.001).
+#   Both re-spray the same irs_cov of people each year (malariasimulation's inter-round
+#     correlation 1), as magenta's fixed covered share.
+nets: {dn0: 0.387, rn: 0.563, rnm: 0.24, gamman_years: 2.64, life_years: 5}
+spraying: {ls_theta: 0.1427, ls_gamma: -0.005673, ks_theta: -0.3393, ks_gamma: 0.01212,
+           ms_theta: 0.1760, ms_gamma: -0.004420}
 # share of bites taken in bed and indoors (malariasimulation's An. gambiae s.s.)
 phi: {bednets: 0.85, indoors: 0.90}

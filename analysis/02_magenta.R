@@ -12,6 +12,8 @@ repo <- getwd()
 sha <- substr(system("git ls-remote https://github.com/OJWatson/magenta refs/heads/master", intern = TRUE), 1, 40)
 # magenta as it is (NA), or a configuration in params.yml magenta_configs, in its own label
 config <- NA
+# grid.csv groups to run: every group in the configuration (NULL), or some, e.g. "interventions"
+groups <- NULL
 label <- paste0("magenta-", substr(sha, 1, 7), if (!is.na(config)) paste0("-", config))
 root <- file.path(params$cluster$share, label)
 
@@ -36,6 +38,7 @@ hipercow_provision()
 # configuration's offset (0 for magenta as it is). Runs whose result file is already
 # on the share are skipped. Task ids are saved in the root as ids_<date>.rds.
 g <- if (is.na(config)) grid else grid[grid$group %in% params$magenta_configs[[config]]$groups, ]
+if (!is.null(groups)) g <- g[g$group %in% groups, ]
 rep <- sequence(g$reps)
 jobs <- data.frame(scenario = rep(g$scenario, g$reps), model = "magenta", config = config, rep = rep,
                    seed = rep(g$seed_base, g$reps) + rep + params$seed_offset[[if (is.na(config)) "magenta" else config]])
